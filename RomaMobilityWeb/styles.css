@@ -1813,3 +1813,6 @@ body.live-on .toast { bottom: calc(var(--tabs-h) + var(--safe-bottom) + var(--li
 .news-items li { position: relative; padding: 9px 0 9px 22px; font-size: 15.5px; line-height: 1.4; }
 .news-items li + li { border-top: 1px solid var(--line); }
 .news-items li::before { content: ""; position: absolute; left: 4px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+.push-status { font-weight: 600; color: var(--ink); }
+#push-off { display: block; margin-top: 6px; }
+#push-off[hidden] { display: none; }

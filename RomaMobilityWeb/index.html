@@ -251,24 +251,20 @@
         </section>
 
         <section class="card" id="alerts-card">
-          <h3>Avvisi con lo schermo spento</h3>
+          <h3>Notifiche</h3>
           <p class="card-sub">
-            Mentre segui un percorso, il telefono ti avvisa quando sta per passare il mezzo e quando devi scendere,
-            anche con lo schermo spento. Su iPhone un sito non può farlo da solo: gli avvisi passano da ntfy,
-            un’app gratuita e senza account.
+            Mentre segui un percorso con «Avvia», il telefono ti avvisa quando sta per passare il mezzo e quando
+            devi scendere, anche con lo schermo spento e l’app chiusa. Se il mezzo è in ritardo, l’avviso arriva più tardi.
           </p>
-          <ol class="alerts-steps">
-            <li>Scarica <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy dall’App Store</a> e consenti le notifiche.</li>
-            <li>In ntfy tocca <strong>+</strong> e scrivi il nome del tuo canale:
-              <span class="alerts-topic"><code id="alerts-topic"></code><button id="alerts-copy" type="button" class="text-button">Copia</button></span></li>
-            <li>Qui sotto scegli «Accesi» e manda una prova.</li>
+          <p class="card-note push-status" id="push-status"></p>
+          <ol class="alerts-steps" id="push-help" hidden>
+            <li>In Safari tocca <strong>Condividi</strong>, poi <strong>Aggiungi alla schermata Home</strong>.</li>
+            <li>Apri Roma Mobility dall’icona sulla schermata Home.</li>
+            <li>Torna qui e tocca «Attiva le notifiche».</li>
           </ol>
-          <div class="options" id="opt-alerts"></div>
-          <button id="alerts-test" type="button" class="pill-button alerts-test">Manda un avviso di prova</button>
-          <p class="card-note">
-            Il nome del canale è casuale: tienilo per te, perché chi lo conosce può leggere gli avvisi
-            (contengono solo fermate e orari del viaggio).
-          </p>
+          <button id="push-on" type="button" class="pill-button alerts-test">Attiva le notifiche</button>
+          <button id="alerts-test" type="button" class="pill-button alerts-test" hidden>Manda una prova</button>
+          <button id="push-off" type="button" class="text-button" hidden>Disattiva</button>
         </section>
 
         <section class="card">

@@ -171,13 +171,26 @@ passi, sotto l'orario di arrivo, **Tappe** e **Termina**. Il passo va avanti da 
 (arrivato al punto, allontanato dalla fermata dopo la partenza) o, senza posizione, con l'orario.
 Lo schermo resta acceso (Wake Lock). Se iOS chiude l'app, riaprendola il viaggio riprende.
 
-**Avvisi a schermo spento.** Su iPhone una pagina web a schermo spento e' congelata e non puo'
-mandare notifiche da sola; le notifiche web vere richiederebbero un server (su Netlify costerebbe
-crediti ogni minuto e un deploy da GitHub). Per questo gli avvisi passano da **ntfy.sh**, gratuito e
-senza account: all'avvio l'app programma sul canale personale (nome casuale, in Impostazioni) gli
-avvisi con l'ora giusta (`delay`), e l'app **ntfy** li mostra: mezzo in arrivo tra 3 minuti,
-"scendi alla prossima" quando il mezzo lascia la penultima fermata, "scendi ora" con il passo dopo.
-**Termina** li cancella (`DELETE /canale/id`). Chi conosce il nome del canale puo' leggerli.
+**Notifiche vere (Web Push).** Su iPhone una pagina web a schermo spento e' congelata e non puo'
+mandare notifiche da sola: le spedisce il Cloudflare Worker `push/worker.js` (gratis, sull'account di
+Northstar) e le consegna Apple, con l'icona di Roma Mobility, anche ad app chiusa.
+
+- In Impostazioni › Notifiche «Attiva le notifiche» chiede il permesso, iscrive il telefono
+  (`POST /subscribe` restituisce un token casuale) e salva il token. Su iPhone funziona solo con l'app
+  aperta dalla schermata Home (la scheda lo spiega).
+- **Avvia** manda gli avvisi del viaggio in un colpo solo (`POST /schedule`: mezzo fra 3 minuti, "scendi
+  alla prossima" quando il mezzo lascia la penultima fermata, "scendi ora"); **Termina** li cancella
+  (`DELETE /schedule/<viaggio>-*`).
+- Ogni minuto un Cron Trigger spedisce quelli in scadenza. Gli avvisi legati a un mezzo portano fermata
+  e corsa: a meno di 15 minuti dall'ora, ogni 2 minuti il Worker rilegge il tempo reale su Transitous
+  (`/api/v5/stoptimes`) e sposta l'avviso se il mezzo e' in ritardo o in anticipo.
+- Dati in KV (`roma-mobility-push`): chiavi VAPID create dal Worker (nessun segreto nel repository),
+  iscrizioni `sub:<token>`, coda `queue`. CORS solo per romamobility.netlify.app; al massimo 40 avvisi
+  in attesa per telefono, testi brevi, iscrizioni tolte se Apple risponde 404/410.
+- La posizione a schermo spento no: una web app su iPhone non riceve il GPS in background.
+- Prove: `node push/test-rfc8291.mjs` (cifratura identica all'esempio dell'RFC 8291) e
+  `node push/test-worker.mjs` (endpoint, invio, tempo reale, 404/410 con KV e servizi simulati).
+- Pubblicazione: `CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... node push/deploy.mjs`.
 
 I percorsi li calcola **Transitous** (`api.transitous.org`), servizio pubblico e gratuito basato su
 MOTIS, direttamente dal telefono: nessun server nostro. Copre ATAC (bus, tram, metro, con tempo
@@ -229,7 +242,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v32`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v33`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

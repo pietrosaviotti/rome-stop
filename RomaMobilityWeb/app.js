@@ -42,10 +42,18 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.10.16-2";
+const APP_VERSION = "2026.10.18-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.10.18-1",
+    items: [
+      "Notifiche vere di Roma Mobility: arrivano anche a schermo spento e ad app chiusa, senza altre app. Attivale in Impostazioni › Notifiche.",
+      "Durante il viaggio gli avvisi seguono il tempo reale: se il bus è in ritardo, «passa tra 3 minuti» arriva più tardi.",
+      "Non serve più ntfy: puoi disinstallarla.",
+    ],
+  },
   {
     version: "2026.10.16-2",
     items: ["Dopo ogni aggiornamento si apre questa scheda con l’elenco delle novità."],
@@ -3780,13 +3788,15 @@ function wireNavigation() {
  * e gli avvisi sul telefono anche a schermo spento.
  *
  * Su iPhone una pagina web a schermo spento viene congelata: non puo' mandare
- * notifiche da sola. Gli avvisi quindi si programmano all'avvio su ntfy.sh
- * (servizio gratuito e senza account) e li consegna l'app ntfy all'ora giusta.
+ * notifiche da sola. Gli avvisi quindi si programmano all'avvio sul nostro Cloudflare Worker
+ * (push/worker.js), che li spedisce all'ora giusta come notifiche vere (Web Push) e intanto
+ * li sposta col tempo reale del mezzo.
  * ------------------------------------------------------------------ */
 
 const NAV_LIVE_KEY = "roma-mobility-web/nav-live";
 const ALERTS_KEY = "roma-mobility-web/alerts";
-const NTFY = "https://ntfy.sh/";
+// Il Worker delle notifiche (push/worker.js, pubblicato su Cloudflare).
+const PUSH_URL = "https://roma-mobility-push.tb-080575.workers.dev";
 // Una posizione piu' vecchia di cosi' non dice piu' dove sei: si ragiona con l'orario.
 const FIX_FRESH_MS = 90000;
 
@@ -3803,8 +3813,7 @@ const live = {
   lastFocus: 0,
   wakeLock: null,
   fix: null,
-  topic: "",
-  alertIds: [],
+  pushTrip: "", // prefisso degli avvisi programmati per questo viaggio
 };
 
 const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>';
@@ -3881,8 +3890,8 @@ function buildLiveSteps(itinerary, destName) {
     });
     const stops = (leg.intermediateStops || [])
       .filter((stop) => stop.name && Number.isFinite(stop.lat))
-      .map((stop) => ({ name: placeLabel(stop, "Fermata"), lat: stop.lat, lon: stop.lon, time: Date.parse(stop.arrival || stop.departure) || 0 }));
-    stops.push({ name: toName, lat: leg.to.lat, lon: leg.to.lon, time: end });
+      .map((stop) => ({ name: placeLabel(stop, "Fermata"), stopId: stop.stopId || "", lat: stop.lat, lon: stop.lon, time: Date.parse(stop.departure || stop.arrival) || 0 }));
+    stops.push({ name: toName, stopId: leg.to.stopId || "", lat: leg.to.lat, lon: leg.to.lon, time: end });
     steps.push({
       kind: "ride",
       icon: ICON[legKind(leg)],
@@ -3899,6 +3908,8 @@ function buildLiveSteps(itinerary, destName) {
       line,
       fromName,
       headsign,
+      tripId: leg.tripId || "",
+      fromStopId: leg.from.stopId || "",
     });
   });
 
@@ -4093,8 +4104,7 @@ function saveLive() {
     from: nav.from,
     to: nav.to,
     index: live.index,
-    topic: live.topic,
-    alertIds: live.alertIds,
+    pushTrip: live.pushTrip,
   });
 }
 
@@ -4106,8 +4116,7 @@ function startLive(itinerary, resume) {
   live.destName = pointText(nav.to) || "Arrivo";
   live.steps = buildLiveSteps(itinerary, live.destName);
   live.index = resume ? Math.min(resume.index || 0, live.steps.length - 1) : 0;
-  live.topic = resume ? resume.topic || "" : "";
-  live.alertIds = resume ? resume.alertIds || [] : [];
+  live.pushTrip = resume ? resume.pushTrip || "" : "";
   live.pausedUntil = 0;
   live.follow = true;
   nav.shown = itinerary;
@@ -4179,49 +4188,110 @@ function resumeLive() {
   startLive(saved.itinerary, saved);
 }
 
-/* ---------------- avvisi a schermo spento (ntfy) ---------------- */
+/* ---------------- notifiche vere (Web Push, Cloudflare Worker) ---------------- */
 
-function randomId(length) {
-  const letters = "abcdefghijkmnpqrstuvwxyz23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, (byte) => letters[byte % letters.length]).join("");
-}
-
-// Il canale e' un nome casuale: chi non lo conosce non puo' leggere gli avvisi.
+// { on, token }: il token identifica questo telefono sul Worker (lo crea il Worker all'iscrizione).
 function readAlertSettings() {
-  let settings = readStorage(ALERTS_KEY, null);
-  if (!settings || !settings.topic) {
-    settings = { topic: "roma-mobility-" + randomId(16), on: false };
-    writeStorage(ALERTS_KEY, settings);
-  }
-  return settings;
+  const saved = readStorage(ALERTS_KEY, null);
+  return saved && saved.token ? saved : { on: false, token: "" };
 }
 
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+// Su iPhone le notifiche esistono solo per l'app aperta dalla schermata Home.
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+async function pushApi(method, path, body) {
+  const response = await fetch(PUSH_URL + path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    keepalive: method === "DELETE",
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "notifiche: risposta " + response.status);
+  return data;
+}
+
+async function enablePush() {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") throw new Error("permesso negato");
+  const registration = await navigator.serviceWorker.ready;
+  const { key } = await pushApi("GET", "/key");
+  const subscription = (await registration.pushManager.getSubscription()) ||
+    (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64uApp(key) }));
+  const { token } = await pushApi("POST", "/subscribe", { subscription: subscription.toJSON(), token: readAlertSettings().token || undefined });
+  writeStorage(ALERTS_KEY, { on: true, token, synced: Date.now() });
+}
+
+async function disablePush() {
+  const settings = readAlertSettings();
+  writeStorage(ALERTS_KEY, { on: false, token: "" });
+  try {
+    if (settings.token) await pushApi("POST", "/unsubscribe", { token: settings.token });
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (subscription) await subscription.unsubscribe();
+  } catch (error) {
+    // Spente comunque sul telefono.
+  }
+}
+
+// All'apertura (al massimo una volta al giorno) si conferma l'iscrizione: iOS a volte la rinnova.
+async function syncPush() {
+  const settings = readAlertSettings();
+  if (!settings.on || !pushSupported() || Date.now() - (settings.synced || 0) < 24 * 3600000) return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription || Notification.permission !== "granted") {
+      writeStorage(ALERTS_KEY, { on: false, token: "" });
+      renderAlertsCard();
+      return;
+    }
+    const { token } = await pushApi("POST", "/subscribe", { subscription: subscription.toJSON(), token: settings.token });
+    writeStorage(ALERTS_KEY, { on: true, token, synced: Date.now() });
+  } catch (error) {
+    // Si riprova alla prossima apertura.
+  }
+}
+
+function unb64uApp(text) {
+  return Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (text.length % 4)) % 4)), (c) => c.charCodeAt(0));
+}
+
+// Gli avvisi legati a un mezzo portano fermata e corsa: il Worker ne segue il tempo reale e li sposta.
 function plannedAlerts(steps, destName) {
   const alerts = [];
   steps.forEach((step, i) => {
     if (step.kind !== "ride") return;
-    const stopName = step.stops[step.stops.length - 1].name;
+    const last = step.stops[step.stops.length - 1];
+    const stopName = last.name;
+    const follow = (stopId, event, eventAt) => (step.tripId && stopId ? { stopId, tripId: step.tripId, event, eventAt } : null);
     alerts.push({
       at: step.start - 180000,
       title: capitalize(step.line) + " passa tra 3 minuti",
-      message: "Alla fermata " + step.fromName + (step.headsign ? ", direzione " + step.headsign : "") + ". Parte alle " + clockOf(step.start) + ".",
-      priority: 4,
+      body: "Alla fermata " + step.fromName + (step.headsign ? ", direzione " + step.headsign : "") + ".",
+      live: follow(step.fromStopId, "dep", step.start),
     });
     // Quando il mezzo lascia la penultima fermata, la prossima e' quella giusta.
     const before = step.stops.length >= 2 ? step.stops[step.stops.length - 2] : null;
-    const prepareAt = before && before.time > step.start ? before.time : step.end - 120000;
-    if (prepareAt > step.start) {
-      alerts.push({ at: prepareAt, title: "Scendi alla prossima fermata", message: "La prossima è " + stopName + ": preparati a scendere.", priority: 5 });
+    if (before && before.time > step.start) {
+      alerts.push({ at: before.time, title: "Scendi alla prossima fermata", body: "La prossima è " + stopName + ": preparati a scendere.", live: follow(before.stopId, "dep", before.time) });
+    } else if (step.end - 120000 > step.start) {
+      // Il Worker sposta l'avviso quanto si sposta l'arrivo: resta 2 minuti prima.
+      alerts.push({ at: step.end - 120000, title: "Scendi alla prossima fermata", body: "La prossima è " + stopName + ": preparati a scendere.", live: follow(last.stopId, "arr", step.end) });
     }
     const next = steps[i + 1];
-    let message = "Sei quasi arrivato.";
-    if (next && (next.kind === "walk" || next.kind === "bike")) message = next.title + " (" + next.detail + ").";
-    else if (next && next.kind === "wait" && steps[i + 2]) {
-      const ride = steps[i + 2];
-      message = "Ora prendi " + ride.line + ": parte alle " + clockOf(ride.start) + " da " + ride.fromName + ".";
-    } else if (next && next.kind === "arrive") message = "Sei arrivato a " + destName + ".";
-    alerts.push({ at: step.end, title: "Scendi ora: " + stopName, message, priority: 4 });
+    let body = "Sei quasi arrivato.";
+    if (next && (next.kind === "walk" || next.kind === "bike")) body = next.title + " (" + next.detail + ").";
+    else if (next && next.kind === "wait" && steps[i + 2]) body = "Ora prendi " + steps[i + 2].line + " da " + steps[i + 2].fromName + ".";
+    else if (next && next.kind === "arrive") body = "Sei arrivato a " + destName + ".";
+    alerts.push({ at: step.end, title: "Scendi ora: " + stopName, body, live: follow(last.stopId, "arr", step.end) });
   });
 
   const first = steps[0];
@@ -4230,77 +4300,57 @@ function plannedAlerts(steps, destName) {
     alerts.push({
       at: first.start - 60000,
       title: "È ora di partire",
-      message: first.title + (ride ? ": " + ride.line + " parte alle " + clockOf(ride.start) + "." : "."),
-      priority: 4,
+      body: first.title + (ride ? ": " + ride.line + " parte alle " + clockOf(ride.start) + "." : "."),
     });
   }
   const lastMove = steps[steps.length - 2];
   if (lastMove && lastMove.kind !== "ride") {
-    alerts.push({ at: steps[steps.length - 1].start, title: "Sei arrivato", message: destName, priority: 3 });
+    alerts.push({ at: steps[steps.length - 1].start, title: "Sei arrivato", body: destName });
   }
   return alerts.sort((a, b) => a.at - b.at);
 }
 
-async function publishAlert(topic, alert, id) {
-  const body = { topic, title: alert.title, message: alert.message, priority: alert.priority || 4, sequence_id: id };
-  if (alert.at) body.delay = String(Math.round(alert.at / 1000));
-  const response = await fetch(NTFY, { method: "POST", body: JSON.stringify(body) });
-  if (!response.ok) throw new Error("ntfy ha risposto " + response.status);
-}
-
 async function scheduleAlerts() {
   const settings = readAlertSettings();
-  if (!settings.on) return;
-  // ntfy accetta avvisi programmati da 10 secondi in poi.
-  const alerts = plannedAlerts(live.steps, live.destName).filter((alert) => alert.at > Date.now() + 12000);
+  if (!settings.on || !settings.token) return;
+  const alerts = plannedAlerts(live.steps, live.destName).filter((alert) => alert.at > Date.now() + 5000);
   if (!alerts.length) return;
   const trip = "rm" + Date.now().toString(36);
-  live.topic = settings.topic;
-  live.alertIds = [];
-  const results = await Promise.all(alerts.map(async (alert, i) => {
-    const id = trip + "-" + i;
-    try {
-      await publishAlert(settings.topic, alert, id);
-      live.alertIds.push(id);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }));
-  saveLive();
-  const sent = results.filter(Boolean).length;
-  if (!live.on) return cancelAlerts();
-  toast(sent === alerts.length
-    ? "Avvisi pronti: te ne arriveranno " + sent + " durante il viaggio, anche a schermo spento."
-    : "Non sono riuscito a programmare tutti gli avvisi: segui le indicazioni nell’app.");
+  const items = alerts.map((alert, i) => ({ id: trip + "-" + i, at: alert.at, title: alert.title, body: alert.body, url: "/", live: alert.live || undefined }));
+  try {
+    await pushApi("POST", "/schedule", { token: settings.token, items });
+    live.pushTrip = trip;
+    saveLive();
+    if (!live.on) return cancelAlerts();
+    toast("Avvisi pronti: te ne arriveranno " + items.length + " durante il viaggio, anche a schermo spento.");
+  } catch (error) {
+    toast("Non sono riuscito a programmare gli avvisi: segui le indicazioni nell’app.");
+  }
 }
 
-// Terminato il viaggio, gli avvisi non ancora arrivati si cancellano (e quelli arrivati spariscono da ntfy).
+// Terminato il viaggio, gli avvisi non ancora arrivati si cancellano.
 function cancelAlerts() {
-  const topic = live.topic;
-  const ids = live.alertIds;
-  live.alertIds = [];
-  if (!topic) return;
-  ids.forEach((id) => fetch(NTFY + encodeURIComponent(topic) + "/" + encodeURIComponent(id), { method: "DELETE", keepalive: true }).catch(() => {}));
+  const trip = live.pushTrip;
+  const { token } = readAlertSettings();
+  live.pushTrip = "";
+  if (!trip || !token) return;
+  pushApi("DELETE", "/schedule/" + encodeURIComponent(trip + "-*") + "?token=" + encodeURIComponent(token)).catch(() => {});
 }
 
 function renderAlertsCard() {
   const settings = readAlertSettings();
-  $("#alerts-topic").textContent = settings.topic;
-  chipRow(
-    $("#opt-alerts"),
-    [
-      { value: "on", label: "Accesi" },
-      { value: "off", label: "Spenti" },
-    ],
-    (value) => (value === "on") === settings.on,
-    (value) => {
-      settings.on = value === "on";
-      writeStorage(ALERTS_KEY, settings);
-      renderAlertsCard();
-    },
-  );
-  $("#alerts-test").disabled = !settings.on;
+  const supported = pushSupported();
+  const needsHome = !isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $("#push-help").hidden = !(needsHome || !supported);
+  $("#push-status").textContent = settings.on
+    ? "Attive su questo telefono."
+    : needsHome
+      ? "Per riceverle, apri Roma Mobility dall’icona sulla schermata Home."
+      : supported ? "Spente." : "Questo browser non le supporta.";
+  $("#push-on").hidden = settings.on;
+  $("#push-on").disabled = !supported || needsHome;
+  $("#alerts-test").hidden = !settings.on;
+  $("#push-off").hidden = !settings.on;
 }
 
 /* ---------------- collegamenti ---------------- */
@@ -4365,27 +4415,43 @@ function wireLive() {
     focusStep();
   });
 
-  $("#alerts-copy").addEventListener("click", async () => {
-    const topic = readAlertSettings().topic;
+  $("#push-on").addEventListener("click", async () => {
+    const button = $("#push-on");
+    button.disabled = true;
     try {
-      await navigator.clipboard.writeText(topic);
-      toast("Nome del canale copiato: incollalo in ntfy.");
+      await enablePush();
+      toast("Notifiche attive: durante i viaggi ti avviso anche a schermo spento.");
     } catch (error) {
-      toast("Copia a mano il nome del canale: " + topic);
+      toast(/permesso/.test(error.message)
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+        : "Non riesco ad attivarle adesso. Riprova fra poco.");
+    } finally {
+      button.disabled = false;
+      renderAlertsCard();
     }
+  });
+  $("#push-off").addEventListener("click", async () => {
+    await disablePush();
+    renderAlertsCard();
+    toast("Notifiche spente.");
   });
   $("#alerts-test").addEventListener("click", async () => {
     const button = $("#alerts-test");
     button.disabled = true;
     try {
-      await publishAlert(readAlertSettings().topic, { title: "Prova riuscita", message: "Gli avvisi di Roma Mobility arrivano su questo telefono.", priority: 3 }, "prova-" + Date.now().toString(36));
-      toast("Avviso mandato: se non arriva, controlla di esserti iscritto al canale in ntfy.");
+      const { status } = await pushApi("POST", "/test", { token: readAlertSettings().token });
+      if (status === 404 || status === 410) {
+        writeStorage(ALERTS_KEY, { on: false, token: "" });
+        toast("L’iscrizione non è più valida: riattiva le notifiche.");
+      } else toast("Prova mandata: dovrebbe arrivare fra pochi secondi.");
     } catch (error) {
-      toast("ntfy non risponde adesso. Riprova tra poco.");
+      toast("Il servizio delle notifiche non risponde adesso. Riprova fra poco.");
     } finally {
       button.disabled = false;
+      renderAlertsCard();
     }
   });
+  syncPush();
 
   resumeLive();
 }
