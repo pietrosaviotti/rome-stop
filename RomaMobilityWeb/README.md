@@ -129,6 +129,13 @@ puntina fissa al centro, si sposta la mappa e si conferma il punto; vale anche p
   destinazione scritta: l'app legge l'ultima fermata di una corsa per direzione. Niente tempo reale, e
   dal 12 ottobre 2026 sono anche in Transitous (pull request #2581 accettata), quindi compaiono nei percorsi; il feed e'
   `http://travel.mob.cotralspa.it:7777/GTFS/GTFS_FERRO.zip`.
+- **Orari**: da Transitous (`stoptimes` con `stopId=it-Lazio-Cotral-Ferrovie_<id>`, solo quella fermata perche'
+  Transitous unisce i nomi simili e a Flaminio darebbe la metro A; `both=true` per i treni che finiscono
+  la corsa, "Arriva da ..."); se Transitous non risponde, Transitland come prima.
+- **Stazioni senza treni** (tipo `rv0` in stazioni.json): le 19 stazioni della Roma-Viterbo che esistono in
+  OpenStreetMap (gestore ASTRAL) ma dove negli orari COTRAL non ferma nessun treno (in questo periodo la
+  tratta urbana va Flaminio-Acqua Acetosa e Acqua Acetosa-Montebello senza fermate, e fra Montebello e
+  Morlupo e' in corso il raddoppio Riano-Morlupo). Pallino tenue, scheda con le due stazioni piu' vicine coi treni.
 - Le stazioni sono sulla mappa (pallino magenta) e nel filtro **Treni** di Fermate.
 - Lista delle stazioni rigenerabile: Transitous `/api/v1/map/stops?min=..&max=..` a riquadri sul Lazio,
   tenendo gli `it-trenitalia_*` con modi ferroviari, piu' `/stops?feed_onestop_id=f-cotral~lazio~ferro`.
@@ -246,7 +253,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v34`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v35`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

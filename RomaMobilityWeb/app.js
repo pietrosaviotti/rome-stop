@@ -42,10 +42,18 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.10.18-2";
+const APP_VERSION = "2026.10.18-3";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.10.18-3",
+    items: [
+      "Roma-Viterbo completa sulla mappa: anche Euclide, Tor di Quinto, Saxa Rubra, Prima Porta e le altre stazioni. Dove ora non ferma nessun treno lo trovi scritto, con le stazioni più vicine.",
+      "Metromare e Roma-Viterbo: orari con la destinazione, anche dei treni che arrivano al capolinea, e la campanella per farti avvisare.",
+      "Dai percorsi con questi treni si apre la scheda della stazione.",
+    ],
+  },
   {
     version: "2026.10.18-2",
     items: [
@@ -420,9 +428,12 @@ function parseCotralStops(rows) {
 }
 
 // data/stazioni.json: [nome, id, lat, lon, tipo] con tipo "fs" / "fs+" (Trenitalia, "+" con alta
-// velocita'), "rl" (Roma-Lido) o "rv" (Roma-Viterbo). Ricavato da Transitous e Transitland (README).
+// velocita'), "rl" (Roma-Lido), "rv" (Roma-Viterbo) o "rv0": stazioni della Roma-Viterbo che esistono
+// (OpenStreetMap, gestore ASTRAL) ma dove negli orari COTRAL di questo periodo non ferma nessun treno.
 function parseStations(rows) {
-  return rows.map(([rawName, id, lat, lon, type]) => {
+  return rows.map(([rawName, id, lat, lon, kind]) => {
+    const noService = kind === "rv0";
+    const type = noService ? "rv" : kind;
     const fs = type === "fs" || type === "fs+";
     return {
       id: "treno:" + id,
@@ -435,6 +446,7 @@ function parseStations(rows) {
       lon,
       mode: "Train",
       rail: type,
+      noService,
       metroLine: "",
     };
   });
@@ -758,16 +770,26 @@ function trainLine(stopTime) {
 }
 
 // Partenze da una stazione Trenitalia: Transitous ha orari, binario e tempo reale.
-async function loadTrainDepartures(stop, windowMinutes) {
-  const params = new URLSearchParams({ stopId: stop.stopId, n: "40", window: String(Math.max(60, windowMinutes) * 60) });
+// options.exact: solo questa fermata (Transitous unisce le fermate con nomi simili: a Flaminio anche la metro A).
+// options.arrivals: anche i treni che qui finiscono la corsa ("Arriva da ...").
+async function loadTrainDepartures(stop, windowMinutes, options = {}) {
+  const stopId = options.stopId || stop.stopId;
+  const params = new URLSearchParams({ stopId, n: "60", window: String(Math.max(60, windowMinutes) * 60) });
+  if (options.arrivals) params.set("both", "true");
   const response = await fetch(TRANSITOUS + "/v5/stoptimes?" + params.toString());
   if (!response.ok) throw new Error("Transitous ha risposto " + response.status);
   const payload = await response.json();
+  const seen = new Set();
   const rows = (payload.stopTimes || []).map((stopTime) => {
     const place = stopTime.place || {};
+    if (options.exact && place.stopId !== stopId) return null;
     const iso = place.departure || place.arrival;
     const scheduledIso = place.scheduledDeparture || place.scheduledArrival || iso;
-    if (!iso || !place.departure) return null; // un treno che qui finisce la corsa non e' una partenza
+    const endsHere = !place.departure;
+    if (!iso || (endsHere && !options.arrivals)) return null; // un treno che qui finisce la corsa non e' una partenza
+    // Con "both" lo stesso treno puo' comparire due volte (arrivo e partenza): basta una.
+    if (seen.has(stopTime.tripId)) return null;
+    seen.add(stopTime.tripId);
     const date = new Date(iso);
     const scheduled = new Date(scheduledIso);
     const delaySeconds = Math.round((date - scheduled) / 1000);
@@ -778,13 +800,15 @@ async function loadTrainDepartures(stop, windowMinutes) {
       transitousTripId: stopTime.tripId,
       gtfsTripId: null,
       stopSequence: null,
-      fromStopId: stop.stopId,
+      fromStopId: stopId,
       fromFeed: TRAIN_FEED,
       offsetSeconds: stopTime.realTime ? delaySeconds : 0,
-      line: trainLine(stopTime),
-      operator: "Trenitalia",
+      line: options.line ? options.line(stopTime) : trainLine(stopTime),
+      operator: options.operator || "Trenitalia",
       rail: true,
-      destination: prettyName(stopTime.headsign || stopTime.tripTo?.name || "") || "Direzione sconosciuta",
+      destination: endsHere
+        ? "Arriva da " + (prettyName(stopTime.tripFrom?.name || "") || "capolinea")
+        : prettyName(stopTime.headsign || stopTime.tripTo?.name || "") || "Direzione sconosciuta",
       platformLabel: "",
       track: place.track || place.scheduledTrack || "",
       trainNumber: stopTime.tripShortName || "",
@@ -846,7 +870,22 @@ async function loadFerroDepartures(stop, windowMinutes) {
 // Una fermata normale e' una sola chiamata; una stazione della metro sono le sue banchine.
 async function loadDepartures(stop, windowMinutes) {
   if (stop.feed === TRAIN_FEED) return loadTrainDepartures(stop, windowMinutes);
-  if (stop.feed === FERRO_FEED) return loadFerroDepartures(stop, windowMinutes);
+  if (stop.noService) return [];
+  if (stop.feed === FERRO_FEED) {
+    // Da ottobre 2026 Metromare e Roma-Viterbo sono anche su Transitous, con le destinazioni scritte;
+    // se non risponde, restano gli orari di Transitland.
+    try {
+      return await loadTrainDepartures(stop, windowMinutes, {
+        stopId: "it-Lazio-Cotral-Ferrovie_" + stop.stopId,
+        exact: true,
+        arrivals: true,
+        operator: "COTRAL",
+        line: (stopTime) => FERRO_LINES[String(stopTime.routeShortName || "").toUpperCase()] || stopTime.routeShortName || "Treno",
+      });
+    } catch (error) {
+      return loadFerroDepartures(stop, windowMinutes);
+    }
+  }
   if (isCotral(stop)) {
     const cotralWindow = Math.max(windowMinutes, COTRAL_WINDOW_MINUTES);
     const [payload, byTrip] = await Promise.all([
@@ -1084,7 +1123,8 @@ function refreshMarkers() {
       color: ring,
       weight: station || favorite ? 2.5 : 1.6,
       fillColor: favorite ? FAVORITE_COLOR : TONES[stopTone(stop)],
-      fillOpacity: 1,
+      // Stazioni dove ora non ferma nessun treno: pallino tenue.
+      fillOpacity: stop.noService && !favorite ? 0.35 : 1,
     });
     marker.on("click", () => openStop(stop));
     marker.bindTooltip(stop.name, { direction: "top", offset: [0, -8], className: "stop-tip" });
@@ -1521,7 +1561,7 @@ function stopSubtitle(stop) {
   if (stop.mode === "MetroStation") return "Metropolitana, linea " + stop.metroLine;
   if (stop.mode === "Train") {
     if (stop.rail === "rl") return "Ferrovia Roma-Lido (Metromare)";
-    if (stop.rail === "rv") return "Ferrovia Roma-Viterbo";
+    if (stop.rail === "rv") return "Ferrovia Roma-Viterbo" + (stop.noService ? ", ora senza treni" : "");
     return "Stazione ferroviaria" + (stop.rail === "fs+" ? ", anche alta velocità" : "");
   }
   if (stop.operator === "COTRAL") return "Autobus COTRAL, fermata " + stop.stopId;
@@ -1584,10 +1624,12 @@ async function refreshDepartures() {
     currentRows = rows;
     renderDirections();
     renderDepartures();
-    if (stop.mode === "Train") {
+    if (stop.noService) {
+      $("#sheet-status").textContent = "Negli orari COTRAL di questo periodo nessun treno ferma qui. Le stazioni più vicine con i treni: " + nearestServedStations(stop) + ".";
+    } else if (stop.mode === "Train") {
       $("#sheet-status").textContent = rows.length
-        ? "Aggiornato alle " + formatClock(new Date()) + "." + (stop.feed === TRAIN_FEED ? " Orari e binari Trenitalia via Transitous." : " Orari COTRAL, senza tempo reale per i treni.") + " Tocca un treno per le fermate."
-        : "Nessun treno in partenza nella prossima ora.";
+        ? "Aggiornato alle " + formatClock(new Date()) + "." + (stop.feed === TRAIN_FEED ? " Orari e binari Trenitalia via Transitous." : " Orari COTRAL via Transitous, senza tempo reale per i treni.") + " Tocca un treno per le fermate."
+        : "Nessun treno nella prossima ora.";
     } else if (isCotral(stop)) {
       $("#sheet-status").textContent = rows.length
         ? "Aggiornato alle " + formatClock(new Date()) + ". Tempo reale COTRAL da BusOne. Tocca una corsa per le fermate successive."
@@ -2331,6 +2373,13 @@ function transitousStopId(stopId) {
 
 function localStopForLeg(place) {
   if (!place || !place.stopId) return null;
+  const raw = String(place.stopId);
+  // Stazioni di treni: Metromare e Roma-Viterbo ("..._RL_PORTASPAOLO") e Trenitalia.
+  if (raw.startsWith("it-Lazio-Cotral-Ferrovie_")) return state.byId.get("treno:" + raw.slice("it-Lazio-Cotral-Ferrovie_".length)) || null;
+  if (raw.startsWith("it-trenitalia_")) {
+    return state.byId.get("treno:" + raw) || state.byId.get("treno:" + raw + ":station") ||
+      (place.parentId ? state.byId.get("treno:" + place.parentId) : null) || null;
+  }
   const id = transitousStopId(place.stopId);
   // Le fermate COTRAL di Transitous hanno lo stop_id del nostro cotral_stops.txt (f3583).
   return localStopFor(id, ATAC_FEED) || localStopFor(id, COTRAL_FEED);
@@ -5268,6 +5317,17 @@ async function toggleWatch(row, button) {
   } finally {
     button.disabled = false;
   }
+}
+
+// Per le stazioni della Roma-Viterbo ora senza treni: le due piu' vicine dove i treni fermano.
+function nearestServedStations(stop) {
+  return state.stops
+    .filter((other) => other.mode === "Train" && other.rail === "rv" && !other.noService)
+    .map((other) => ({ other, distance: haversineMeters(stop, other) }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 2)
+    .map(({ other, distance }) => other.name + " (" + metersLabel(distance) + ")")
+    .join(" e ");
 }
 
 boot();
