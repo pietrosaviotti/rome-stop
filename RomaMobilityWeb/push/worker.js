@@ -60,7 +60,7 @@ async function refreshLive(queue, now) {
   await Promise.all(due.map(async (item) => {
     item.live.checked = now;
     try {
-      const params = new URLSearchParams({ stopId: item.live.stopId, time: new Date(item.live.eventAt - 30 * 60000).toISOString(), n: "80", both: "true" });
+      const params = new URLSearchParams({ stopId: item.live.stopId, time: new Date(item.live.eventAt - 10 * 60000).toISOString(), n: "80", both: "true" });
       const response = await fetch(TRANSITOUS + "?" + params, { headers: { "User-Agent": "RomaMobility push (" + SUBJECT + ")" } });
       if (!response.ok) return;
       const data = await response.json();

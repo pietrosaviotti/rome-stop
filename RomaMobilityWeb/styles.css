@@ -1816,3 +1816,26 @@ body.live-on .toast { bottom: calc(var(--tabs-h) + var(--safe-bottom) + var(--li
 .push-status { font-weight: 600; color: var(--ink); }
 #push-off { display: block; margin-top: 6px; }
 #push-off[hidden] { display: none; }
+
+/* ---------- Campanella "Avvisami quando passa" ---------- */
+.departures li { display: flex; align-items: center; }
+.departures li .departure { flex: 1 1 auto; min-width: 0; }
+.dep-bell {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.dep-bell:active { transform: scale(0.92); }
+.dep-bell svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dep-bell.is-on { color: var(--star); }
+.dep-bell.is-on svg { fill: var(--star); stroke: var(--star); }
+.dep-bell:disabled { opacity: 0.5; }

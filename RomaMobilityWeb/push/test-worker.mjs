@@ -39,7 +39,7 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(null, { status: pushStatus });
   }
   if (url.startsWith("https://api.transitous.org")) {
-    const eventAt = Date.parse(new URL(url).searchParams.get("time")) + 30 * 60000;
+    const eventAt = Date.parse(new URL(url).searchParams.get("time")) + 10 * 60000;
     return new Response(JSON.stringify({ stopTimes: [{ tripId: "T1", place: { departure: new Date(eventAt + liveShift).toISOString() } }] }));
   }
   return realFetch(url, init);

@@ -127,7 +127,7 @@ puntina fissa al centro, si sposta la mappa e si conferma il punto; vale anche p
 - **Roma-Lido (Metromare) e Roma-Viterbo**: le gestisce COTRAL dal 2022, feed Transitland a parte
   `f-cotral~lazio~ferro` (stazioni `RL_*` e `RN_*`, linee ROMALIDO, RVURB, RVEXT). Le corse non hanno la
   destinazione scritta: l'app legge l'ultima fermata di una corsa per direzione. Niente tempo reale, e
-  **Transitous non le conosce** (nei percorsi non compaiono): andrebbe segnalato a Transitous il feed
+  dal 12 ottobre 2026 sono anche in Transitous (pull request #2581 accettata), quindi compaiono nei percorsi; il feed e'
   `http://travel.mob.cotralspa.it:7777/GTFS/GTFS_FERRO.zip`.
 - Le stazioni sono sulla mappa (pallino magenta) e nel filtro **Treni** di Fermate.
 - Lista delle stazioni rigenerabile: Transitous `/api/v1/map/stops?min=..&max=..` a riquadri sul Lazio,
@@ -187,6 +187,10 @@ Northstar) e le consegna Apple, con l'icona di Roma Mobility, anche ad app chius
 - Dati in KV (`roma-mobility-push`): chiavi VAPID create dal Worker (nessun segreto nel repository),
   iscrizioni `sub:<token>`, coda `queue`. CORS solo per romamobility.netlify.app; al massimo 40 avvisi
   in attesa per telefono, testi brevi, iscrizioni tolte se Apple risponde 404/410.
+- **Avvisami quando passa**: nella scheda di una fermata la campanella accanto a un mezzo programma un avviso
+  2 minuti prima che passi. La partenza si collega alla corsa di Transitous cercando nelle `stoptimes` della
+  fermata il `tripId` che finisce con il trip_id del GTFS di Transitland (ATAC `it-Lazio-Rome_`, COTRAL
+  `it-Lazio-Cotral_`, ferrovie `it-Lazio-Cotral-Ferrovie_`; per i treni c'e' gia'): cosi' il Worker la segue in tempo reale.
 - La posizione a schermo spento no: una web app su iPhone non riceve il GPS in background.
 - Prove: `node push/test-rfc8291.mjs` (cifratura identica all'esempio dell'RFC 8291) e
   `node push/test-worker.mjs` (endpoint, invio, tempo reale, 404/410 con KV e servizi simulati).
@@ -242,7 +246,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v33`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v34`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

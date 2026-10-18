@@ -42,10 +42,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.10.18-1";
+const APP_VERSION = "2026.10.18-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.10.18-2",
+    items: [
+      "Nella scheda di una fermata c’è la campanella accanto a ogni mezzo: toccala e ti avviso 2 minuti prima che passi, anche a schermo spento e se è in ritardo.",
+      "Il Metromare e la Roma-Viterbo ora compaiono anche nei percorsi suggeriti.",
+    ],
+  },
   {
     version: "2026.10.18-1",
     items: [
@@ -1710,7 +1717,7 @@ function renderDepartures() {
           : "") + "</span>" +
         etaHtml(etaText(row.date, now), row) +
         CHEVRON +
-        "</button></li>"
+        "</button>" + bellHtml(row) + "</li>"
       );
     })
     .join("");
@@ -1719,6 +1726,12 @@ function renderDepartures() {
     button.addEventListener("click", () => {
       const row = currentRows.find((item) => item.key === button.dataset.row);
       if (row) openTrip(row);
+    });
+  });
+  list.querySelectorAll("[data-bell]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const row = currentRows.find((item) => item.key === button.dataset.bell);
+      if (row) toggleWatch(row, button);
     });
   });
 }
@@ -2342,6 +2355,8 @@ function legKind(leg) {
 
 function legLine(leg) {
   const raw = leg.routeShortName || leg.displayName || "";
+  // Ferrovie COTRAL: stesse sigle delle stazioni (Metromare = "Lido", Roma-Viterbo = "RV").
+  if (/^(ROMALIDO|RVURB|RVEXT)$/i.test(raw)) return /^ROMALIDO$/i.test(raw) ? "Lido" : "RV";
   const name = prettyLineName(raw);
   if (legKind(leg) === "train") return name && name !== "REG" ? name : "Treno";
   return name || "Linea";
@@ -5137,6 +5152,122 @@ async function nearestNotable(lat, lon, radius) {
     }
   });
   return best ? Object.assign({ distance: bestDistance }, best) : null;
+}
+
+/* ------------------------------------------------------------------ *
+ * "Avvisami quando passa": la campanella accanto a una partenza programma sul Worker delle notifiche
+ * un avviso 2 minuti prima dell'arrivo del mezzo alla fermata. L'avviso e' legato alla corsa di
+ * Transitous (stesso trip_id del GTFS che usa Transitland): se il mezzo ritarda, arriva piu' tardi.
+ * ------------------------------------------------------------------ */
+
+const WATCH_KEY = "roma-mobility-web/watch";
+const ICON_BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+
+function readWatches() {
+  const all = readStorage(WATCH_KEY, {}) || {};
+  const now = Date.now();
+  // Quelli gia' passati si dimenticano.
+  Object.keys(all).forEach((key) => {
+    if (all[key].at < now - 5 * 60000) delete all[key];
+  });
+  return all;
+}
+
+function watchKey(row) {
+  const trip = row.gtfsTripId || row.transitousTripId || row.tripId || row.key;
+  return String(trip) + "@" + row.fromStopId;
+}
+
+function bellHtml(row) {
+  if (row.cancelled) return "";
+  const on = Boolean(readWatches()[watchKey(row)]);
+  return '<button type="button" class="dep-bell' + (on ? " is-on" : "") + '" data-bell="' + escapeHtml(row.key) + '" aria-pressed="' + on +
+    '" aria-label="' + (on ? "Non avvisarmi più per " : "Avvisami quando passa ") + escapeHtml(row.line) + '">' + ICON_BELL + "</button>";
+}
+
+// Il codice di Transitous della fermata e la sua corsa, per seguire il tempo reale.
+function transitousStopFor(row) {
+  if (row.fromFeed === TRAIN_FEED) return row.fromStopId;
+  if (row.fromFeed === FERRO_FEED) return "it-Lazio-Cotral-Ferrovie_" + row.fromStopId;
+  if (row.fromFeed === COTRAL_FEED) return "it-Lazio-Cotral_" + row.fromStopId;
+  return "it-Lazio-Rome_" + row.fromStopId;
+}
+
+async function liveForRow(row) {
+  const stopId = transitousStopFor(row);
+  if (row.transitousTripId) return { stopId, tripId: row.transitousTripId, event: "dep", eventAt: row.date.getTime() };
+  if (!row.gtfsTripId) return null;
+  try {
+    const params = new URLSearchParams({ stopId, time: new Date(row.date.getTime() - 10 * 60000).toISOString(), n: "80" });
+    const response = await fetch(TRANSITOUS + "/v5/stoptimes?" + params.toString());
+    if (!response.ok) return null;
+    const data = await response.json();
+    const hit = (data.stopTimes || []).find((st) => String(st.tripId).endsWith("_" + row.gtfsTripId));
+    if (!hit) return null;
+    const when = Date.parse(hit.place.departure || hit.place.arrival);
+    return { stopId: hit.place.stopId || stopId, tripId: hit.tripId, event: "dep", eventAt: Number.isFinite(when) ? when : row.date.getTime() };
+  } catch (error) {
+    return null;
+  }
+}
+
+async function toggleWatch(row, button) {
+  const key = watchKey(row);
+  const watches = readWatches();
+  const settings = readAlertSettings();
+
+  if (watches[key]) {
+    pushApi("DELETE", "/schedule/" + encodeURIComponent(watches[key].id) + "?token=" + encodeURIComponent(settings.token)).catch(() => {});
+    delete watches[key];
+    writeStorage(WATCH_KEY, watches);
+    renderDepartures();
+    toast("Avviso tolto.");
+    return;
+  }
+
+  const minutesAway = (row.date.getTime() - Date.now()) / 60000;
+  if (minutesAway < 2.5) {
+    toast("Passa tra meno di 3 minuti: è quasi lì.");
+    return;
+  }
+  button.disabled = true;
+  try {
+    // Notifiche non ancora attive: si chiede il permesso adesso (serve il tocco dell'utente).
+    if (!settings.on || !settings.token) {
+      if (!pushSupported() || (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
+        toast("Per gli avvisi apri Roma Mobility dalla schermata Home e attiva le notifiche in Impostazioni.");
+        return;
+      }
+      await enablePush();
+      renderAlertsCard();
+    }
+    const live = await liveForRow(row);
+    const eventAt = live ? live.eventAt : row.date.getTime();
+    const stop = state.openStop;
+    const id = "st" + Date.now().toString(36);
+    const what = row.rail ? "Il treno " + row.line : "Il " + row.line;
+    await pushApi("POST", "/schedule", {
+      token: readAlertSettings().token,
+      items: [{
+        id,
+        at: eventAt - 120000,
+        title: what + " arriva tra 2 minuti",
+        body: (stop ? "Alla fermata " + stop.name : "Alla tua fermata") + (row.destination ? ", direzione " + row.destination : "") + ".",
+        url: "/",
+        live: live || undefined,
+      }],
+    });
+    watches[key] = { id, at: eventAt };
+    writeStorage(WATCH_KEY, watches);
+    renderDepartures();
+    toast("Ti avviso 2 minuti prima che passi" + (live ? ", anche se è in ritardo." : "."));
+  } catch (error) {
+    toast(/permesso/.test(error.message)
+      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+      : "Non riesco a programmare l’avviso adesso. Riprova fra poco.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 boot();
