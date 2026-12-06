@@ -164,7 +164,7 @@ della corsa (`POST /crowd`, anonimo: nel KV solo livello, ora e un'impronta di 1
 dispositivo; vale 45 minuti; il Worker rifiuta oltre 600 scritture al giorno **per istanza** (non e' un limite globale: il piano
 gratuito di KV ne da' 1000 in tutto, divise con le notifiche, e se si esaurisce il servizio smette di accettare segnalazioni). Se il Worker non risponde non si mostra niente. Prove in locale: `node push/dev-server.mjs` e nella console
 `localStorage.setItem("roma-mobility-web/push-url", JSON.stringify("http://localhost:8787"))`.
-**Serve pubblicare il Worker** (`push/deploy.mjs`, vedi sopra: servono un token Cloudflare "Edit Cloudflare Workers" e
+**Il Worker e' pubblicato dal 6 dicembre 2026** (account Cloudflare di Pietro, sottodominio tb-080575; per aggiornarlo servono un token "Edit Cloudflare Workers" e l'id dell'account come variabili d'ambiente, mai dentro questa cartella). Prima di allora serviva pubblicare il Worker (`push/deploy.mjs`, vedi sopra: servono un token Cloudflare "Edit Cloudflare Workers" e
 l'id dell'account come variabili d'ambiente): finche' non e' pubblicato queste tre funzioni restano nascoste.
 
 **ATAC: ripiego su Transitous.** Se Transitland non risponde o non ha la fermata (nel campione di 40 fermate ne
@@ -336,7 +336,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v39`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v40`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

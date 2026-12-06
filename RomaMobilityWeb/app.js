@@ -42,10 +42,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.06-4";
+const APP_VERSION = "2026.12.06-5";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.06-5",
+    items: [
+      "Quanto è pieno il bus: dato ufficiale di Roma Mobilità per circa metà dei mezzi, e il tasto «Quanto è pieno?» per segnalarlo dall’autobus.",
+      "Avvisi di servizio ATAC nella scheda della fermata, per le linee che ci passano.",
+    ],
+  },
   {
     version: "2026.12.06-4",
     items: [
