@@ -8,7 +8,7 @@
  * Gli orari (/api/) e le tessere della mappa non vengono mai salvati: devono essere freschi.
  */
 
-const CACHE_VERSION = "roma-mobility-v35";
+const CACHE_VERSION = "roma-mobility-v36";
 const SHELL = [
   "./",
   "index.html",

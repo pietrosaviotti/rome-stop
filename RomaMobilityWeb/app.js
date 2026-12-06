@@ -42,10 +42,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.10.18-3";
+const APP_VERSION = "2026.12.06-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.06-1",
+    items: [
+      "Roma-Viterbo: 12 stazioni della tratta urbana (da Euclide a La Giustiniana) ora hanno i treni, con orari e campanella. Restano senza treni solo le 7 più a nord.",
+      "Fermate ATAC aggiornate all’elenco di oggi: 44 fermate nuove (per esempio Termini) e 97 che non esistono più tolte.",
+    ],
+  },
   {
     version: "2026.10.18-3",
     items: [
@@ -429,7 +436,7 @@ function parseCotralStops(rows) {
 
 // data/stazioni.json: [nome, id, lat, lon, tipo] con tipo "fs" / "fs+" (Trenitalia, "+" con alta
 // velocita'), "rl" (Roma-Lido), "rv" (Roma-Viterbo) o "rv0": stazioni della Roma-Viterbo che esistono
-// (OpenStreetMap, gestore ASTRAL) ma dove negli orari COTRAL di questo periodo non ferma nessun treno.
+// (OpenStreetMap, gestore ASTRAL) ma che il feed COTRAL attuale non ha (oggi le 7 piu' a nord, da Sacrofano a Santa Lucia).
 function parseStations(rows) {
   return rows.map(([rawName, id, lat, lon, kind]) => {
     const noService = kind === "rv0";
@@ -1625,7 +1632,7 @@ async function refreshDepartures() {
     renderDirections();
     renderDepartures();
     if (stop.noService) {
-      $("#sheet-status").textContent = "Negli orari COTRAL di questo periodo nessun treno ferma qui. Le stazioni più vicine con i treni: " + nearestServedStations(stop) + ".";
+      $("#sheet-status").textContent = "Nel calendario COTRAL di oggi questa stazione non c’è. Le stazioni più vicine con i treni: " + nearestServedStations(stop) + ".";
     } else if (stop.mode === "Train") {
       $("#sheet-status").textContent = rows.length
         ? "Aggiornato alle " + formatClock(new Date()) + "." + (stop.feed === TRAIN_FEED ? " Orari e binari Trenitalia via Transitous." : " Orari COTRAL via Transitous, senza tempo reale per i treni.") + " Tocca un treno per le fermate."
