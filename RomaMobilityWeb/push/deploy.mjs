@@ -36,6 +36,7 @@ form.append("metadata", new Blob([JSON.stringify({
 })], { type: "application/json" }));
 form.append("worker.js", new Blob([here("./worker.js")], { type: "application/javascript+module" }), "worker.js");
 form.append("webpush.js", new Blob([here("./webpush.js")], { type: "application/javascript+module" }), "webpush.js");
+form.append("gtfsrt.js", new Blob([here("./gtfsrt.js")], { type: "application/javascript+module" }), "gtfsrt.js");
 await cf("PUT", "/workers/scripts/" + NAME, form, true);
 console.log("Worker caricato");
 

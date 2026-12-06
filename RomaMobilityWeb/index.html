@@ -32,18 +32,7 @@
     <link rel="icon" href="icons/icon-192.png" />
     <link rel="manifest" href="manifest.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- I font non bloccano il disegno: prima compare la pagina coi caratteri di sistema, poi arriva Barlow. -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" />
-    </noscript>
+    <!-- Caratteri di sistema (SF su iPhone): niente font da scaricare, quindi niente attesa e niente richieste a Google. -->
     <!-- Leaflet 1.9.4 e' una copia locale (stessi byte della versione di cdnjs): una richiesta in meno verso un altro sito. -->
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="styles.css" />
@@ -224,6 +213,16 @@
             <button type="button" class="chip" data-filter="treni">Treni</button>
           </div>
         </div>
+        <button id="alerts-open" type="button" class="alerts-entry" hidden>
+          <span class="alert-tag tag-1" aria-hidden="true">!</span>
+          <span class="alerts-entry-text">Avvisi di servizio</span>
+          <span id="alerts-count" class="alerts-count"></span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 5 16 12 9 19" /></svg>
+        </button>
+        <section id="nearby" class="nearby" hidden aria-labelledby="nearby-title">
+          <h3 id="nearby-title" class="nearby-title">Vicino a te</h3>
+          <div id="nearby-list" class="nearby-list"></div>
+        </section>
         <p id="search-note" class="section-note" aria-live="polite"></p>
         <ul id="place-list" class="stop-list" hidden></ul>
         <ul id="stop-list" class="stop-list"></ul>
@@ -238,6 +237,18 @@
           <h3>Aspetto</h3>
           <p class="card-sub">Automatico segue il tema del telefono.</p>
           <div class="options" id="opt-theme"></div>
+        </section>
+
+        <section class="card">
+          <h3>Lingua</h3>
+          <p class="card-sub">Scegli la lingua dell’app. I nomi delle fermate restano quelli ufficiali.</p>
+          <div class="options" id="opt-lang"></div>
+        </section>
+
+        <section class="card" id="card-install">
+          <h3>Aggiungi alla schermata Home</h3>
+          <p class="card-sub">Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
+          <div class="options"><button type="button" class="chip" id="install-open">Come si fa</button></div>
         </section>
 
         <section class="card">
@@ -306,6 +317,7 @@
         </section>
 
         <p class="credit">Fatto da Pietro Saviotti con i dati aperti di ATAC, COTRAL e Transitland.</p>
+        <p class="credit">Affollamento dei bus e avvisi di servizio: dati aperti di Roma Servizi per la Mobilità.</p>
         <p class="credit">Numeri civici di Roma dall’<a href="https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/" target="_blank" rel="noopener">archivio nazionale ANNCSU</a> (Agenzia delle Entrate e Istat, licenza CC BY 4.0).</p>
         <p class="credit">Tempo reale COTRAL: <a href="https://busone.app" target="_blank" rel="noopener">BusOne</a> e COTRAL S.p.A. / Regione Lazio.</p>
         <p class="credit">Luoghi, negozi e vie dei dintorni: © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
@@ -342,6 +354,24 @@
 
     <!-- SCHEDA DELLA FERMATA: partenze, e toccando una corsa le sue fermate successive -->
     <!-- Novita' dopo un aggiornamento -->
+    <!-- Scheda "Aggiungi alla schermata Home": si apre una volta sola alla prima visita dal browser. -->
+    <div id="install-sheet" class="sheet news-sheet" hidden>
+      <div class="sheet-backdrop" data-install-close></div>
+      <div class="sheet-body news-body" role="dialog" aria-modal="true" aria-labelledby="install-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="news-head">
+          <img class="install-icon" src="icons/icon-192.png" alt="" width="52" height="52" />
+          <div>
+            <h2 id="install-title">Metti Roma Mobility sulla Home</h2>
+            <p>Si apre a schermo intero, come un’app, e può mandarti gli avvisi.</p>
+          </div>
+        </div>
+        <ol id="install-steps" class="install-steps"></ol>
+        <button id="install-now" type="button" class="primary" hidden>Installa</button>
+        <button id="install-later" type="button" class="text-button install-later" data-install-close>Ho capito</button>
+      </div>
+    </div>
+
     <div id="news-sheet" class="sheet news-sheet" hidden>
       <div class="sheet-backdrop" data-news-close></div>
       <div class="sheet-body news-body" role="dialog" aria-modal="true" aria-labelledby="news-title">
@@ -362,8 +392,8 @@
 
     <div id="sheet-stop" class="sheet" hidden>
       <div class="sheet-backdrop" data-close></div>
-      <div class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-        <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-body" role="dialog" aria-modal="false" aria-labelledby="sheet-title">
+        <button type="button" id="sheet-grab" class="sheet-grab" aria-label="Alza o abbassa la scheda" aria-expanded="false"></button>
 
         <div id="panel-departures" class="panel">
           <div class="sheet-head">
@@ -390,6 +420,7 @@
             Ottieni indicazioni
           </button>
           <div id="sheet-directions" class="chips" hidden></div>
+          <div id="sheet-alerts" class="alerts" hidden></div>
           <p id="sheet-status" class="sheet-status" aria-live="polite"></p>
           <ul id="sheet-rows" class="departures"></ul>
           <button id="sheet-refresh" type="button" class="primary">Aggiorna adesso</button>
@@ -417,10 +448,26 @@
               <p id="trip-sub"></p>
             </div>
           </div>
+          <div id="trip-crowd" class="trip-crowd" hidden></div>
           <p id="trip-status" class="sheet-status" aria-live="polite"></p>
           <ol id="trip-stops" class="trip-stops"></ol>
         </div>
       </div>
+    </div>
+
+    <!-- AVVISI DI SERVIZIO: tutti quelli attivi (dal Worker), a tutto schermo -->
+    <div id="alerts-panel" class="nav-panel" hidden>
+      <section class="nav-page" aria-labelledby="alerts-title">
+        <div class="nav-search-head">
+          <label class="search nav-search-field">
+            <span id="alerts-title" class="sr-only">Avvisi di servizio</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon"><circle cx="11" cy="11" r="6.5" /><line x1="16" y1="16" x2="21" y2="21" /></svg>
+            <input id="alerts-search" type="search" placeholder="Cerca una linea, per esempio 64" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" />
+          </label>
+          <button id="alerts-close" type="button" class="text-button">Chiudi</button>
+        </div>
+        <div class="nav-scroll" id="alerts-body" aria-live="polite"></div>
+      </section>
     </div>
 
     <!-- NAVIGAZIONE: ricerca del luogo e pianificazione, a tutto schermo come in Moovit -->
@@ -479,6 +526,7 @@
             <button type="button" class="chip is-on" data-sort="fast">Più veloci</button>
             <button type="button" class="chip" data-sort="walk">Meno a piedi</button>
             <button type="button" class="chip" data-sort="changes">Meno cambi</button>
+            <button type="button" class="chip" id="nav-access" aria-pressed="false">Senza gradini</button>
           </div>
         </div>
         <div class="nav-scroll" id="nav-results" aria-live="polite"></div>
@@ -520,6 +568,7 @@
     <p id="toast" class="toast" role="status" hidden></p>
 
     <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="i18n.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

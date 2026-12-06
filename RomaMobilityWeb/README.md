@@ -10,7 +10,7 @@ styles.css               aspetto, temi chiaro e scuro, margini per notch e barra
 app.js                   tutta la logica (lettura file, mappa, ricerca, orari, fermate successive)
 sw.js                    copia locale del sito e aggiornamenti automatici
 manifest.webmanifest     nome e icone quando lo aggiungi alla schermata Home
-data/stops.txt           8.389 fermate ATAC (bus, tram, banchine metro)
+data/stops.txt           8.336 fermate ATAC (bus, tram, banchine metro), GTFS di Roma Mobilita' del 6 dicembre 2026
 data/cotral_stops.txt    12.717 fermate COTRAL
 data/fermate-roma.json   8.235 fermate ATAC e 78 stazioni metro, gia' pulite (da stops.txt con strumenti/fermate.js)
 data/fermate-cotral.json 12.717 fermate COTRAL (da cotral_stops.txt con strumenti/fermate.js)
@@ -18,7 +18,11 @@ data/luoghi/             77.000 luoghi di Roma e dintorni da OpenStreetMap, divi
 data/stazioni.json       268 stazioni: 234 Trenitalia del Lazio (Transitous) + 34 Roma-Lido e Roma-Viterbo (COTRAL)
 data/cotral_routes.json  route_id COTRAL -> sigla della linea, per i mezzi sulla mappa
 data/civici/             516.331 numeri civici di Roma (ANNCSU): vie.json + 32 file caricati solo quando servono
-strumenti/               lo script che rigenera data/civici dai dati ANNCSU
+data/i18n/              le traduzioni (un .json per lingua, da strumenti/i18n con node strumenti/i18n.mjs)
+vendor/leaflet/          Leaflet 1.9.4 locale (stessi byte di cdnjs)
+i18n.js                  il traduttore (vedi "Dicembre 2026")
+push/                    il Worker di Cloudflare: notifiche, affollamento, avvisi, segnalazioni (e le sue prove)
+strumenti/               gli script che rigenerano civici, fermate, luoghi e traduzioni
 icons/                   ricavate dal logo: icona app, logo chiaro e logo scuro
 netlify.toml             pubblicazione e regola /api/*
 netlify/functions/       la funzione che parla con Transitland tenendo la chiave sul server
@@ -110,6 +114,66 @@ errori di battitura (1-2 lettere). "Via del Corso": un tipo di via in fondo e no
 Civico che l'archivio non ha: `estimateCivico` lo mette in proporzione tra il civico prima e quello dopo dello stesso lato
 (se distano meno di 400 m); se il piu' vicino e' a piu' di 30 numeri porta sulla via. L'archivio ANNCSU del mirror e' di settembre 2026,
 nessun rilascio piu' nuovo trovato.
+
+## Dicembre 2026: grafica, lingue, affollamento
+
+**Grafica.** Uno strato finale in fondo a `styles.css` ("Design 2026"): caratteri di sistema (SF su iPhone, `ui-rounded`
+per numeri e sigle: niente font da scaricare), blu "trasporti" per le azioni, schede piatte con ombra leggera, mappa piu'
+calma (filtro sulle tessere: `LIGHT_TILES`/`DARK_TILES`). La scheda della fermata ha due altezze (meta' e quasi tutto
+schermo) e **non copre la mappa**: si trascina la maniglia, un tocco (o Invio) la alza o abbassa, trascinata in basso a
+meta' chiude (`wireSheetDrag`); la fermata si porta nella parte alta (`centerAbove`). Non cambia niente della fascia
+sotto l'orologio (vedi le note nel file di memoria del progetto: `--top-band`, `--bar`, `--surface`).
+
+**Lingue** (italiano + 10: en es fr de pt ro ru zh ja hi, niente arabo: servirebbe il layout da destra a sinistra).
+`i18n.js` sostituisce sullo schermo i testi italiani con quelli di `data/i18n/<lingua>.json` ({ "testo italiano":
+"traduzione" }) senza toccare la logica: nomi di fermate e dati dei servizi restano come sono. Un MutationObserver
+traduce anche quello che l'app scrive dopo; `translate="no"` (usato per gli avvisi ufficiali ATAC) esclude un elemento.
+Chiavi: pezzi di testo (anche piccoli: "Aggiornato alle"), a parola intera, vince la piu' lunga; `=Da` vale solo se
+tutto il nodo e' quello (parole ambigue: "Da", "A", "ora"); `{n} ore` accetta un numero qualunque; ogni chiave in
+minuscolo vale anche con la maiuscola iniziale; `e\u200b` e' la "e" delle durate ("1 ora e 15 minuti"). Lingua: la scelta
+salvata, altrimenti quella del telefono (inglese se non e' una delle nostre). Cambiando lingua la pagina si ricarica.
+Come si aggiunge o cambia un testo: 1) il testo italiano nel codice; 2) la voce in `strumenti/i18n/chiavi.json` (in
+fondo: l'indice e' la posizione); 3) la riga `indice|traduzione` in ogni `strumenti/i18n/<lingua>.txt`;
+4) `node strumenti/i18n.mjs` (controlla che non manchi niente e scrive `data/i18n/*.json`);
+5) `node strumenti/i18n-prova.mjs` (frasi campione in tutte le lingue). Per le notifiche costruite nel codice si usa
+`I18N.t(testo)` prima di mandarle al Worker. Date e orari seguono `I18N.locale`.
+
+**Aggiungi alla schermata Home.** Alla prima visita dal browser (mai dall'icona, mai insieme alla scheda delle
+novita'; una volta sola, poi "Come si fa" nelle Impostazioni) si apre una scheda coi passaggi giusti: Safari su iOS 26
+("..." › Condividi › Aggiungi alla schermata Home, lasciando acceso "Apri come app web"), altri browser iOS, browser
+dentro altre app (Instagram, Facebook... non possono: si manda a Safari), Android (tasto vero con
+`beforeinstallprompt`). Chiave: `roma-mobility-web/install-seen`.
+
+**Vicino a te** (sezione Fermate, con la posizione): fino a 4 luoghi entro 700 m, i primi 3 mezzi di ciascuno; le due
+paline opposte con lo stesso nome si uniscono; si aggiorna aprendo la sezione, al massimo una volta al minuto.
+
+**Senza gradini**: chip nei percorsi, aggiunge `pedestrianProfile=WHEELCHAIR` alla richiesta a Transitous (il tratto a
+piedi cambia davvero). Il campo `wheelchairAccessible` dei mezzi non si usa: Transitous li segna tutti "NOT_ACCESSIBLE",
+anche la metro. L'app lo dice nella nota in fondo ai percorsi.
+
+**Affollamento, avvisi di servizio, segnalazioni.** Roma Servizi per la Mobilita' pubblica nel feed dei veicoli
+(`wp-content/uploads/shared/rome_rtgtfs_vehicle_positions_feed.pb`, protobuf, senza CORS) il campo
+`occupancy_status` per circa la meta' dei bus (~355 su ~726) e un feed degli avvisi di servizio
+(`rome_rtgtfs_service_alerts_feed.pb`, ~100 avvisi attivi, con linee e periodo). Li legge il Worker
+(`push/gtfsrt.js`, lettore protobuf senza librerie, confrontato col lettore ufficiale in `push/test-gtfsrt.mjs`) e li serve in
+JSON piccolo: `GET /occupancy` ({t, v: {trip_id: 1-4}}: 1 posti liberi, 2 pochi posti, 3 solo in piedi, 4 pieno; un campo
+assente NON e' "vuoto": la libreria ufficiale da' 0 anche se manca), `GET /alerts`. L'app abbina la corsa col
+`trip_id` GTFS (`row.gtfsTripId`, o la coda dell'id Transitous): accanto alla partenza compaiono i quattro segni e
+la scritta; gli avvisi stanno in una riga chiusa nella scheda. Per le corse senza dato, "Quanto e' pieno?" nel dettaglio
+della corsa (`POST /crowd`, anonimo: nel KV solo livello, ora e un'impronta di 12 caratteri, mai l'identificativo del
+dispositivo; vale 45 minuti; il Worker rifiuta oltre 600 scritture al giorno **per istanza** (non e' un limite globale: il piano
+gratuito di KV ne da' 1000 in tutto, divise con le notifiche, e se si esaurisce il servizio smette di accettare segnalazioni). Se il Worker non risponde non si mostra niente. Prove in locale: `node push/dev-server.mjs` e nella console
+`localStorage.setItem("roma-mobility-web/push-url", JSON.stringify("http://localhost:8787"))`.
+**Serve pubblicare il Worker** (`push/deploy.mjs`, vedi sopra: servono un token Cloudflare "Edit Cloudflare Workers" e
+l'id dell'account come variabili d'ambiente): finche' non e' pubblicato queste tre funzioni restano nascoste.
+
+**ATAC: ripiego su Transitous.** Se Transitland non risponde o non ha la fermata (nel campione di 40 fermate ne
+mancavano 3), gli orari arrivano da Transitous (`loadAtacFromTransitous`), con le stesse righe e il `trip_id` del GTFS.
+Le fermate ATAC si rigenerano dal GTFS di Roma Mobilita' (`https://romamobilita.it/sites/default/files/rome_static_gtfs.zip`,
+si estrae `stops.txt` in `data/` e `node strumenti/fermate.js`).
+
+**Prove.** `node push/test-worker.mjs` (26 controlli sul Worker, feed veri), `node push/test-gtfsrt.mjs` (lettore
+protobuf; con `BINDINGS_DIR` lo confronta con la libreria ufficiale), `node strumenti/i18n-prova.mjs`.
 
 ## Ricerca dei luoghi
 
@@ -272,7 +336,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v37`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v39`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

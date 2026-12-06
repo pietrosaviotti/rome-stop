@@ -42,10 +42,20 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.06-2";
+const APP_VERSION = "2026.12.06-4";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.06-4",
+    items: [
+      "Nuova grafica: caratteri di sistema, colori più calmi, mappa meno carica e scheda della fermata a due altezze, così la mappa resta visibile.",
+      "Lingue: scegli la tua in Impostazioni (11, dall’inglese al giapponese).",
+      "Alla prima visita dal browser ti spiego come aggiungere l’app alla schermata Home.",
+      "Vicino a te: le fermate intorno a te con i prossimi bus, senza cercare.",
+      "Senza gradini: nei percorsi il tratto a piedi per carrozzina e passeggino.",
+    ],
+  },
   {
     version: "2026.12.06-2",
     items: [
@@ -173,14 +183,15 @@ function timeWindowLabel(minutes) {
   const parts = [];
   if (hours) parts.push(hours + (hours === 1 ? " ora" : " ore"));
   if (rest) parts.push(rest + " minuti");
-  return parts.join(" e ") || "0 minuti";
+  // Lo spazio senza larghezza dopo "e" non si vede: serve al traduttore per riconoscere questa "e" e non le altre.
+  return parts.join(" e\u200b ") || "0 minuti";
 }
 
 /* ------------------------------------------------------------------ *
  * Ora di Roma (il telefono potrebbe stare su un altro fuso)
  * ------------------------------------------------------------------ */
 
-const romeClockFormat = new Intl.DateTimeFormat("it-IT", {
+const romeClockFormat = new Intl.DateTimeFormat(I18N.locale, {
   timeZone: "Europe/Rome",
   hour: "2-digit",
   minute: "2-digit",
@@ -922,16 +933,74 @@ async function loadDepartures(stop, windowMinutes) {
 
   const results = await Promise.all(
     targets.map(async ({ stop: target, label }) => {
-      const payload = await requestDepartures(target, departureParams(windowMinutes));
-      // Il calendario ATAC e' aggiornato: se oggi non passa niente (una linea sospesa, come il tram a
-      // Rossini) la scheda resta vuota, invece di ripescare corse di un altro giorno segnate con "~".
-      return collectDepartures(payload)
-        .map((item) => mapDeparture(item, target, label))
-        .filter((row) => row && !row.approximate);
+      let rows = null;
+      try {
+        const payload = await requestDepartures(target, departureParams(windowMinutes));
+        // Il calendario ATAC e' aggiornato: se oggi non passa niente (una linea sospesa, come il tram a
+        // Rossini) la scheda resta vuota, invece di ripescare corse di un altro giorno segnate con "~".
+        rows = collectDepartures(payload)
+          .map((item) => mapDeparture(item, target, label))
+          .filter((row) => row && !row.approximate);
+      } catch (error) {
+        console.warn("Transitland non risponde per", target.stopId, error);
+      }
+      // Transitland non ha tutte le fermate (a dicembre 2026 mancavano Termini 05000 e altre: 3 su 40 nel campione)
+      // e puo' non rispondere (chiave rifiutata, troppe richieste): in quel caso gli orari li da' Transitous.
+      if (!rows || !rows.length) {
+        try {
+          rows = await loadAtacFromTransitous(target, windowMinutes, label);
+        } catch (error) {
+          if (rows === null) throw error; // ne' l'una ne' l'altra: la scheda dice che gli orari non ci sono
+          rows = [];
+        }
+      }
+      return rows;
     }),
   );
 
   return sortAndDedupe(results.flat(), windowMinutes);
+}
+
+// Le partenze di una fermata ATAC da Transitous, con le stesse righe di Transitland. L'identificativo della corsa
+// di Transitous finisce con il trip_id del GTFS ("...it-Lazio-Rome_0#589-12"), che serve per l'affollamento.
+async function loadAtacFromTransitous(stop, windowMinutes, label) {
+  const stopId = "it-Lazio-Rome_" + stop.stopId;
+  const params = new URLSearchParams({ stopId, n: "60", window: String(Math.max(60, windowMinutes) * 60) });
+  const response = await fetch(TRANSITOUS + "/v5/stoptimes?" + params.toString());
+  if (!response.ok) throw new Error("Transitous ha risposto " + response.status);
+  const payload = await response.json();
+  const rows = (payload.stopTimes || []).map((stopTime) => {
+    const place = stopTime.place || {};
+    if (place.stopId !== stopId || !place.departure) return null;
+    const date = new Date(place.departure);
+    const scheduled = new Date(place.scheduledDeparture || place.departure);
+    const delaySeconds = Math.round((date - scheduled) / 1000);
+    const line = prettyLineName(stopTime.routeShortName || stopTime.displayName || "") || "-";
+    return {
+      key: stopTime.tripId + "|" + place.departure,
+      routeId: null,
+      tripId: null,
+      transitousTripId: stopTime.tripId,
+      gtfsTripId: String(stopTime.tripId).split("it-Lazio-Rome_")[1] || null,
+      directionId: null,
+      stopSequence: null,
+      fromStopId: stop.stopId,
+      fromFeed: stop.feed,
+      offsetSeconds: stopTime.realTime ? delaySeconds : 0,
+      line,
+      operator: stop.operator,
+      destination: prettyName(stopTime.headsign || stopTime.tripTo?.name || "") || "Direzione sconosciuta",
+      platformLabel: label || "",
+      cancelled: Boolean(stopTime.cancelled || stopTime.tripCancelled || place.cancelled),
+      date,
+      displayTime: formatClock(date),
+      scheduledTime: formatClock(scheduled),
+      delayMinutes: stopTime.realTime ? Math.round(delaySeconds / 60) : null,
+      isRealtime: Boolean(stopTime.realTime),
+      approximate: false,
+    };
+  }).filter((row) => row && !row.cancelled);
+  return sortAndDedupe(rows, Math.max(60, windowMinutes));
 }
 
 /* ------------------------------------------------------------------ *
@@ -1043,8 +1112,9 @@ const CELL = 0.01;
 
 // Le tessere restano quelle libere di OpenStreetMap; il tema cambia solo come vengono rese,
 // smorzate sul chiaro e scurite sullo scuro, cosi' i pallini colorati delle fermate risaltano.
-const LIGHT_TILES = "saturate(0.78) brightness(1.03) contrast(0.96)";
-const DARK_TILES = "invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.92) contrast(0.9)";
+// Mappa calma: colori spenti, cosi' fermate, linee e percorsi sono le cose che si vedono.
+const LIGHT_TILES = "saturate(0.26) brightness(1.05) contrast(0.9)";
+const DARK_TILES = "invert(1) hue-rotate(188deg) saturate(0.42) brightness(0.84) contrast(0.88)";
 
 function applyTiles() {
   const pane = document.querySelector(".leaflet-tile-pane");
@@ -1337,7 +1407,10 @@ function showView(name) {
     map.invalidateSize();
     refreshVehicles();
   }, 60);
-  if (name === "list") renderList();
+  if (name === "list") {
+    renderList();
+    updateAlertsEntry();
+  }
   // Il rullo si posiziona solo quando e' visibile (nascosto non ha misure).
   if (name === "settings") window.setTimeout(syncWheel, 0);
 }
@@ -1497,7 +1570,111 @@ function matchesFilter(stop) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * Vicino a te: le fermate piu' vicine con i prossimi passaggi, senza cercare niente.
+ * Una scheda per luogo (le due paline opposte di una via si uniscono: si vedono entrambe le direzioni),
+ * al massimo quattro, entro 700 m, con i primi tre mezzi in arrivo. Si aggiorna ogni volta che si apre la
+ * sezione Fermate (non in continuazione: ogni scheda e' una richiesta agli orari).
+ * ------------------------------------------------------------------ */
+
+const nearby = { token: 0, at: 0, key: "", html: "" };
+const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+const ICON_TO = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
+
+function nearbyGroups() {
+  if (!state.position) return [];
+  const nearStops = state.stops
+    .filter((stop) => stop.mode !== "Train" && !isCotral(stop) && !stop.noService)
+    .map((stop) => ({ stop, distance: haversineMeters(state.position, stop) }))
+    .filter((item) => item.distance <= 700)
+    .sort((a, b) => a.distance - b.distance);
+  const groups = new Map();
+  for (const item of nearStops) {
+    const name = normalizeText(item.stop.name);
+    if (!groups.has(name)) {
+      if (groups.size >= 4) continue;
+      groups.set(name, { name: item.stop.name, distance: item.distance, stops: [] });
+    }
+    const group = groups.get(name);
+    // Un secondo palo con lo stesso nome conta solo se e' a pochi passi dal primo (l'altro lato della strada).
+    if (group.stops.length < 2 && (!group.stops.length || haversineMeters(group.stops[0], item.stop) <= 200)) group.stops.push(item.stop);
+  }
+  return Array.from(groups.values());
+}
+
+async function renderNearby() {
+  const box = $("#nearby");
+  const list = $("#nearby-list");
+  const visible = state.position && !state.query.trim() && ["tutte", "bus", "metro"].includes(state.filter);
+  box.hidden = !visible;
+  if (!visible) return;
+  const groups = nearbyGroups();
+  if (!groups.length) {
+    box.hidden = true;
+    return;
+  }
+  const key = groups.map((group) => group.stops.map((stop) => stop.id).join("+")).join("|");
+  const token = ++nearby.token;
+  // Stessa zona e meno di un minuto: si riusa quello che c'e' gia' (niente richieste a ogni cambio di sezione).
+  if (key === nearby.key && Date.now() - nearby.at < 60000 && nearby.html) {
+    list.innerHTML = nearby.html;
+    bindNearby(list);
+    return;
+  }
+  list.innerHTML = groups.map(() => '<div class="skeleton nearby-skeleton"></div>').join("");
+
+  const cards = await Promise.all(groups.map(async (group) => {
+    let rows = [];
+    try {
+      const lists = await Promise.all(group.stops.map((stop) => loadDepartures(stop, 45).catch(() => [])));
+      rows = lists.flat().filter((row) => !row.cancelled).sort((a, b) => a.date - b.date).slice(0, 3);
+    } catch (error) {
+      rows = [];
+    }
+    return { group, rows };
+  }));
+  if (token !== nearby.token) return;
+
+  const now = new Date();
+  nearby.html = cards.map(({ group, rows }) => {
+    const first = group.stops[0];
+    return (
+      // In alto la FERMATA (segnaposto, nome grande, distanza e codice); sotto, in un riquadro a parte,
+      // i PASSAGGI: linea, freccia verso la destinazione, minuti.
+      '<div class="nearby-card">' +
+      '<button type="button" class="nearby-head" data-stop="' + escapeHtml(first.id) + '">' +
+      '<span class="nearby-pin ' + stopTone(first) + '">' + ICON_PIN + "</span>" +
+      '<span class="nearby-title"><strong class="nearby-name">' + escapeHtml(group.name) + "</strong>" +
+      "<small>" + distanceLabel(group.distance) + " · " + escapeHtml(stopSubtitle(first)) + "</small></span>" +
+      CHEVRON + "</button>" +
+      '<div class="nearby-times"><p class="nearby-caption">Prossimi passaggi</p>' +
+      (rows.length
+        ? '<ul class="nearby-rows">' + rows.map((row) =>
+          '<li><span class="line ' + lineTone(row) + '">' + escapeHtml(row.line) + "</span>" +
+          '<span class="nearby-dest">' + ICON_TO + "<span>" + escapeHtml(row.destination) + "</span></span>" +
+          etaHtml(etaText(row.date, now), row) + "</li>").join("") + "</ul>"
+        : '<p class="nearby-none">Nessun mezzo in arrivo a breve.</p>') +
+      "</div></div>"
+    );
+  }).join("");
+  nearby.key = key;
+  nearby.at = Date.now();
+  list.innerHTML = nearby.html;
+  bindNearby(list);
+}
+
+function bindNearby(list) {
+  list.querySelectorAll("[data-stop]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stop = state.byId.get(button.dataset.stop);
+      if (stop) openStop(stop, { center: true });
+    });
+  });
+}
+
 function renderList() {
+  if (state.query.trim() || state.filter === "preferite" || state.filter === "cotral" || state.filter === "treni") $("#nearby").hidden = true;
+  else if (state.position) renderNearby();
   const listEl = $("#stop-list");
   const emptyEl = $("#list-empty");
   if (!listEl || !state.stops.length) return;
@@ -1599,7 +1776,9 @@ function openStop(stop, options = {}) {
   $("#sheet-directions").hidden = true;
   $("#sheet-directions").innerHTML = "";
   setFavoriteButton(isFavorite(stop));
-  if (options.center) centerMap(stop.lat, stop.lon, 17);
+  // La scheda copre la meta' bassa della mappa: la fermata si porta nella parte alta, ancora visibile.
+  if (options.center) centerAbove(stop.lat, stop.lon, 17);
+  else revealStop(stop);
 
   // Via i dati della fermata precedente: finche' non arrivano i nuovi si vede che sta caricando.
   showSkeleton();
@@ -1607,7 +1786,74 @@ function openStop(stop, options = {}) {
   startAutoRefresh();
 }
 
+// Porta il punto nella parte alta della mappa (quella che la scheda a meta' altezza lascia libera).
+function centerAbove(lat, lon, zoom) {
+  if (!map) return;
+  const size = map.getSize();
+  const target = map.project([lat, lon], zoom).add([0, size.y * 0.26]);
+  map.setView(map.unproject(target, zoom), zoom, { animate: true });
+}
+
+function revealStop(stop) {
+  if (!map || !stop || !Number.isFinite(stop.lat)) return;
+  const size = map.getSize();
+  const point = map.latLngToContainerPoint([stop.lat, stop.lon]);
+  if (point.y > size.y * 0.4 || point.y < 90 || point.x < 20 || point.x > size.x - 20) {
+    map.panBy([point.x - size.x / 2, point.y - size.y * 0.24], { animate: true });
+  }
+}
+
+// La scheda ha due altezze: a meta' (si vede ancora la mappa) e quasi tutto schermo. Si trascina la maniglia;
+// un tocco (o Invio da tastiera) la alza o l'abbassa, per chi non puo' trascinare; trascinata in basso a meta' chiude.
+function wireSheetDrag() {
+  const sheet = $("#sheet-stop");
+  const body = sheet.querySelector(".sheet-body");
+  const grab = $("#sheet-grab");
+  let drag = null;
+  const setFull = (full) => {
+    sheet.classList.toggle("is-full", full);
+    grab.setAttribute("aria-expanded", String(full));
+  };
+  const reset = () => {
+    drag = null;
+    sheet.classList.remove("is-dragging");
+    body.style.translate = "";
+  };
+  grab.addEventListener("pointerdown", (event) => {
+    drag = { y: event.clientY, t: performance.now(), full: sheet.classList.contains("is-full"), moved: 0 };
+    sheet.classList.add("is-dragging");
+    grab.setPointerCapture(event.pointerId);
+  });
+  grab.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const dy = event.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.abs(dy));
+    // In giu' la scheda segue il dito; in su, se e' gia' alta, oppone resistenza.
+    body.style.translate = "0 " + (dy > 0 ? dy : drag.full ? dy * 0.2 : dy * 0.35) + "px";
+  });
+  grab.addEventListener("pointerup", (event) => {
+    if (!drag) return;
+    const dy = event.clientY - drag.y;
+    const speed = dy / Math.max(1, performance.now() - drag.t);
+    const { full, moved } = drag;
+    reset();
+    if (moved < 6) return setFull(!full);
+    if (dy < -40 || speed < -0.5) setFull(true);
+    else if (dy > 40 || speed > 0.5) {
+      if (full) setFull(false);
+      else closeSheet();
+    }
+  });
+  grab.addEventListener("pointercancel", reset);
+  // Da tastiera o lettore di schermo il clic arriva senza movimento (detail 0).
+  grab.addEventListener("click", (event) => {
+    if (event.detail === 0) setFull(!sheet.classList.contains("is-full"));
+  });
+}
+
 function closeSheet() {
+  $("#sheet-stop").classList.remove("is-full");
+  $("#sheet-grab").setAttribute("aria-expanded", "false");
   $("#sheet-stop").hidden = true;
   state.openStop = null;
   tripToken += 1;
@@ -1641,6 +1887,8 @@ async function refreshDepartures() {
     currentRows = rows;
     renderDirections();
     renderDepartures();
+    decorateOccupancy(rows, token);
+    showAlerts(stop, rows, token);
     if (stop.noService) {
       $("#sheet-status").textContent = "Nel calendario COTRAL di oggi questa stazione non c’è. Le stazioni più vicine con i treni: " + nearestServedStations(stop) + ".";
     } else if (stop.mode === "Train") {
@@ -1773,7 +2021,7 @@ function renderDepartures() {
             row.track ? "Binario " + escapeHtml(row.track) : "",
             !row.cancelled && row.delayMinutes > 0 ? '<span class="is-late">+' + row.delayMinutes + " min</span>" : "",
           ].filter(Boolean).join(" · ") + "</small>"
-          : "") + "</span>" +
+          : "") + occHtml(row) + "</span>" +
         etaHtml(etaText(row.date, now), row) +
         CHEVRON +
         "</button>" + bellHtml(row) + "</li>"
@@ -1835,6 +2083,7 @@ function tripStopName(stopTime, feed) {
 
 async function openTrip(row) {
   const token = ++tripToken;
+  renderCrowdBox(row, token);
   $("#panel-departures").hidden = true;
   $("#panel-trip").hidden = false;
 
@@ -2130,6 +2379,16 @@ function renderSettings() {
     },
   );
 
+  chipRow(
+    $("#opt-lang"),
+    I18N.languages.map((item) => ({ value: item.code, label: item.name })),
+    (value) => I18N.lang === value,
+    (value) => {
+      if (value !== I18N.lang) I18N.choose(value); // ricarica la pagina nella lingua scelta
+    },
+  );
+
+  $("#card-install").hidden = isStandalone();
   $("#app-version").textContent = "Versione " + APP_VERSION;
 }
 
@@ -2164,7 +2423,7 @@ function announceNewVersion() {
 function openNews(entries) {
   const day = (version) => {
     const [y, m, d] = version.split("-")[0].split(".").map(Number);
-    return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long" }).format(new Date(y, m - 1, d));
+    return new Intl.DateTimeFormat(I18N.locale, { day: "numeric", month: "long" }).format(new Date(y, m - 1, d));
   };
   $("#news-list").innerHTML = entries.map((entry, index) =>
     (entries.length > 1 ? '<p class="news-when">' + (index === 0 ? "Questa versione" : "Aggiornamento del " + day(entry.version)) + "</p>" : "") +
@@ -2211,6 +2470,9 @@ function watchForUpdates() {
  * ------------------------------------------------------------------ */
 
 function wireEvents() {
+  wireSheetDrag();
+  wireInstall();
+  wireAlertsPage();
   $$("[data-news-close]").forEach((element) => element.addEventListener("click", closeNews));
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => showView(tab.dataset.view)));
   $$("[data-close]").forEach((element) => element.addEventListener("click", closeSheet));
@@ -2270,6 +2532,8 @@ function wireEvents() {
 }
 
 async function boot() {
+  // La lingua (dizionario) si carica subito, in parallelo a tutto il resto.
+  I18N.start();
   // Le fermate si chiedono subito, in parallelo alla costruzione della mappa.
   const romaFile = readJson("data/fermate-roma.json");
   romaFile.catch(() => {});
@@ -2288,6 +2552,8 @@ async function boot() {
   wireNavigation();
   showView("map");
   announceNewVersion();
+  // Alla prima visita dal browser (non dall'icona sulla Home) si spiega come aggiungere l'app.
+  window.setTimeout(maybeAskInstall, 2500);
 
   // A ogni apertura si cerca la posizione: se non e' ancora stata condivisa, e' qui che viene chiesta;
   // se e' gia' stata data, arriva senza domande.
@@ -3346,7 +3612,7 @@ function timeParam() {
   return date.toISOString();
 }
 
-const DAY_FORMAT = new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "numeric", month: "short" });
+const DAY_FORMAT = new Intl.DateTimeFormat(I18N.locale, { weekday: "short", day: "numeric", month: "short" });
 
 function dayLabel(offset) {
   if (offset === 0) return "Oggi";
@@ -3369,6 +3635,14 @@ function updateTimeText() {
 
 function planSkeleton() {
   return Array.from({ length: 3 }).map(() => '<div class="skeleton trip-skeleton"></div>').join("");
+}
+
+// "Senza gradini": Transitous calcola i tratti a piedi per carrozzina e passeggino (niente scale, dove
+// OpenStreetMap lo sa). Non dice invece quali mezzi hanno la pedana o l'ascensore: segna tutto "non accessibile"
+// (anche la metro), quindi quel dato non si usa e nell'app lo diciamo.
+function accessParams(params) {
+  if (state.settings.accessible) params.set("pedestrianProfile", "WHEELCHAIR");
+  return params;
 }
 
 async function planTrip(more) {
@@ -3398,6 +3672,7 @@ async function planTrip(more) {
       maxPreTransitTime: "1800",
       maxPostTransitTime: "1800",
     });
+    accessParams(params);
     const time = timeParam();
     // Con un orario scelto si guardano le soluzioni da 10 minuti prima a 10 minuti dopo: partenze
     // ("Parti") o arrivi ("Arriva entro") fra T-10 e T+10.
@@ -3597,6 +3872,9 @@ function renderPlan() {
   }
 
   if (nav.nextCursor && groups.length) html += '<button type="button" class="pill-button nav-more" id="nav-more">' + (nav.timeMode === "arrive" ? "Partenze prima" : "Partenze più tardi") + '</button>';
+  if (state.settings.accessible) {
+    html += '<p class="nav-credit">Percorso a piedi senza gradini, dove OpenStreetMap lo sa. Gli orari non dicono quali mezzi e quali ascensori funzionano: controlla con ATAC prima di partire.</p>';
+  }
   html += '<p class="nav-credit">Percorsi calcolati con <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>, dati di Roma Mobilità e Trenitalia.</p>';
   results.innerHTML = html;
 
@@ -3922,10 +4200,20 @@ function wireNavigation() {
   $("#nav-show-map").addEventListener("click", () => {
     if (nav.groups && nav.groups.length) showItinerary(nav.groups[0].best);
   });
-  $$("#nav-sort .chip").forEach((chip) => {
+  const accessChip = $("#nav-access");
+  accessChip.classList.toggle("is-on", Boolean(state.settings.accessible));
+  accessChip.setAttribute("aria-pressed", String(Boolean(state.settings.accessible)));
+  accessChip.addEventListener("click", () => {
+    state.settings.accessible = !state.settings.accessible;
+    saveSettings();
+    accessChip.classList.toggle("is-on", state.settings.accessible);
+    accessChip.setAttribute("aria-pressed", String(state.settings.accessible));
+    planTrip(false); // i percorsi cambiano: si ricalcolano
+  });
+  $$("#nav-sort .chip[data-sort]").forEach((chip) => {
     chip.addEventListener("click", () => {
       nav.sort = chip.dataset.sort;
-      $$("#nav-sort .chip").forEach((element) => element.classList.toggle("is-on", element === chip));
+      $$("#nav-sort .chip[data-sort]").forEach((element) => element.classList.toggle("is-on", element === chip));
       if (nav.itineraries.length) renderPlan();
     });
   });
@@ -3993,7 +4281,7 @@ function wireNavigation() {
 const NAV_LIVE_KEY = "roma-mobility-web/nav-live";
 const ALERTS_KEY = "roma-mobility-web/alerts";
 // Il Worker delle notifiche (push/worker.js, pubblicato su Cloudflare).
-const PUSH_URL = "https://roma-mobility-push.tb-080575.workers.dev";
+const PUSH_URL = readStorage("roma-mobility-web/push-url", null) || "https://roma-mobility-push.tb-080575.workers.dev";
 // Una posizione piu' vecchia di cosi' non dice piu' dove sei: si ragiona con l'orario.
 const FIX_FRESH_MS = 90000;
 
@@ -4513,7 +4801,7 @@ async function scheduleAlerts() {
   const alerts = plannedAlerts(live.steps, live.destName).filter((alert) => alert.at > Date.now() + 5000);
   if (!alerts.length) return;
   const trip = "rm" + Date.now().toString(36);
-  const items = alerts.map((alert, i) => ({ id: trip + "-" + i, at: alert.at, title: alert.title, body: alert.body, url: "/", live: alert.live || undefined }));
+  const items = alerts.map((alert, i) => ({ id: trip + "-" + i, at: alert.at, title: I18N.t(alert.title), body: I18N.t(alert.body), url: "/", live: alert.live || undefined }));
   try {
     await pushApi("POST", "/schedule", { token: settings.token, items });
     live.pushTrip = trip;
@@ -4927,6 +5215,7 @@ async function shiftItinerary(direction, button) {
         maxPreTransitTime: "1800",
         maxPostTransitTime: "1800",
       });
+      accessParams(params);
       if (direction > 0) params.set("time", new Date(start + 60000).toISOString());
       else {
         params.set("time", new Date(Date.parse(current.endTime) - 60000).toISOString());
@@ -4998,7 +5287,7 @@ async function reversePlace(lat, lon) {
     const addressName = main ? (main.type === "ADDRESS" && main.houseNumber && main.name.indexOf(main.houseNumber) === -1 ? main.name + " " + main.houseNumber : prettyName(main.name)) : "";
     // Dentro (o quasi) un monumento, una stazione, un parco: il nome e' quello.
     if (notable && notable.distance < 60) {
-      return { name: notable.name, sub: [notable.cat ? notable.cat.charAt(0).toUpperCase() + notable.cat.slice(1) : "", address ? addressName : "", town].filter(Boolean).join(" · "), lat, lon, kind: "place" };
+      return { name: notable.name, sub: [notable.cat ? capitalizeFirst(I18N.cat(notable.cat)) : "", address ? addressName : "", town].filter(Boolean).join(" · "), lat, lon, kind: "place" };
     }
     const nearby = notable ? notable.name : near && address ? prettyName(near.name) : "";
     const sub = [nearby ? "vicino a " + nearby : "", town].filter(Boolean).join(" · ");
@@ -5295,9 +5584,13 @@ function scoreLuoghi(rows, words, phrase, near, found) {
   });
 }
 
+function capitalizeFirst(text) {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+}
+
 function luogoPlace({ row }) {
   {
-    const label = row.cat && row.cat !== "via" ? row.cat.charAt(0).toUpperCase() + row.cat.slice(1) : "";
+    const label = row.cat && row.cat !== "via" ? capitalizeFirst(I18N.cat(row.cat)) : "";
     const where = [row.address, row.town].filter(Boolean).join(", ");
     return {
       name: row.name,
@@ -5427,14 +5720,14 @@ async function toggleWatch(row, button) {
     const eventAt = live ? live.eventAt : row.date.getTime();
     const stop = state.openStop;
     const id = "st" + Date.now().toString(36);
-    const what = row.rail ? "Il treno " + row.line : "Il " + row.line;
+    const what = row.rail ? "Il treno " + row.line : "Linea " + row.line;
     await pushApi("POST", "/schedule", {
       token: readAlertSettings().token,
       items: [{
         id,
         at: eventAt - 120000,
-        title: what + " arriva tra 2 minuti",
-        body: (stop ? "Alla fermata " + stop.name : "Alla tua fermata") + (row.destination ? ", direzione " + row.destination : "") + ".",
+        title: I18N.t(what + " arriva tra 2 minuti"),
+        body: I18N.t((stop ? "Alla fermata " + stop.name : "Alla tua fermata") + (row.destination ? ", direzione " + row.destination : "") + "."),
         url: "/",
         live: live || undefined,
       }],
@@ -5461,6 +5754,362 @@ function nearestServedStations(stop) {
     .slice(0, 2)
     .map(({ other, distance }) => other.name + " (" + metersLabel(distance) + ")")
     .join(" e ");
+}
+
+/* ------------------------------------------------------------------ *
+ * Aggiungi alla schermata Home
+ *
+ * Su iPhone le notifiche e l'apertura a schermo intero esistono solo per l'app aperta dall'icona sulla Home, e
+ * Apple non permette di farlo da codice: si spiega a parole, coi passaggi giusti per il browser in uso. Si apre
+ * una sola volta (mai dall'icona, mai se c'e' la scheda delle novita'); dopo, "Come si fa" nelle Impostazioni.
+ * ------------------------------------------------------------------ */
+
+const INSTALL_KEY = "roma-mobility-web/install-seen";
+let installEvent = null; // Chrome su Android offre l'installazione con un tasto vero
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installEvent = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  installEvent = null;
+  writeStorage(INSTALL_KEY, Date.now());
+  closeInstall();
+});
+
+function installKind() {
+  const agent = navigator.userAgent || "";
+  const ios = /iPad|iPhone|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(agent);
+  if (!ios && !android) return "desktop";
+  // Dentro Instagram, Facebook, TikTok ecc. la pagina si apre in un mini-browser che non puo' aggiungerla.
+  if (/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|Pinterest|GSA\/|WhatsApp/.test(agent)) return ios ? "ios-app" : "android-app";
+  if (ios) {
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(agent)) return "ios-other";
+    return /Safari/.test(agent) ? "ios-safari" : "ios-app";
+  }
+  return "android";
+}
+
+const INSTALL_STEPS = {
+  "ios-safari": [
+    "In Safari tocca ••• accanto alla barra degli indirizzi, poi «Condividi» (sui telefoni più vecchi è il quadrato con la freccia, in basso).",
+    "Scorri e tocca «Aggiungi alla schermata Home».",
+    "Lascia acceso «Apri come app web» e tocca «Aggiungi».",
+    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+  ],
+  "ios-other": [
+    "Tocca ••• o «Condividi» nel menu del tuo browser, poi «Aggiungi alla schermata Home».",
+    "Se non trovi l’opzione, apri questa pagina in Safari e segui gli stessi passaggi.",
+    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+  ],
+  "ios-app": [
+    "Questo browser dentro un’altra app non può aggiungere Roma Mobility alla Home.",
+    "Apri questa pagina in Safari (di solito: ••• › «Apri in Safari»), poi segui i passaggi.",
+  ],
+  android: [
+    "Tocca ⋮ in alto a destra nel browser.",
+    "Scegli «Installa app» oppure «Aggiungi a schermata Home».",
+    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+  ],
+  "android-app": [
+    "Questo browser dentro un’altra app non può aggiungere Roma Mobility alla Home.",
+    "Apri questa pagina in Chrome (di solito: ⋮ › «Apri nel browser»), poi segui i passaggi.",
+  ],
+  desktop: [
+    "Sul computer l’app si apre dal sito. Per averla come icona cerca «Installa» nella barra degli indirizzi di Chrome o Edge.",
+    "Il telefono è il suo posto: apri questo sito dal telefono e segui i passaggi.",
+  ],
+};
+
+function openInstall() {
+  const kind = installKind();
+  $("#install-steps").innerHTML = INSTALL_STEPS[kind].map((step) => "<li>" + escapeHtml(step) + "</li>").join("");
+  $("#install-now").hidden = !installEvent;
+  $("#install-sheet").hidden = false;
+  $("#install-later").focus({ preventScroll: true });
+}
+
+function closeInstall() {
+  $("#install-sheet").hidden = true;
+}
+
+function maybeAskInstall() {
+  if (isStandalone() || readStorage(INSTALL_KEY, null) || installKind() === "desktop") return;
+  // Se si e' aperta la scheda delle novita' o quella di un percorso, non si accavalla: succede la prossima volta.
+  if (!$("#news-sheet").hidden || !$("#nav-panel").hidden) return;
+  writeStorage(INSTALL_KEY, Date.now());
+  openInstall();
+}
+
+function wireInstall() {
+  $$("[data-install-close]").forEach((element) => element.addEventListener("click", closeInstall));
+  $("#install-open").addEventListener("click", openInstall);
+  $("#install-now").addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try {
+      await installEvent.userChoice;
+    } catch (error) {
+      // Annullato: resta la scheda con i passaggi.
+    }
+    installEvent = null;
+    closeInstall();
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Affollamento, avvisi di servizio e segnalazioni
+ *
+ * Roma Servizi per la Mobilita' pubblica nei suoi dati aperti quanto sono pieni circa la meta' dei bus in servizio
+ * (campo occupancy_status del feed dei veicoli) e gli avvisi di servizio. Il browser non puo' leggerli (niente CORS,
+ * formato protobuf): li legge il Worker (push/worker.js) e li passa a noi in JSON piccolo (GET /occupancy, /alerts).
+ * Per le corse senza dato ufficiale chi e' a bordo puo' dire "quanto e' pieno" (POST /crowd): anonimo, vale 45 minuti.
+ * Se il Worker non risponde non si mostra niente, mai un dato inventato.
+ * ------------------------------------------------------------------ */
+
+const OCC_LABELS = { 1: "Posti liberi", 2: "Pochi posti", 3: "Solo in piedi", 4: "Pieno" };
+const CROWD_ID_KEY = "roma-mobility-web/crowd-id";
+const workerFeeds = { occupancy: { at: 0, data: null, pending: null }, alerts: { at: 0, data: null, pending: null } };
+
+async function workerGet(path) {
+  const response = await fetch(PUSH_URL + path);
+  if (!response.ok) throw new Error("Worker " + response.status);
+  return response.json();
+}
+
+// Un dato del Worker si tiene "ttl" millisecondi; se il Worker non risponde resta quello vecchio (o niente).
+function cachedWorker(name, ttl, path) {
+  const feed = workerFeeds[name];
+  if (feed.data && Date.now() - feed.at < ttl) return Promise.resolve(feed.data);
+  if (!feed.pending) {
+    feed.pending = workerGet(path)
+      .then((data) => {
+        feed.data = data;
+        feed.at = Date.now();
+        return data;
+      })
+      .catch(() => feed.data)
+      .finally(() => {
+        feed.pending = null;
+      });
+  }
+  return feed.pending;
+}
+
+function officialLevel(row, official) {
+  const trips = official && official.v;
+  if (!trips) return 0;
+  if (row.gtfsTripId && trips[row.gtfsTripId]) return trips[row.gtfsTripId];
+  // L'identificativo di Transitous finisce con quello del GTFS.
+  if (row.transitousTripId) {
+    const hit = Object.keys(trips).find((id) => row.transitousTripId.endsWith("_" + id));
+    if (hit) return trips[hit];
+  }
+  return 0;
+}
+
+function occHtml(row) {
+  if (!row.occ) return "";
+  const level = row.occ.level;
+  const label = OCC_LABELS[level];
+  const source = row.occ.source === "official" ? "Dato ufficiale di Roma Mobilità" : "Segnalato da " + row.occ.n + (row.occ.n === 1 ? " persona a bordo" : " persone a bordo");
+  return (
+    '<small class="occ occ-' + level + '" title="' + escapeHtml(source) + '"><span class="occ-pips" aria-hidden="true">' +
+    [1, 2, 3, 4].map((n) => '<i class="' + (n <= level ? "is-on" : "") + '"></i>').join("") + "</span>" + label +
+    (row.occ.source === "users" ? " · utenti" : "") + "</small>"
+  );
+}
+
+async function decorateOccupancy(rows, token) {
+  const buses = rows.filter((row) => !row.rail && (row.gtfsTripId || row.transitousTripId) && row.date - Date.now() < 30 * 60000);
+  if (!buses.length) return;
+  const official = await cachedWorker("occupancy", 20000, "/occupancy");
+  if (!official || token !== loadToken) return;
+  let changed = false;
+  const missing = [];
+  for (const row of buses) {
+    const level = officialLevel(row, official);
+    if (level) {
+      row.occ = { level, source: "official" };
+      changed = true;
+    } else if (row.gtfsTripId) missing.push(row);
+  }
+  if (missing.length) {
+    try {
+      const ids = Array.from(new Set(missing.map((row) => row.gtfsTripId))).slice(0, 12);
+      const crowd = await workerGet("/crowd?trips=" + encodeURIComponent(ids.join(",")));
+      for (const row of missing) {
+        if (crowd[row.gtfsTripId]) {
+          row.occ = { level: crowd[row.gtfsTripId].l, source: "users", n: crowd[row.gtfsTripId].n };
+          changed = true;
+        }
+      }
+    } catch (error) {
+      // Senza segnalazioni resta il solo dato ufficiale.
+    }
+  }
+  if (changed && token === loadToken) renderDepartures();
+}
+
+function crowdId() {
+  let id = readStorage(CROWD_ID_KEY, null);
+  if (!id) {
+    id = String(crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^\w-]/g, "");
+    writeStorage(CROWD_ID_KEY, id);
+  }
+  return id;
+}
+
+// "Quanto e' pieno?": solo per un bus che sta per passare, e solo se il servizio dei dati risponde.
+async function renderCrowdBox(row, token) {
+  const box = $("#trip-crowd");
+  box.hidden = true;
+  box.innerHTML = "";
+  if (row.rail || !row.gtfsTripId) return;
+  const minutes = (row.date.getTime() - Date.now()) / 60000;
+  if (minutes > 30 || minutes < -10) return;
+  const official = await cachedWorker("occupancy", 20000, "/occupancy");
+  if (!official || token !== tripToken) return;
+  const known = row.occ;
+  let html = '<p class="crowd-title">Quanto è pieno?</p>';
+  if (known && known.source === "official") {
+    html += '<p class="crowd-now">' + occHtml(row) + '</p><p class="crowd-note">Dato ufficiale di Roma Mobilità.</p>';
+  } else {
+    if (known) html += '<p class="crowd-now">' + occHtml(row) + "</p>";
+    html += '<div class="crowd-buttons">' +
+      [[1, "Posti liberi"], [3, "Solo in piedi"], [4, "Pieno"]].map(([level, text]) => '<button type="button" class="chip" data-crowd="' + level + '">' + text + "</button>").join("") +
+      '</div><p class="crowd-note">Sei a bordo? Dillo agli altri: la segnalazione è anonima e vale 45 minuti.</p>';
+  }
+  box.innerHTML = html;
+  box.hidden = false;
+  box.querySelectorAll("[data-crowd]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      box.querySelectorAll("button").forEach((item) => (item.disabled = true));
+      try {
+        const response = await fetch(PUSH_URL + "/crowd", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trip: row.gtfsTripId, level: Number(button.dataset.crowd), id: crowdId() }),
+        });
+        if (!response.ok) throw new Error("Worker " + response.status);
+        row.occ = { level: Number(button.dataset.crowd), source: "users", n: 1 };
+        box.innerHTML = '<p class="crowd-title">Grazie!</p><p class="crowd-note">Segnalazione anonima inviata.</p>';
+        toast("Grazie: la tua segnalazione aiuta gli altri.");
+      } catch (error) {
+        box.querySelectorAll("button").forEach((item) => (item.disabled = false));
+        toast("Non riesco a inviare la segnalazione adesso. Riprova fra poco.");
+      }
+    });
+  });
+}
+
+// Avvisi di servizio per le linee che passano da qui (e per la fermata, se e' citata).
+const ALERT_EFFECTS = { 1: "Sospeso", 2: "Servizio ridotto", 3: "Ritardi", 4: "Deviazione", 6: "Modifica", 9: "Fermata spostata" };
+const METRO_ROUTE = { MA: "MEA", MB: "MEB", MB1: "MEB1", MC: "MEC" };
+
+async function showAlerts(stop, rows, token) {
+  const box = $("#sheet-alerts");
+  box.hidden = true;
+  box.innerHTML = "";
+  if (isCotral(stop) || stop.mode === "Train") return;
+  const all = await cachedWorker("alerts", 300000, "/alerts");
+  if (!all || token !== loadToken || state.openStop !== stop) return;
+  const lines = new Set();
+  rows.forEach((row) => {
+    lines.add(row.line);
+    if (METRO_ROUTE[row.line]) lines.add(METRO_ROUTE[row.line]);
+  });
+  const severity = { 1: 0, 2: 1, 3: 2, 9: 3, 4: 4, 6: 5 };
+  const mine = all
+    .filter((alert) => alert.r.some((route) => lines.has(route)) || alert.s.includes(stop.stopId))
+    .sort((a, b) => (severity[a.e] ?? 9) - (severity[b.e] ?? 9))
+    .slice(0, 4);
+  if (!mine.length) return;
+  // Una sola riga chiusa ("3 avvisi di servizio"): le partenze restano in vista, gli avvisi si aprono al tocco.
+  box.innerHTML = '<details class="alerts-group"><summary><span class="alert-tag tag-1">!</span><span>' + mine.length +
+    (mine.length === 1 ? " avviso di servizio" : " avvisi di servizio") + "</span></summary>" + mine.map((alert) => {
+    const on = alert.r.filter((route) => lines.has(route));
+    const title = alert.h || alert.d.split(/[.\n]/)[0];
+    return (
+      '<details class="alert"><summary>' +
+      (ALERT_EFFECTS[alert.e] ? '<span class="alert-tag tag-' + alert.e + '">' + ALERT_EFFECTS[alert.e] + "</span>" : "") +
+      '<span translate="no">' + escapeHtml(title) + "</span></summary>" +
+      (alert.d ? '<p translate="no">' + escapeHtml(alert.d) + "</p>" : "") +
+      (on.length ? '<small class="alert-lines">Linee: ' + escapeHtml(on.join(", ")) + "</small>" : "") +
+      "</details>"
+    );
+  }).join("") + '<p class="alerts-note">Testo ufficiale di ATAC, in italiano.</p><button type="button" class="text-button alerts-all">Tutti gli avvisi</button></details>';
+  box.hidden = false;
+  box.querySelector(".alerts-all").addEventListener("click", openAlertsPage);
+}
+
+/* ------------------------------------------------------------------ *
+ * Tutti gli avvisi di servizio ATAC (non solo quelli della fermata aperta)
+ * La voce "Avvisi di servizio" compare in cima alle Fermate solo se il Worker risponde; apre un elenco con la
+ * ricerca per linea. I testi sono quelli ufficiali (in italiano): translate="no".
+ * ------------------------------------------------------------------ */
+
+const alertsPage = { all: [] };
+const ALERT_SEVERITY = { 1: 0, 2: 1, 3: 2, 9: 3, 4: 4, 6: 5 };
+
+function sortedAlerts(list) {
+  return list.slice().sort((a, b) => (ALERT_SEVERITY[a.e] ?? 9) - (ALERT_SEVERITY[b.e] ?? 9));
+}
+
+async function updateAlertsEntry() {
+  const button = $("#alerts-open");
+  const all = await cachedWorker("alerts", 300000, "/alerts");
+  if (!all || !all.length) {
+    button.hidden = true;
+    return;
+  }
+  $("#alerts-count").textContent = String(all.length);
+  button.hidden = false;
+}
+
+function alertItemHtml(alert) {
+  const routes = alert.r.slice(0, 6).map((route) => '<span class="alert-line">' + escapeHtml(route) + "</span>").join("") +
+    (alert.r.length > 6 ? '<span class="alert-line is-more">+' + (alert.r.length - 6) + "</span>" : "");
+  const title = alert.h || alert.d.split(/[.\n]/)[0];
+  return (
+    '<details class="alert"><summary>' +
+    (ALERT_EFFECTS[alert.e] ? '<span class="alert-tag tag-' + alert.e + '">' + ALERT_EFFECTS[alert.e] + "</span>" : "") +
+    '<span translate="no">' + escapeHtml(title) + "</span></summary>" +
+    (alert.d ? '<p translate="no">' + escapeHtml(alert.d) + "</p>" : "") +
+    (routes ? '<div class="alert-lines-row">' + routes + "</div>" : "") +
+    "</details>"
+  );
+}
+
+function renderAlertsPage() {
+  const body = $("#alerts-body");
+  const query = normalizeText($("#alerts-search").value);
+  const list = alertsPage.all.filter((alert) => !query ||
+    alert.r.some((route) => normalizeText(route) === query || normalizeText(route).startsWith(query)) ||
+    normalizeText(alert.h).includes(query));
+  if (!list.length) {
+    body.innerHTML = '<p class="nav-empty">' + (query ? "Nessun avviso per questa linea." : "Non riesco a leggere gli avvisi adesso. Riprova fra poco.") + "</p>";
+    return;
+  }
+  body.innerHTML = '<p class="alerts-total">' + (list.length === 1 ? "1 avviso attivo" : list.length + " avvisi attivi") + "</p>" +
+    list.map(alertItemHtml).join("") + '<p class="alerts-note">Testo ufficiale di ATAC, in italiano.</p>';
+}
+
+async function openAlertsPage() {
+  $("#alerts-panel").hidden = false;
+  $("#alerts-search").value = "";
+  $("#alerts-body").innerHTML = '<div class="skeleton trip-skeleton"></div>';
+  const all = await cachedWorker("alerts", 300000, "/alerts");
+  alertsPage.all = all ? sortedAlerts(all) : [];
+  renderAlertsPage();
+}
+
+function wireAlertsPage() {
+  $("#alerts-open").addEventListener("click", openAlertsPage);
+  $("#alerts-close").addEventListener("click", () => ($("#alerts-panel").hidden = true));
+  $("#alerts-search").addEventListener("input", renderAlertsPage);
 }
 
 boot();

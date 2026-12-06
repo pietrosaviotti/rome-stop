@@ -1,0 +1,526 @@
+0|, la
+1|, și de mare viteză
+2|, chiar dacă are întârziere.
+3|, linia
+4|, date de la Roma Mobilità și Trenitalia.
+5|, direcția
+6|, momentan fără trenuri
+7|, apoi
+8|: pregătește-te să cobori.
+9|. Timp real COTRAL de la BusOne. Atinge o cursă pentru stațiile următoare.
+10|. Atinge o cursă pentru stațiile următoare.
+11|· sosește la
+12|· direcția
+13|· sau
+14|· pleacă la
+15|· apoi
+16|· poziție estimată
+17|· utilizatori
+18|” este la favorite.
+19|(Agenzia delle Entrate și Istat, licență CC BY 4.0).
+20|+ Adaugă
+21|0 minute
+22|1 min
+23|1 minut
+24|15 secunde
+25|30 de secunde
+26|pe jos
+27|Pe jos
+28|Pe jos și cu bicicleta
+29|haine
+30|aeroport
+31|Aeroportul Ciampino
+32|Aeroportul Fiumicino
+33|Aglomerația din autobuze și avizele de serviciu: date deschise de la Roma Servizi per la Mobilità.
+34|agenție de turism
+35|Actualizează
+36|Actualizează acum
+37|Actualizarea din
+38|Actualizat la
+39|Adaugă pe ecranul principal
+40|La stație
+41|la plecare
+42|La prima vizită din browser îți explic cum adaugi aplicația pe ecranul principal.
+43|La stația ta
+44|Ridică sau coboară fișa
+45|animale
+46|Anulează
+47|apartament
+48|Deschide această pagină în Chrome (de obicei: ⋮ › „Deschide în browser”), apoi urmează pașii.
+49|Deschide această pagină în Safari (de obicei: ••• › „Deschide în Safari”), apoi urmează pașii.
+50|Deschide Roma Mobility din pictograma de pe ecranul principal: de acolo vin și notificările.
+51|Deschide Roma Mobility din pictograma de pe ecranul principal.
+52|arhiva națională ANNCSU
+53|zonă pentru câini
+54|mobilă
+55|Sosește din
+56|Ajunge până la
+57|sosește în 2 minute
+58|Sosire
+59|Sosire la
+60|articole sportive
+61|Așteaptă
+62|Aspect
+63|Activează notificările
+64|Activează-le
+65|Active pe acest telefon.
+66|atracție
+67|Autobuz COTRAL
+68|Autobuz COTRAL, stația
+69|Automat
+70|Automat urmează tema telefonului.
+71|Pornește
+72|Apropie harta ca să vezi vehiculele.
+73|Apropie harta ca să vezi stațiile
+74|Anunță-mă când trece
+75|avize de serviciu
+76|Avize de serviciu ATAC în fișa stației, pentru liniile care trec pe acolo.
+77|Alerte pregătite: vei primi
+78|aviz de serviciu
+79|Alertă ștearsă.
+80|bancă
+81|Bazilica Sfântul Petru
+82|Ajung bucăți de cuvânt („sush”, „piazza navon”) și poți căuta după tip: „farmacie” le găsește pe cele mai apropiate.
+83|bibliotecă
+84|Bicicletă
+85|Linia
+86|Autobuz și tramvai
+87|Există o versiune nouă
+88|Mergi pe jos până la
+89|Campo de’ Fiori
+90|teren de sport
+91|Acasă
+92|castel
+93|Centrează pe poziția mea
+94|centru comercial
+95|centru sportiv
+96|Caută pe hartă
+97|Caută un loc, o stradă sau o stație
+98|Caută o stație, o stradă sau o piață
+99|Caut orarele…
+100|Caut vehicule în apropiere…
+101|Caut adresa…
+102|Caut stațiile…
+103|Caut…
+104|Deschis
+105|biserică
+106|Închide
+107|Închide vehiculele în timp real
+108|Închide traseul
+109|Închide avizul
+110|Închide planificarea
+111|cinema
+112|Circus Maximus
+113|Număr
+114|Cel mai apropiat număr de
+115|clinică
+116|Cod deschis (licență MIT) și contact:
+117|Colosseum
+118|Cum ajungi
+119|Cum citești orarele
+120|Cum se face
+121|dealer auto
+122|Distribuie
+123|Cursa anterioară
+124|Cursa următoare
+125|De unde pleci?
+126|de tine
+127|Din traseele cu aceste trenuri se deschide fișa gării.
+128|Date oficiale de la Roma Mobilità
+129|Date oficiale de la Roma Mobilità.
+130|dentist
+131|Deviere
+132|Direcția
+133|Direcție necunoscută
+134|Dezactivează
+135|club
+136|benzinărie
+137|Mâine
+138|Mai târziu
+139|După fiecare actualizare se deschide această fișă cu lista noutăților.
+140|Unde vrei să mergi?
+141|În timpul călătoriei alertele urmează timpul real: dacă autobuzul are întârziere, „trece în 3 minute” ajunge mai târziu.
+142|în timpul călătoriei, chiar și cu ecranul stins.
+143|și COTRAL S.p.A. / Regiunea Lazio.
+144|și
+145|și hărți de la OpenStreetMap.
+146|E timpul să pleci
+147|chioșc de ziare
+148|electronice
+149|vinotecă
+150|salon de înfrumusețare
+151|Etichetă plină: timp real. Deschisă: conform orarului. COTRAL din GPS.
+152|EUR, Palazzo dei Congressi
+153|în urmă · estimare BusOne
+154|farmacie
+155|fast food
+156|Făcut de Pietro Saviotti cu date deschise de la ATAC, COTRAL și Transitland.
+157|Gata: „
+158|Stația
+159|stație ·
+160|Stație COTRAL
+161|Stație mutată
+162|stație găsită
+163|Stație, stradă sau piață
+164|Stații
+165|stații ·
+166|Stațiile ATAC actualizate la lista de azi: 44 de stații noi (de exemplu Termini) și 97 care nu mai există, eliminate.
+167|Stații și orare pentru autobuze, tramvaie și metrou în Roma și Lazio.
+168|Stațiile următoare
+169|stații găsite
+170|magazin de fierărie
+171|Calea ferată Roma–Lido (Metromare)
+172|Calea ferată Roma–Viterbo
+173|până la
+174|până la capăt de linie
+175|florărie
+176|fântână
+177|Fântâna Trevi
+178|brutărie
+179|cătun
+180|fructe și legume
+181|galerie
+182|Galeria Borghese
+183|gelaterie
+184|grădină
+185|jucării
+186|bijuterie
+187|Ziua
+188|magazin universal
+189|Mulțumim: semnalarea ta îi ajută pe ceilalți.
+190|Mulțumim!
+191|Am înțeles
+192|Vehiculele nu se pot încărca acum. Încearcă din nou în curând.
+193|autobuzul
+194|Metromare și Roma–Viterbo apar acum și în traseele sugerate.
+195|Serviciul de notificări nu răspunde acum. Încearcă din nou în curând.
+196|Telefonul este locul ei: deschide acest site de pe telefon și urmează pașii.
+197|tramvaiul
+198|trenul
+199|Trenul
+200|Setări
+201|în avans cu
+202|în sosire
+203|Cu bicicleta
+204|la timp
+205|cu întârziere de
+206|În Safari atinge
+207|În Safari atinge ••• lângă bara de adrese, apoi „Distribuie” (pe telefoanele mai vechi este pătratul cu săgeată, jos).
+208|În timp real
+209|Indicația anterioară
+210|Indicația următoare
+211|Indicații
+212|Indicații pas cu pas
+213|Adrese
+214|Adrese din Roma mai complete: „Via del Corso”, „P.zza di Spagna”, „V.le Marconi”, „Via XX Settembre” și „Corso Vittorio Emanuele II” se găsesc acum, chiar și cu cod poștal, „Roma” sau interfon la final și cu mici greșeli de scriere.
+215|Adresa de la serviciu
+216|Adresa de acasă
+217|Instalează
+218|Aplicația se deschide mult mai repede, chiar și cu semnal slab: pornește direct din copia salvată pe telefon, iar harta își amintește zonele pe care le-ai văzut deja.
+219|Aplicația se deschide mult mai repede: harta apare imediat, iar stațiile vin imediat după.
+220|Abonamentul nu mai este valid: reactivează notificările.
+221|stația
+222|metroul
+223|Următoarea este
+224|Căutarea nu răspunde acum. Verifică conexiunea și încearcă din nou.
+225|Lasă activat „Deschide ca aplicație web” și atinge „Adaugă”.
+226|spălătorie
+227|Serviciu
+228|Cele mai apropiate stații de tine
+229|Cele mai apropiate stații de centrul hărții
+230|librărie
+231|Linia
+232|Linii:
+233|Limbi: alege-o pe a ta din Setări (11, de la engleză la japoneză).
+234|Locuri
+235|Locuri, magazine și străzi din apropiere: © contribuitorii
+236|Loc de salvat la favorite
+237|măcelărie
+238|Trimite un test
+239|Hartă
+240|medic
+241|memorial
+242|Mai puțin pe jos
+243|Mai puține schimburi
+244|În timp ce urmezi un traseu cu „Pornește”, telefonul te anunță când vehiculul e pe cale să treacă și când trebuie să cobori, chiar și cu ecranul stins și aplicația închisă. Dacă vehiculul are întârziere, alerta vine mai târziu.
+245|piață
+246|Destinații frecvente
+247|Metromare și Roma–Viterbo: orare cu destinația, inclusiv trenurile care ajung la capăt de linie, și clopoțelul ca să fii anunțat.
+248|Metrou, linia
+249|Pune Roma Mobility pe ecranul principal
+250|Vehicule în timp real
+251|Vehicul
+252|minimarket
+253|Minute
+254|minute de călătorie.
+255|Schimbă
+256|Arată traseele
+257|primărie
+258|Muzeele Vaticanului
+259|muzeu
+260|Această gară nu este în calendarul COTRAL de azi. Cele mai apropiate gări cu trenuri:
+261|La traseul ales există „Înainte” și „Mai târziu”: aceeași cursă mai devreme sau mai târziu.
+262|În căutare există „Caută pe hartă”: mută harta sub ac și alege punctul.
+263|În fișa unei stații există un clopoțel lângă fiecare vehicul: atinge-l și te anunț cu 2 minute înainte să treacă, chiar și cu ecranul stins și dacă are întârziere.
+264|În fișa unei stații vezi vehiculele care sosesc în acest interval.
+265|Niciun loc cu acest nume. Încearcă strada, cartierul sau numele localului.
+266|Niciun vehicul nu sosește în curând.
+267|Niciun vehicul nu sosește în
+268|Niciun traseu cu mijloace de transport la această oră. Încearcă altă oră sau pe jos ori cu bicicleta.
+269|Niciun tren în ora următoare.
+270|Nicio cursă COTRAL în
+271|Nicio stație cu acest nume. Încearcă numărul scris pe stâlp.
+272|Nicio stație cu acest nume. Atinge locul de mai sus ca să-l vezi pe hartă.
+273|Nicio stație în jur.
+274|Gata cu așteptarea serviciilor externe înainte ca pagina să apară: harta este inclusă în aplicație.
+275|închirieri auto
+276|Nu mă mai anunța pentru
+277|nu există: te duc la cel mai apropiat număr,
+278|nu este în arhivă: poziție estimată între
+279|nu este în arhivă: te duc pe stradă
+280|Nu îl găsești? Alege-l pe hartă
+281|Nu pot calcula traseul acum. Verifică conexiunea și încearcă din nou.
+282|Nu pot încărca stațiile. Verifică rețeaua și redeschide aplicația.
+283|Nu pot trimite semnalarea acum. Încearcă din nou în curând.
+284|Nu pot citi traseul acestei curse. Încearcă din nou în curând.
+285|Nu pot citi stațiile acestui tren. Încearcă din nou în curând.
+286|Nu pot programa alerta acum. Încearcă din nou în curând.
+287|Nu le pot activa acum. Încearcă din nou în curând.
+288|ntfy nu mai este necesară: o poți dezinstala.
+289|Nu am reușit să programez alertele: urmează indicațiile din aplicație.
+290|negăsit: te duc pe stradă
+291|Nu găsesc curse mai târziu cu acest traseu.
+292|Nu găsesc curse mai devreme cu acest traseu.
+293|Nu găsesc poziția ta. Activeaz-o pentru acest site sau alege un punct de plecare.
+294|Nu găsesc poziția ta. Verifică dacă ai activat-o pentru acest site.
+295|Nu găsesc stațiile acestui tren.
+296|Nu găsesc această stație în traseul cursei.
+297|Notificări
+298|Notificări active: în timpul călătoriilor te anunț chiar și cu ecranul stins.
+299|Notificări nepermise: le poți activa în Setări › Notificări › Roma Mobility.
+300|Notificări oprite.
+301|Notificări adevărate Roma Mobility: ajung chiar și cu ecranul stins și aplicația închisă, fără alte aplicații. Activează-le în Setări › Notificări.
+302|Noutăți
+303|Numerele străzilor din Roma din
+304|Aspect nou: fonturi de sistem, culori mai calme, hartă mai puțin încărcată și fișa stației cu două înălțimi, ca harta să rămână vizibilă.
+305|service auto
+306|Azi
+307|La cât timp să se actualizeze
+308|operă de artă
+309|Acum ia
+310|Orare COTRAL prin Transitous, fără timp real pentru trenuri.
+311|Orare și linii Trenitalia prin Transitous.
+312|Orarele nu sunt disponibile acum. Încearcă din nou în curând.
+313|Oră orientativă, dintr-un calendar neactualizat
+314|Oră prevăzută în programul de serviciu.
+315|Oră programată, prevăzută la
+316|spital
+317|hostel
+318|optician
+319|Obține indicații
+320|sală de sport
+321|punct panoramic
+322|Panteon
+323|parc
+324|loc de joacă
+325|coafor
+326|Pleacă
+327|pleacă la
+328|Pleacă la
+329|Plecare acum
+330|Plecare
+331|Plecări
+332|Plecări mai târziu
+333|Plecări mai devreme
+334|Pleacă
+335|Pleacă de aici
+336|Pleacă de aici la
+337|trece în 3 minute
+338|Trece în mai puțin de 3 minute: e aproape aici.
+339|Pas
+340|cofetărie
+341|Pedalează până la
+342|Pentru alerte, deschide Roma Mobility de pe ecranul principal și activează notificările în Setări.
+343|Pentru această cursă stațiile următoare nu sunt disponibile.
+344|Ca să le primești, deschide Roma Mobility din pictograma de pe ecranul principal.
+345|Trasee
+346|Trasee calculate cu
+347|Traseu pe jos fără trepte, unde OpenStreetMap știe. Orarele nu spun ce vehicule și ce lifturi funcționează: verifică la ATAC înainte să pleci.
+348|Traseu ales
+349|persoană la bord
+350|persoane la bord
+351|Planifică o călătorie
+352|Piazza del Popolo
+353|Piazza di Spagna
+354|Piazza Navona
+355|Piazza Venezia
+356|Plin
+357|piscină
+358|Cele mai rapide
+359|Puține locuri
+360|poliție
+361|Poziția actuală
+362|Poziția lui
+363|Locuri libere
+364|Favorită
+365|Favorite
+366|Favorite
+367|Pregătesc stațiile din Roma…
+368|Înainte
+369|Mai întâi oprește navigarea.
+370|Următoarea stație:
+371|Test trimis: ar trebui să ajungă în câteva secunde.
+372|Punct pe hartă
+373|Când vrei să călătorești?
+374|Cât de plin e autobuzul: date oficiale de la Roma Mobilità pentru aproximativ jumătate din vehicule și butonul „Cât de plin e?” pentru a semnala din autobuz.
+375|Cât de plin e?
+376|Cât de departe să te uiți
+377|cartier
+378|Aceasta este ultima stație a cursei.
+379|această stație
+380|Această versiune
+381|Acest browser din altă aplicație nu poate adăuga Roma Mobility pe ecranul principal.
+382|Acest browser nu le acceptă.
+383|Acest browser nu poate să-mi spună unde ești.
+384|Acest tren se termină aici.
+385|Aici ajung stațiile cărora le pui steluța. Deschide una și atinge steluța de sus.
+386|Recente
+387|Căutare nouă cu 77.000 de locuri din Roma și împrejurimi: magazine, localuri, școli, spitale, monumente, parcuri.
+388|restaurant
+389|Întârzieri
+390|Roma–Viterbo completă pe hartă: și Euclide, Tor di Quinto, Saxa Rubra, Prima Porta și celelalte gări. Unde acum nu oprește niciun tren scrie, cu cele mai apropiate gări.
+391|Roma–Viterbo: 12 gări din tronsonul urban (de la Euclide la La Giustiniana) au acum trenuri, cu orare și clopoțel. Rămân fără trenuri doar cele 7 mai la nord.
+392|ruine
+393|Salvează
+394|Salvează traseul la favorite
+395|Salvează la favorite
+396|Salvat
+397|Salvat la favorite: îl găsești în „Unde vrei să mergi?”.
+398|Inversează plecarea și sosirea
+399|pantofi
+400|Alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.
+401|Alege de unde pleci
+402|Alege unde e acasă
+403|Alege unde e serviciul
+404|Alege unde vrei să mergi
+405|Alege limba aplicației. Numele stațiilor rămân cele oficiale.
+406|Alege destinația
+407|Alege acest punct
+408|După ce ai ales traseul, atinge „Pornește”: sus vezi ce ai de făcut acum (pe unde mergi, ce vehicul aștepți, câte stații mai sunt) și indicația înaintează singură cât te miști.
+409|Coboară la
+410|Coboară acum
+411|Coboară la următoarea stație
+412|Coboară acum:
+413|Derulează și atinge „Adaugă pe ecranul principal”.
+414|Scrie adresa sau alege unul dintre locurile de mai jos.
+415|școală
+416|grădiniță
+417|Închis
+418|Dacă numărul nu e în arhiva oficială, te duc la un punct estimat între cele două numere vecine, nu la cel mai apropiat, și îți spun.
+419|Dacă nu găsești opțiunea, deschide această pagină în Safari și urmează aceiași pași.
+420|Conform orarului, fără timp real
+421|Semnalat de
+422|Semnalare anonimă trimisă.
+423|Ești la bord? Spune-le și celorlalți: semnalarea este anonimă și valabilă 45 de minute.
+424|Ai ajuns
+425|Ai ajuns la
+426|Aproape ai ajuns.
+427|Ești pe
+428|fără schimburi
+429|Fără trepte
+430|Fără trepte: în trasee, porțiunea pe jos pentru scaun cu rotile și cărucior.
+431|Serviciu redus
+432|Secțiuni
+433|Se deschide pe tot ecranul ca o aplicație și îți poate trimite notificări.
+434|Se deschide pe tot ecranul, ca o aplicație, și îți poate trimite alerte.
+435|sit arheologic
+436|Doar în picioare
+437|Anulat
+438|Suspendat
+439|Oprite.
+440|Mută harta și alege punctul
+441|Mută harta pe punct
+442|stadion
+443|Stadionul Olimpic
+444|gară
+445|Gară
+446|Gară feroviară
+447|Gara Ostiense
+448|Gara Termini
+449|Gara Tiburtina
+450|Sugestii
+451|Pe calculator aplicația se deschide din site. Ca s-o ai ca pictogramă caută „Instalează” în bara de adrese din Chrome sau Edge.
+452|Pe hartă atinge „Unde vrei să mergi?”, alege destinația și aplicația îți propune cum ajungi cu autobuz, tramvai, metrou, COTRAL și trenuri regionale, plus alternativele pe jos și cu bicicleta.
+453|supermarket
+454|tutungerie
+455|Etape
+456|teatru
+457|telefonie
+458|Timpi calculați pe poziția actuală a vehiculului.
+459|Timp real COTRAL:
+460|Timp real,
+461|Timp real: vehiculul transmite unde se află. Pentru COTRAL este estimarea BusOne, obținută din datele companiei.
+462|Încheie
+463|Text oficial ATAC, în italiană.
+464|Te anunț cu 2 minute înainte să treacă
+465|Ține apăsat pe un punct de pe hartă: adresă, „Indicații”, „Pleacă de aici” și „Salvează”.
+466|Atinge ••• sau „Distribuie” în meniul browserului, apoi „Adaugă pe ecranul principal”.
+467|Atinge ⋮ sus în dreapta în browser.
+468|Atinge Actualizează ca s-o folosești imediat.
+469|Atinge pentru a seta
+470|Atinge un tren pentru stațiile lui.
+471|Atinge o cursă în fișa unei stații: vezi unde merge, stațiile care urmează și cât durează până la fiecare de acolo. Dacă vehiculul e în timp real, timpii țin cont de avansul sau întârzierea lui.
+472|Scoate de la favorite
+473|Scoate traseul de la favorite
+474|Scos de la favorite.
+475|Revino aici și atinge „Activează notificările”.
+476|în curând
+477|Trasee favorite
+478|Traseu salvat: îl găsești în „Unde vrei să mergi?”.
+479|Traseu scos de la favorite.
+480|Trastevere, Santa Maria in Trastevere
+481|Trenuri
+482|Tren
+483|Toate
+484|Toți
+485|oficiu poștal
+486|Ultimul traseu
+487|universitate
+488|Folosește unde ești acum
+489|Este valabil cât ții deschisă o stație.
+490|Vezi vehiculele care sosesc în
+491|Versiunea
+492|Spre
+493|în jurul orei
+494|lângă
+495|În apropierea ta
+496|În apropierea ta: stațiile din jurul tău cu următoarele autobuze, fără să cauți.
+497|pompieri
+498|Vezi
+499|Vrei alertele și cu ecranul stins?
+500|De la
+501|La
+502|Ore
+503|acum
+504|min
+505|{n} min
+506|1 oră
+507|{n} ore
+508|{n} minute
+509|{n} secunde
+510|și
+511|Limbă
+512|{n} stație
+513|{n} stații
+514|sosire
+515|Autobuzul
+516|Tramvaiul
+517|Metroul
+518|Următoarele treceri
+519|Avize de serviciu
+520|Caută o linie, de exemplu 64
+521|{n} avize active
+522|Niciun aviz pentru această linie.
+523|Nu pot citi avizele acum. Încearcă din nou în curând.
+524|Toate avizele
+525|1 aviz activ

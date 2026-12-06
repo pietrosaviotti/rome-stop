@@ -93,3 +93,27 @@ const t = await call("POST", "/test", { token: sub2.data.token });
 ok(t.data.status === 201 && pushed.at(-1).message.title === "Prova riuscita", "POST /test: prova immediata");
 await call("POST", "/unsubscribe", { token: sub2.data.token });
 ok(!store.has("sub:" + sub2.data.token), "POST /unsubscribe: iscrizione tolta");
+
+// ---- dati di Roma Mobilita' e segnalazioni (feed veri; il Worker li legge con il fetch di rete) ----
+const occ = await call("GET", "/occupancy");
+ok(occ.status === 200 && Object.keys(occ.data.v).length > 50 && Object.values(occ.data.v).every((l) => l >= 1 && l <= 4), "GET /occupancy: " + Object.keys(occ.data.v).length + " corse con livello 1-4");
+const alerts = await call("GET", "/alerts");
+ok(alerts.status === 200 && Array.isArray(alerts.data) && alerts.data.length > 10 && alerts.data[0].r !== undefined, "GET /alerts: " + alerts.data.length + " avvisi attivi");
+
+const trip = "0#589-12";
+ok((await call("POST", "/crowd", { trip, level: 3, id: "dispositivo-uno-1234" }, "https://altro.sito")).status === 403, "crowd: altra origine rifiutata");
+ok((await call("POST", "/crowd", { trip: "../x", level: 3, id: "dispositivo-uno-1234" })).status === 400, "crowd: id corsa strano rifiutato");
+ok((await call("POST", "/crowd", { trip, level: 9, id: "dispositivo-uno-1234" })).status === 400, "crowd: livello 9 rifiutato");
+ok((await call("POST", "/crowd", { trip, level: 3, id: "x" })).status === 400, "crowd: identificativo troppo corto rifiutato");
+const r1 = await call("POST", "/crowd", { trip, level: 3, id: "dispositivo-uno-1234" });
+ok(r1.status === 200 && r1.data.l === 3 && r1.data.n === 1, "crowd: prima segnalazione");
+const r2 = await call("POST", "/crowd", { trip, level: 1, id: "dispositivo-due-5678" });
+ok(r2.data.n === 2 && r2.data.l === 2, "crowd: due persone, media 2");
+const r3 = await call("POST", "/crowd", { trip, level: 1, id: "dispositivo-uno-1234" });
+ok(r3.data.n === 2 && r3.data.l === 1, "crowd: la stessa persona che riscrive sostituisce la propria, non si somma");
+const read = await call("GET", "/crowd?trips=" + encodeURIComponent(trip) + ",non-esiste,../x");
+ok(read.data[trip] && read.data[trip].n === 2 && !("non-esiste" in read.data) && !("../x" in read.data), "crowd: lettura per corse (solo quelle con segnalazioni, ids strani ignorati)");
+const raw = JSON.parse(store.get("crowd:" + trip));
+ok(raw.every((e) => !("id" in e) && e.w && e.w.length === 12), "crowd: nel KV solo impronta e livello, mai l'identificativo del dispositivo");
+store.set("crowd:" + trip, JSON.stringify(raw.map((e) => ({ ...e, at: e.at - 50 * 60000 }))));
+ok(Object.keys((await call("GET", "/crowd?trips=" + trip)).data).length === 0, "crowd: dopo 45 minuti le segnalazioni non contano piu'");

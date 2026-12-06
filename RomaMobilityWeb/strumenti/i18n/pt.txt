@@ -1,0 +1,526 @@
+0|, às
+1|, também de alta velocidade
+2|, mesmo que esteja atrasado.
+3|, plataforma
+4|, dados da Roma Mobilità e da Trenitalia.
+5|, sentido
+6|, sem trens no momento
+7|, depois
+8|: prepare-se para descer.
+9|. Tempo real da COTRAL via BusOne. Toque numa viagem para ver as próximas paradas.
+10|. Toque numa viagem para ver as próximas paradas.
+11|· chega às
+12|· sentido
+13|· ou
+14|· parte às
+15|· depois
+16|· posição estimada
+17|· usuários
+18|” está nos favoritos.
+19|(Agenzia delle Entrate e Istat, licença CC BY 4.0).
+20|+ Adicionar
+21|0 minutos
+22|1 min
+23|1 minuto
+24|15 segundos
+25|30 segundos
+26|a pé
+27|A pé
+28|A pé e de bicicleta
+29|roupas
+30|aeroporto
+31|Aeroporto de Ciampino
+32|Aeroporto de Fiumicino
+33|Lotação dos ônibus e avisos de serviço: dados abertos da Roma Servizi per la Mobilità.
+34|agência de viagens
+35|Atualizar
+36|Atualizar agora
+37|Atualização de
+38|Atualizado às
+39|Adicionar à Tela de Início
+40|Na parada
+41|na partida
+42|Na sua primeira visita pelo navegador, explico como adicionar o app à Tela de Início.
+43|Na sua parada
+44|Subir ou descer o cartão
+45|animais
+46|Cancelar
+47|apartamento
+48|Abra esta página no Chrome (normalmente: ⋮ › “Abrir no navegador”) e siga os passos.
+49|Abra esta página no Safari (normalmente: ••• › “Abrir no Safari”) e siga os passos.
+50|Abra o Roma Mobility pelo ícone da Tela de Início: é por lá que chegam também as notificações.
+51|Abra o Roma Mobility pelo ícone da Tela de Início.
+52|arquivo nacional ANNCSU
+53|área para cães
+54|móveis
+55|Chega de
+56|Chegar até
+57|chega em 2 minutos
+58|Chegada
+59|Chegada às
+60|artigos esportivos
+61|Espere
+62|Aparência
+63|Ativar as notificações
+64|Ative-as
+65|Ativas neste celular.
+66|atração
+67|Ônibus COTRAL
+68|Ônibus COTRAL, parada
+69|Automático
+70|Automático segue o tema do celular.
+71|Iniciar
+72|Aproxime o mapa para ver os veículos.
+73|Aproxime o mapa para ver as paradas
+74|Avise-me quando passar
+75|avisos de serviço
+76|Avisos de serviço da ATAC no cartão da parada, para as linhas que passam por ela.
+77|Avisos prontos: você receberá
+78|aviso de serviço
+79|Aviso removido.
+80|banco
+81|Basílica de São Pedro
+82|Bastam pedaços de palavra (“sush”, “piazza navon”) e você pode buscar por tipo: “farmácia” encontra as mais próximas.
+83|biblioteca
+84|Bicicleta
+85|Plataforma
+86|Ônibus e bonde
+87|Há uma versão nova
+88|Caminhe até
+89|Campo de’ Fiori
+90|campo esportivo
+91|Casa
+92|castelo
+93|Centralizar na minha posição
+94|shopping center
+95|centro esportivo
+96|Buscar no mapa
+97|Busque um lugar, uma rua ou uma parada
+98|Busque uma parada, uma rua ou uma praça
+99|Buscando horários…
+100|Buscando veículos por perto…
+101|Buscando o endereço…
+102|Buscando paradas…
+103|Buscando…
+104|Claro
+105|igreja
+106|Fechar
+107|Fechar os veículos em tempo real
+108|Fechar a rota
+109|Fechar o aviso
+110|Fechar o planejamento
+111|cinema
+112|Circo Máximo
+113|Número
+114|Número mais próximo do
+115|clínica
+116|Código aberto (licença MIT) e contatos:
+117|Coliseu
+118|Como chegar
+119|Como ler os horários
+120|Como fazer
+121|concessionária
+122|Compartilhar
+123|Viagem anterior
+124|Próxima viagem
+125|De onde você sai?
+126|de você
+127|Nas rotas com esses trens abre-se a ficha da estação.
+128|Dado oficial da Roma Mobilità
+129|Dado oficial da Roma Mobilità.
+130|dentista
+131|Desvio
+132|Sentido
+133|Sentido desconhecido
+134|Desativar
+135|boate
+136|posto de gasolina
+137|Amanhã
+138|Depois
+139|Depois de cada atualização, este cartão se abre com a lista das novidades.
+140|Para onde você quer ir?
+141|Durante a viagem, os avisos seguem o tempo real: se o ônibus está atrasado, “passa em 3 minutos” chega mais tarde.
+142|durante a viagem, mesmo com a tela apagada.
+143|e COTRAL S.p.A. / Região do Lácio.
+144|e
+145|e mapas do OpenStreetMap.
+146|Hora de sair
+147|banca de jornal
+148|eletrônicos
+149|adega
+150|estética
+151|Etiqueta cheia: tempo real. Clara: conforme o horário. COTRAL por GPS.
+152|EUR, Palazzo dei Congressi
+153|atrás · estimativa da BusOne
+154|farmácia
+155|fast food
+156|Feito por Pietro Saviotti com dados abertos da ATAC, COTRAL e Transitland.
+157|Feito: “
+158|Parada
+159|parada ·
+160|Parada COTRAL
+161|Parada mudada de lugar
+162|parada encontrada
+163|Parada, rua ou praça
+164|Paradas
+165|paradas ·
+166|Paradas da ATAC atualizadas para a lista de hoje: 44 paradas novas (por exemplo Termini) e 97 que não existem mais removidas.
+167|Paradas e horários de ônibus, bondes e metrô de Roma e do Lácio.
+168|Próximas paradas
+169|paradas encontradas
+170|loja de ferragens
+171|Ferrovia Roma–Lido (Metromare)
+172|Ferrovia Roma–Viterbo
+173|até
+174|até o ponto final
+175|floricultura
+176|fonte
+177|Fontana di Trevi
+178|padaria
+179|povoado
+180|hortifrúti
+181|galeria
+182|Galeria Borghese
+183|sorveteria
+184|jardim
+185|brinquedos
+186|joalheria
+187|Dia
+188|loja de departamentos
+189|Obrigado: o seu aviso ajuda os outros.
+190|Obrigado!
+191|Entendi
+192|Os veículos não podem ser carregados agora. Tente de novo daqui a pouco.
+193|o ônibus
+194|O Metromare e a Roma–Viterbo agora também aparecem nas rotas sugeridas.
+195|O serviço de notificações não responde agora. Tente de novo daqui a pouco.
+196|O celular é o lugar dele: abra este site no celular e siga os passos.
+197|o bonde
+198|o trem
+199|O trem
+200|Ajustes
+201|adiantado em
+202|chegando
+203|De bicicleta
+204|no horário
+205|atrasado em
+206|No Safari, toque em
+207|No Safari, toque em ••• ao lado da barra de endereço e depois em “Compartilhar” (em celulares mais antigos é o quadrado com a seta, embaixo).
+208|Em tempo real
+209|Indicação anterior
+210|Próxima indicação
+211|Como chegar
+212|Indicações passo a passo
+213|Endereços
+214|Endereços de Roma mais completos: “Via del Corso”, “P.zza di Spagna”, “V.le Marconi”, “Via XX Settembre” e “Corso Vittorio Emanuele II” agora são encontrados, mesmo com CEP, “Roma” ou andar no fim e com alguns erros de digitação.
+215|Endereço do trabalho
+216|Endereço de casa
+217|Instalar
+218|O app abre muito mais rápido, mesmo com pouco sinal: começa direto da cópia salva no celular, e o mapa lembra as áreas que você já viu.
+219|O app abre muito mais rápido: o mapa aparece na hora e as paradas chegam logo depois.
+220|A inscrição não é mais válida: ative as notificações de novo.
+221|a parada
+222|o metrô
+223|A próxima é
+224|A busca não responde agora. Verifique a conexão e tente de novo.
+225|Deixe ligado “Abrir como app web” e toque em “Adicionar”.
+226|lavanderia
+227|Trabalho
+228|As paradas mais próximas de você
+229|As paradas mais próximas do centro do mapa
+230|livraria
+231|Linha
+232|Linhas:
+233|Idiomas: escolha o seu em Ajustes (11, do inglês ao japonês).
+234|Lugares
+235|Lugares, lojas e ruas dos arredores: © colaboradores do
+236|Lugar para salvar nos favoritos
+237|açougue
+238|Enviar um teste
+239|Mapa
+240|médico
+241|memorial
+242|Menos a pé
+243|Menos baldeações
+244|Enquanto você segue uma rota com “Iniciar”, o celular avisa quando o veículo está para passar e quando descer, mesmo com a tela apagada e o app fechado. Se o veículo está atrasado, o aviso chega mais tarde.
+245|mercado
+246|Destinos frequentes
+247|Metromare e Roma–Viterbo: horários com o destino, também dos trens que chegam ao ponto final, e o sininho para ser avisado.
+248|Metrô, linha
+249|Coloque o Roma Mobility na sua Tela de Início
+250|Veículos em tempo real
+251|Veículo
+252|minimercado
+253|Minutos
+254|minutos de viagem.
+255|Alterar
+256|Mostrar as rotas
+257|prefeitura
+258|Museus do Vaticano
+259|museu
+260|Esta estação não está no calendário da COTRAL de hoje. As estações mais próximas com trens:
+261|Na rota escolhida há “Antes” e “Depois”: a mesma viagem mais cedo ou mais tarde.
+262|Na busca há “Buscar no mapa”: mova o mapa sob o alfinete e escolha o ponto.
+263|No cartão de uma parada há um sininho ao lado de cada veículo: toque nele e eu aviso 2 minutos antes de passar, mesmo com a tela apagada e se estiver atrasado.
+264|No cartão de uma parada você vê os veículos que chegam dentro deste tempo.
+265|Nenhum lugar com este nome. Tente a rua, o bairro ou o nome do local.
+266|Nenhum veículo chegando em breve.
+267|Nenhum veículo chegando em
+268|Nenhuma rota de transporte público neste horário. Tente outro horário, ou a pé ou de bicicleta.
+269|Nenhum trem na próxima hora.
+270|Nenhuma viagem da COTRAL em
+271|Nenhuma parada com este nome. Tente o número escrito no poste.
+272|Nenhuma parada com este nome. Toque no lugar acima para vê-lo no mapa.
+273|Nenhuma parada por aqui.
+274|Chega de esperar serviços externos antes de a página aparecer: o mapa já vem dentro do app.
+275|aluguel de carros
+276|Não me avisar mais sobre
+277|não existe: levo você ao número mais próximo,
+278|não está no arquivo: posição estimada entre
+279|não está no arquivo: levo você à rua
+280|Não encontra? Escolha no mapa
+281|Não consigo calcular a rota agora. Verifique a conexão e tente de novo.
+282|Não consigo carregar as paradas. Verifique a rede e abra o app de novo.
+283|Não consigo enviar o aviso agora. Tente de novo daqui a pouco.
+284|Não consigo ler o trajeto desta viagem. Tente de novo daqui a pouco.
+285|Não consigo ler as paradas deste trem. Tente de novo daqui a pouco.
+286|Não consigo programar o aviso agora. Tente de novo daqui a pouco.
+287|Não consigo ativá-las agora. Tente de novo daqui a pouco.
+288|O ntfy não é mais necessário: você pode desinstalá-lo.
+289|Não consegui programar os avisos: siga as indicações no app.
+290|não encontrado: levo você à rua
+291|Não encontro viagens mais tarde nesta rota.
+292|Não encontro viagens mais cedo nesta rota.
+293|Não encontro sua posição. Ative-a para este site ou escolha um ponto de partida.
+294|Não encontro sua posição. Verifique se você a ativou para este site.
+295|Não encontro as paradas deste trem.
+296|Não encontro esta parada no trajeto da viagem.
+297|Notificações
+298|Notificações ativas: durante as viagens eu aviso você mesmo com a tela apagada.
+299|Notificações não permitidas: você pode ativá-las em Ajustes › Notificações › Roma Mobility.
+300|Notificações desativadas.
+301|Notificações de verdade do Roma Mobility: chegam mesmo com a tela apagada e o app fechado, sem outros apps. Ative em Ajustes › Notificações.
+302|Novidades
+303|Números de Roma do
+304|Visual novo: fontes do sistema, cores mais calmas, mapa menos carregado e cartão da parada com duas alturas, para o mapa continuar visível.
+305|oficina
+306|Hoje
+307|De quanto em quanto atualizar
+308|obra de arte
+309|Agora pegue
+310|Horários da COTRAL via Transitous, sem tempo real para os trens.
+311|Horários e plataformas da Trenitalia via Transitous.
+312|Os horários não estão disponíveis agora. Tente de novo daqui a pouco.
+313|Horário aproximado, de um calendário desatualizado
+314|Horário previsto no programa de serviço.
+315|Horário programado, previsto para as
+316|hospital
+317|albergue
+318|ótica
+319|Ver como chegar
+320|academia
+321|mirante
+322|Panteão
+323|parque
+324|parquinho
+325|cabeleireiro
+326|Parte
+327|parte às
+328|Parte às
+329|Saindo agora
+330|Partida
+331|Partidas
+332|Partidas mais tarde
+333|Partidas mais cedo
+334|Sair
+335|Sair daqui
+336|Sair daqui às
+337|passa em 3 minutos
+338|Passa em menos de 3 minutos: já está quase aí.
+339|Passo
+340|confeitaria
+341|Pedale até
+342|Para os avisos, abra o Roma Mobility pela Tela de Início e ative as notificações em Ajustes.
+343|Para esta viagem, as próximas paradas não estão disponíveis.
+344|Para recebê-las, abra o Roma Mobility pelo ícone da Tela de Início.
+345|Rotas
+346|Rotas calculadas com
+347|Rota a pé sem degraus, onde o OpenStreetMap sabe. Os horários não dizem quais veículos e quais elevadores funcionam: confira com a ATAC antes de sair.
+348|Rota escolhida
+349|pessoa a bordo
+350|pessoas a bordo
+351|Planejar uma viagem
+352|Piazza del Popolo
+353|Piazza di Spagna
+354|Piazza Navona
+355|Piazza Venezia
+356|Lotado
+357|piscina
+358|Mais rápidas
+359|Poucos lugares
+360|polícia
+361|Local atual
+362|Posição de
+363|Lugares livres
+364|Favorita
+365|Favoritas
+366|Favoritos
+367|Preparando as paradas de Roma…
+368|Antes
+369|Primeiro encerre a navegação.
+370|Próxima parada:
+371|Teste enviado: deve chegar em poucos segundos.
+372|Ponto no mapa
+373|Quando você quer viajar?
+374|Quanto o ônibus está cheio: dado oficial da Roma Mobilità para cerca de metade dos veículos, e o botão “Está cheio?” para avisar de dentro do ônibus.
+375|Está cheio?
+376|Até onde olhar à frente
+377|bairro
+378|Esta é a última parada da viagem.
+379|esta parada
+380|Esta versão
+381|Este navegador dentro de outro app não consegue adicionar o Roma Mobility à Tela de Início.
+382|Este navegador não as aceita.
+383|Este navegador não sabe dizer onde você está.
+384|Este trem termina aqui.
+385|Aqui ficam as paradas em que você põe a estrela. Abra uma e toque na estrela no alto.
+386|Recentes
+387|Busca nova com 77.000 lugares de Roma e arredores: lojas, locais, escolas, hospitais, monumentos, parques.
+388|restaurante
+389|Atrasos
+390|Roma–Viterbo completa no mapa: também Euclide, Tor di Quinto, Saxa Rubra, Prima Porta e as outras estações. Onde agora não para nenhum trem, está escrito, com as estações mais próximas.
+391|Roma–Viterbo: 12 estações do trecho urbano (de Euclide a La Giustiniana) agora têm trens, com horários e sininho. Só as 7 mais ao norte continuam sem trens.
+392|ruínas
+393|Salvar
+394|Salvar a viagem nos favoritos
+395|Salvar nos favoritos
+396|Salvo
+397|Salvo nos favoritos: você encontra em “Para onde você quer ir?”.
+398|Trocar partida e chegada
+399|sapatos
+400|Escolha “Instalar app” ou “Adicionar à tela inicial”.
+401|Escolha de onde você sai
+402|Escolha onde fica a sua casa
+403|Escolha onde fica o trabalho
+404|Escolha para onde você quer ir
+405|Escolha o idioma do app. Os nomes das paradas continuam os oficiais.
+406|Escolha o destino
+407|Escolha este ponto
+408|Depois de escolher a rota, toque em “Iniciar”: no alto você vê o que fazer agora (onde caminhar, qual veículo esperar, quantas paradas faltam) e a indicação avança sozinha enquanto você se move.
+409|Desça em
+410|Desça agora
+411|Desça na próxima parada
+412|Desça agora:
+413|Role e toque em “Adicionar à Tela de Início”.
+414|Escreva o endereço ou escolha um dos lugares abaixo.
+415|escola
+416|escola infantil
+417|Escuro
+418|Se o número não está no arquivo oficial, levo você a um ponto estimado entre os dois números vizinhos em vez do mais próximo, e aviso.
+419|Se não encontrar a opção, abra esta página no Safari e siga os mesmos passos.
+420|Conforme o horário, sem tempo real
+421|Avisado por
+422|Aviso anônimo enviado.
+423|Está a bordo? Conte aos outros: o aviso é anônimo e vale 45 minutos.
+424|Você chegou
+425|Você chegou a
+426|Você quase chegou.
+427|Você está em
+428|sem baldeações
+429|Sem degraus
+430|Sem degraus: nas rotas, o trecho a pé para cadeira de rodas e carrinho de bebê.
+431|Serviço reduzido
+432|Seções
+433|Abre em tela cheia como um app e pode enviar notificações.
+434|Abre em tela cheia, como um app, e pode enviar avisos.
+435|sítio arqueológico
+436|Só em pé
+437|Cancelado
+438|Suspenso
+439|Desativadas.
+440|Mova o mapa e escolha o ponto
+441|Mova o mapa até o ponto
+442|estádio
+443|Estádio Olímpico
+444|estação
+445|Estação
+446|Estação ferroviária
+447|Estação Ostiense
+448|Estação Termini
+449|Estação Tiburtina
+450|Sugestões
+451|No computador o app abre pelo site. Para tê-lo como ícone, procure “Instalar” na barra de endereço do Chrome ou do Edge.
+452|No mapa, toque em “Para onde você quer ir?”, escolha o destino e o app propõe como chegar de ônibus, bonde, metrô, COTRAL e trens regionais, além das alternativas a pé e de bicicleta.
+453|supermercado
+454|tabacaria
+455|Etapas
+456|teatro
+457|telefonia
+458|Tempos calculados sobre a posição atual do veículo.
+459|Tempo real da COTRAL:
+460|Tempo real,
+461|Tempo real: o veículo transmite onde está. Para a COTRAL é a estimativa da BusOne, obtida dos dados da empresa.
+462|Encerrar
+463|Texto oficial da ATAC, em italiano.
+464|Aviso você 2 minutos antes de passar
+465|Mantenha pressionado um ponto do mapa: endereço, “Como chegar”, “Sair daqui” e “Salvar”.
+466|Toque em ••• ou “Compartilhar” no menu do navegador e depois em “Adicionar à Tela de Início”.
+467|Toque em ⋮ no alto à direita do navegador.
+468|Toque em Atualizar para usar agora.
+469|Toque para definir
+470|Toque num trem para ver as paradas.
+471|Toque numa viagem no cartão de uma parada: você vê para onde vai, as paradas que faltam e quanto leva para chegar a cada uma a partir dali. Se o veículo está em tempo real, os tempos consideram o adiantamento ou o atraso dele.
+472|Tirar dos favoritos
+473|Tirar a viagem dos favoritos
+474|Tirado dos favoritos.
+475|Volte aqui e toque em “Ativar as notificações”.
+476|já já
+477|Viagens favoritas
+478|Viagem salva: você encontra em “Para onde você quer ir?”.
+479|Viagem tirada dos favoritos.
+480|Trastevere, Santa Maria in Trastevere
+481|Trens
+482|Trem
+483|Todas
+484|Todos
+485|correio
+486|Última rota
+487|universidade
+488|Use onde você está agora
+489|Vale enquanto você mantém uma parada aberta.
+490|Veja os veículos que chegam em
+491|Versão
+492|Sentido
+493|por volta das
+494|perto de
+495|Perto de você
+496|Perto de você: as paradas ao seu redor com os próximos ônibus, sem buscar.
+497|bombeiros
+498|Ver
+499|Quer os avisos mesmo com a tela apagada?
+500|De
+501|Para
+502|Horas
+503|agora
+504|min
+505|{n} min
+506|1 hora
+507|{n} horas
+508|{n} minutos
+509|{n} segundos
+510|e
+511|Idioma
+512|{n} parada
+513|{n} paradas
+514|chegada
+515|O ônibus
+516|O bonde
+517|O metrô
+518|Próximas passagens
+519|Avisos de serviço
+520|Busque uma linha, por exemplo 64
+521|{n} avisos ativos
+522|Nenhum aviso para esta linha.
+523|Não consigo ler os avisos agora. Tente de novo daqui a pouco.
+524|Todos os avisos
+525|1 aviso ativo

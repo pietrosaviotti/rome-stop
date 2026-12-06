@@ -4,7 +4,7 @@ const vm = require("vm");
 const W = require("path").join(__dirname, "..") + "/";
 const src = fs.readFileSync(W + "app.js", "utf8");
 const end = src.indexOf("async function readJson(path)");
-const ctx = { console, window: {}, document: {}, navigator: {}, localStorage: { getItem() { return null; } } };
+const ctx = { console, window: {}, document: {}, navigator: {}, localStorage: { getItem() { return null; } }, I18N: { locale: "it-IT", languages: [] } };
 vm.createContext(ctx);
 vm.runInContext(src.slice(0, end) + ";this.api={parseCsv,parseAtacStops,parseCotralStops};", ctx);
 const atac = ctx.api.parseAtacStops(ctx.api.parseCsv(fs.readFileSync(W + "data/stops.txt", "utf8")));

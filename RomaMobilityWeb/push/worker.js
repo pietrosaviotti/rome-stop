@@ -9,7 +9,14 @@
 // KV (binding DATA):  vapid              chiavi VAPID (create qui la prima volta, mai nel repository)
 //                     sub:<token>        iscrizione di un dispositivo {endpoint, keys}
 //                     queue              avvisi in attesa [{token, id, at, title, body, url, live?}]
+//                     crowd:<corsa>      segnalazioni anonime "quanto e' pieno" [{l, at, w}], 1 ora
+//
+// Oltre alle notifiche, il Worker fa da ponte per i dati aperti di Roma Servizi per la Mobilita' che il browser non
+// puo' leggere (niente CORS, formato protobuf): GET /occupancy (quanto sono pieni i mezzi, dal feed dei veicoli) e
+// GET /alerts (avvisi di servizio attivi). Le segnalazioni degli utenti (GET/POST /crowd) sono anonime: si tiene solo
+// un'impronta casuale del dispositivo per non contare due volte la stessa persona.
 import { sendPush, vapidKeys, b64u } from "./webpush.js";
+import { parseOccupancy, parseAlerts } from "./gtfsrt.js";
 
 const ORIGIN = "https://romamobility.netlify.app";
 const SUBJECT = "https://github.com/pietrosaviotti012-jpg/roma-mobility";
@@ -18,6 +25,12 @@ const MAX_PENDING = 40; // avvisi in attesa per dispositivo
 const MAX_TITLE = 80;
 const MAX_BODY = 240;
 const MAX_AHEAD = 3 * 24 * 3600 * 1000; // al massimo tre giorni avanti
+const MOBILITA = "https://romamobilita.it/wp-content/uploads/shared/";
+const TRIP_ID = /^[\w#.:-]{1,64}$/;
+const CROWD_FRESH_MS = 45 * 60000;
+const MAX_WRITES_PER_DAY = 600; // la quota gratuita di KV e' 1000 scritture al giorno, divise con le notifiche
+const memo = new Map();
+const writes = { day: "", n: 0 };
 const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 
 function cors(request) {
@@ -26,8 +39,34 @@ function cors(request) {
     : { Vary: "Origin" };
 }
 
-function json(request, data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { ...cors(request), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+function json(request, data, status = 200, maxAge = 0) {
+  return new Response(JSON.stringify(data), { status, headers: { ...cors(request), "Content-Type": "application/json", "Cache-Control": maxAge ? "public, max-age=" + maxAge : "no-store" } });
+}
+
+// Un feed di Roma Mobilita': si scarica al massimo ogni "ttl" millisecondi, anche con molti utenti insieme.
+async function cached(name, ttl, build) {
+  const known = memo.get(name);
+  if (known && Date.now() - known.at < ttl) return known.body;
+  const body = await build();
+  memo.set(name, { at: Date.now(), body });
+  return body;
+}
+
+async function mobilita(file) {
+  const response = await fetch(MOBILITA + file, { headers: { "User-Agent": "RomaMobility (" + SUBJECT + ")" } });
+  if (!response.ok) throw new Error("Roma Mobilita' " + response.status);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function crowdSummary(list, now) {
+  const fresh = (list || []).filter((entry) => now - entry.at < CROWD_FRESH_MS);
+  if (!fresh.length) return null;
+  return { l: Math.round(fresh.reduce((sum, entry) => sum + entry.l, 0) / fresh.length), n: fresh.length };
+}
+
+async function fingerprint(id) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("roma-mobility:" + id));
+  return b64u(digest).slice(0, 12);
 }
 
 const clip = (text, max) => String(text || "").slice(0, max);
@@ -119,6 +158,35 @@ export default {
       return json(request, { key: (await vapidKeys(env.DATA)).publicKey });
     }
 
+    // ---- dati aperti di Roma Mobilita' (sola lettura) ----
+    if (url.pathname === "/occupancy" && request.method === "GET") {
+      try {
+        const data = await cached("occupancy", 20000, async () => parseOccupancy(await mobilita("rome_rtgtfs_vehicle_positions_feed.pb")));
+        return json(request, data, 200, 20);
+      } catch (error) {
+        return json(request, { error: "dati non disponibili" }, 502);
+      }
+    }
+    if (url.pathname === "/alerts" && request.method === "GET") {
+      try {
+        const data = await cached("alerts", 300000, async () => parseAlerts(await mobilita("rome_rtgtfs_service_alerts_feed.pb")));
+        return json(request, data, 200, 120);
+      } catch (error) {
+        return json(request, { error: "dati non disponibili" }, 502);
+      }
+    }
+    // Segnalazioni degli utenti per le corse senza dato ufficiale: GET /crowd?trips=a,b,c (al massimo 12).
+    if (url.pathname === "/crowd" && request.method === "GET") {
+      const ids = String(url.searchParams.get("trips") || "").split(",").filter((id) => TRIP_ID.test(id)).slice(0, 12);
+      const now = Date.now();
+      const out = {};
+      await Promise.all(ids.map(async (id) => {
+        const summary = crowdSummary(JSON.parse((await env.DATA.get("crowd:" + id)) || "[]"), now);
+        if (summary) out[id] = summary;
+      }));
+      return json(request, out, 200, 15);
+    }
+
     let body = {};
     if (request.method === "POST") {
       try {
@@ -126,6 +194,28 @@ export default {
       } catch (error) {
         return json(request, { error: "richiesta non valida" }, 400);
       }
+    }
+
+    // POST /crowd { trip, level 1-4, id }: un'indicazione anonima su una corsa (1 posti liberi, 3 solo in piedi, 4 pieno).
+    if (url.pathname === "/crowd" && request.method === "POST") {
+      const level = Number(body.level);
+      if (!TRIP_ID.test(String(body.trip || "")) || ![1, 2, 3, 4].includes(level) || !/^[\w-]{8,64}$/.test(String(body.id || ""))) {
+        return json(request, { error: "segnalazione non valida" }, 400);
+      }
+      const day = new Date().toISOString().slice(0, 10);
+      if (writes.day !== day) {
+        writes.day = day;
+        writes.n = 0;
+      }
+      if (writes.n >= MAX_WRITES_PER_DAY) return json(request, { error: "troppe segnalazioni oggi" }, 429);
+      writes.n += 1;
+      const now = Date.now();
+      const who = await fingerprint(body.id);
+      const key = "crowd:" + body.trip;
+      const list = JSON.parse((await env.DATA.get(key)) || "[]").filter((entry) => now - entry.at < CROWD_FRESH_MS && entry.w !== who);
+      list.push({ l: level, at: now, w: who });
+      await env.DATA.put(key, JSON.stringify(list.slice(-20)), { expirationTtl: 3600 });
+      return json(request, crowdSummary(list, now));
     }
 
     if (url.pathname === "/subscribe" && request.method === "POST") {
