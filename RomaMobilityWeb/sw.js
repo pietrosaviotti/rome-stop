@@ -1,19 +1,26 @@
 /*
  * Copia locale del sito: dopo la prima visita si apre anche con rete ballerina.
  *
- * Due comportamenti diversi, per non restare mai con una versione vecchia in mano:
- *  - pagina, CSS e JS: prima si prova la rete, la copia serve solo se la rete non c'e';
- *  - fermate e icone: prima la copia (sono file grandi che non cambiano quasi mai),
- *    intanto in sottofondo si aggiornano.
- * Gli orari (/api/) e le tessere della mappa non vengono mai salvati: devono essere freschi.
+ * Tre comportamenti, tutti con la copia locale per prima cosi' l'app si apre subito anche con rete lenta:
+ *  - pagina, CSS e JS: si apre la copia, intanto in sottofondo si scarica la nuova. Le versioni nuove
+ *    arrivano con un nuovo CACHE_VERSION: il nuovo service worker le scarica tutte insieme e l'app
+ *    mostra "C'e' una versione nuova";
+ *  - fermate, icone e Leaflet: la copia, e in sottofondo si aggiornano;
+ *  - tessere della mappa (OpenStreetMap): le ultime 700 viste restano salvate, rinnovate dopo 3 giorni.
+ * Gli orari (/api/) non vengono mai salvati: devono essere freschi.
  */
 
-const CACHE_VERSION = "roma-mobility-v36";
+const CACHE_VERSION = "roma-mobility-v37";
+const TILE_CACHE = "roma-mobility-tiles"; // non cambia con le versioni: le tessere restano
+const TILE_MAX = 700;
+const TILE_FRESH_MS = 3 * 24 * 3600 * 1000;
 const SHELL = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
+  "vendor/leaflet/leaflet.js",
+  "vendor/leaflet/leaflet.css",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/logo-light.png",
@@ -38,7 +45,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION && key !== TILE_CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -51,32 +58,51 @@ function save(request, response) {
   return response;
 }
 
+// Tessere della mappa: la copia subito; se ha piu' di 3 giorni se ne scarica una nuova in sottofondo.
+async function tileResponse(event, request) {
+  const cache = await caches.open(TILE_CACHE);
+  const cached = await cache.match(request);
+  const fresh = () =>
+    fetch(request).then(async (response) => {
+      if (response && response.ok && response.type !== "opaque") {
+        await cache.put(request, response.clone());
+        // Ogni tanto si fa pulizia: si tengono le ultime TILE_MAX.
+        if (Math.random() < 0.05) {
+          const keys = await cache.keys();
+          if (keys.length > TILE_MAX) await Promise.all(keys.slice(0, keys.length - TILE_MAX).map((key) => cache.delete(key)));
+        }
+      }
+      return response;
+    });
+  if (cached) {
+    const age = Date.now() - (Date.parse(cached.headers.get("date")) || 0);
+    if (age > TILE_FRESH_MS) event.waitUntil(fresh().catch(() => {}));
+    return cached;
+  }
+  return fresh();
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  if (url.hostname === "tile.openstreetmap.org") {
+    event.respondWith(tileResponse(event, request).catch(() => fetch(request)));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  const isData = url.pathname.startsWith("/data/") || url.pathname.startsWith("/icons/");
-
-  if (isData) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request)
-          .then((response) => save(request, response))
-          .catch(() => cached);
-        return cached || network;
-      }),
-    );
-    return;
-  }
-
+  // Tutto il resto del sito: la copia locale per prima, in sottofondo si scarica la versione corrente.
   event.respondWith(
-    fetch(request)
-      .then((response) => save(request, response))
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("index.html"))),
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => save(request, response))
+        .catch(() => cached || caches.match("index.html"));
+      if (cached) event.waitUntil(network);
+      return cached || network;
+    }),
   );
 });
 

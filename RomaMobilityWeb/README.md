@@ -94,6 +94,23 @@ poi COTRAL e stazioni). Prima l'app scaricava e leggeva 1,7 MB di CSV (stops.txt
 mostrare qualsiasi cosa. I CSV restano in data/ come sorgente: `node strumenti/fermate.js` rigenera i JSON
 (stessi id delle fermate, quindi le preferite restano).
 
+**Apertura (dicembre 2026).** Il tempo se ne andava in rete, non nel calcolo (leggere e disegnare le fermate costa
+~100 ms su un computer). Cambiato: (1) Leaflet 1.9.4 e' una copia locale in `vendor/leaflet/` (stessi byte di cdnjs, impronte
+SRI verificate) invece di due richieste a un altro sito che bloccavano il disegno; (2) il foglio dei font Google
+si carica senza bloccare (`media=print` + `onload`); (3) il Service Worker apre prima la copia salvata di pagina, CSS e
+JS e scarica la nuova in sottofondo: le versioni nuove arrivano comunque, perche' ogni `CACHE_VERSION` nuovo fa installare
+un Service Worker nuovo e compare "C'e' una versione nuova"; (4) le ultime 700 tessere OpenStreetMap restano salvate
+(`crossOrigin: true` sul layer, cache `roma-mobility-tiles` che non cambia con le versioni, rinnovate dopo 3 giorni);
+(5) `boot()` chiede `fermate-roma.json` prima di costruire la mappa e c'e' un `preload` in index.html.
+
+**Indirizzi (dicembre 2026).** Provati 72 indirizzi veri: 12 non davano nulla, ora tutti rispondono. `tidyAddressText` espande
+p.zza/p.le/v.le/c.so/l.go/l.re/v. e toglie CAP, "Roma" e interno in fondo; `numeralAlternatives` traduce "XX", "20", "II"
+nelle parole dell'archivio ("VIA VENTI SETTEMBRE", "VITTORIO EMANUELE SECONDO"); se nessuna via corrisponde, seconda passata con
+errori di battitura (1-2 lettere). "Via del Corso": un tipo di via in fondo e non primo e' il nome (`streetWords`).
+Civico che l'archivio non ha: `estimateCivico` lo mette in proporzione tra il civico prima e quello dopo dello stesso lato
+(se distano meno di 400 m); se il piu' vicino e' a piu' di 30 numeri porta sulla via. L'archivio ANNCSU del mirror e' di settembre 2026,
+nessun rilascio piu' nuovo trovato.
+
 ## Ricerca dei luoghi
 
 `data/luoghi/` viene da un estratto OpenStreetMap (Geofabrik, Italia centrale) letto con
@@ -255,7 +272,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v36`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v37`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

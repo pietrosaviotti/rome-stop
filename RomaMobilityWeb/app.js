@@ -42,10 +42,19 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.06-1";
+const APP_VERSION = "2026.12.06-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.06-2",
+    items: [
+      "L’app si apre molto più in fretta, anche con poco segnale: parte subito dalla copia salvata sul telefono, e la mappa si ricorda le zone che hai già visto.",
+      "Niente più attese di servizi esterni prima del disegno della pagina: la mappa è inclusa nell’app.",
+      "Indirizzi di Roma più completi: «Via del Corso», «P.zza di Spagna», «V.le Marconi», «Via XX Settembre» e «Corso Vittorio Emanuele II» ora si trovano, anche con CAP, «Roma» o interno in fondo e con qualche errore di battitura.",
+      "Se il civico non è nell’archivio ufficiale, ti porto in un punto stimato tra i due civici vicini invece che sul più vicino, e te lo dico.",
+    ],
+  },
   {
     version: "2026.12.06-1",
     items: [
@@ -1233,6 +1242,7 @@ function initMap() {
   map = L.map("map", { preferCanvas: true, zoomControl: false, attributionControl: true }).setView(start, last ? 16 : 13);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    crossOrigin: true, // con CORS il Service Worker puo' tenere le tessere gia' viste (riapri l'app e la mappa c'e' subito)
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   applyTiles();
@@ -2260,6 +2270,9 @@ function wireEvents() {
 }
 
 async function boot() {
+  // Le fermate si chiedono subito, in parallelo alla costruzione della mappa.
+  const romaFile = readJson("data/fermate-roma.json");
+  romaFile.catch(() => {});
   applyTheme();
   watchForUpdates();
   // La mappa compare subito; le fermate arrivano mentre la si guarda (prima Roma, poi COTRAL e treni).
@@ -2281,7 +2294,7 @@ async function boot() {
   askPosition(GPS_ZOOM, true);
 
   try {
-    addStops(romaStopsFromFile(await readJson("data/fermate-roma.json")));
+    addStops(romaStopsFromFile(await romaFile));
   } catch (error) {
     toast("Non riesco a caricare le fermate. Controlla la rete e riapri l’app.");
     console.error(error);
@@ -2847,13 +2860,86 @@ const STREET_FILLERS = new Set([
   "borgo", "strada", "di", "del", "della", "dello", "dei", "degli", "delle", "de", "d", "da", "n", "numero", "civico",
 ]);
 
+// "Via del Corso": qui "corso" e' il nome, non il tipo di via. Un tipo di via messo in fondo (e non primo)
+// resta fra le parole che distinguono la via.
 function streetWords(text) {
-  return normalizeText(text).split(" ").filter((word) => word && !STREET_FILLERS.has(word));
+  const tokens = normalizeText(text).split(" ");
+  return tokens.filter((word, index) => word && (!STREET_FILLERS.has(word) ||
+    (index > 0 && index === tokens.length - 1 && STREET_TYPES.has(word) && tokens.slice(0, index).every((other) => STREET_FILLERS.has(other)))));
+}
+
+// Abbreviazioni che si scrivono a mano: "p.zza di Spagna", "v.le Marconi", "c.so Trieste", "l.re Flaminio".
+const ABBREVIATIONS = [
+  [/(^|[\s,])p\.?\s?z{1,2}a(?=[\s.,]|$)\.?/gi, "$1piazza"],
+  [/(^|[\s,])p\.?\s?le(?=[\s.,]|$)\.?/gi, "$1piazzale"],
+  [/(^|[\s,])v\.?\s?le(?=[\s.,]|$)\.?/gi, "$1viale"],
+  [/(^|[\s,])c\.?\s?so(?=[\s.,]|$)\.?/gi, "$1corso"],
+  [/(^|[\s,])l\.?\s?go(?=[\s.,]|$)\.?/gi, "$1largo"],
+  [/(^|[\s,])l\.?\s?re(?=[\s.,]|$)\.?/gi, "$1lungotevere"],
+  [/(^|[\s,])str\.(?=\s|$)/gi, "$1strada"],
+  [/(^|[\s,])v\.\s?(?=\S)/gi, "$1via "],
+];
+
+// "Via Ostiense 131, 00154 Roma", "via ostiense 131 int 3": si tolgono CAP, citta' e interno in fondo.
+function tidyAddressText(text) {
+  let value = String(text || "").replace(/\s+/g, " ").trim();
+  for (const [pattern, word] of ABBREVIATIONS) value = value.replace(pattern, word);
+  for (let guard = 0; guard < 5; guard += 1) {
+    const before = value;
+    value = value
+      .replace(/[\s,]+(?:roma|rm|italia)\s*$/i, "")
+      .replace(/[\s,]+0\d{4}\s*$/, "")
+      .replace(/[\s,]+(?:int|interno|scala|sc|piano|pt)\.?\s*\w{1,3}\s*$/i, "")
+      .replace(/[\s,]+$/, "");
+    if (value === before) break;
+  }
+  return value;
+}
+
+// L'archivio scrive i numeri a parole ("VIA VENTI SETTEMBRE", "VITTORIO EMANUELE SECONDO"): chi cerca scrive
+// "XX", "20" o "II". Per ogni parola di questo tipo si provano le forme alternative.
+const NUMERI_CARDINALI = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici", "tredici",
+  "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti", "ventuno", "ventidue", "ventitre", "ventiquattro",
+  "venticinque", "ventisei", "ventisette", "ventotto", "ventinove", "trenta", "trentuno", "trentadue", "trentatre", "trentaquattro",
+  "trentacinque", "trentasei", "trentasette", "trentotto", "trentanove"];
+const NUMERI_ORDINALI = ["", "primo", "secondo", "terzo", "quarto", "quinto", "sesto", "settimo", "ottavo", "nono", "decimo"];
+const ROMANI = { i: 1, v: 5, x: 10 };
+
+function numeralAlternatives(word) {
+  let value = 0;
+  if (/^\d{1,2}$/.test(word)) value = Number(word);
+  else if (/^[ivx]{2,}$/.test(word)) {
+    for (let i = 0; i < word.length; i += 1) {
+      const current = ROMANI[word[i]];
+      const next = ROMANI[word[i + 1]] || 0;
+      value += current < next ? -current : current;
+    }
+  }
+  if (value < 1 || value >= NUMERI_CARDINALI.length) return null;
+  const cardinal = NUMERI_CARDINALI[value];
+  let ordinal = NUMERI_ORDINALI[value];
+  if (!ordinal) ordinal = (/(tre|sei)$/.test(cardinal) ? cardinal : cardinal.slice(0, -1)) + "esimo";
+  return [word, cardinal, ordinal];
+}
+
+// Distanza tra due parole (per gli errori di battitura): bastano 1-2 modifiche.
+function editDistance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const kept = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+      previous = kept;
+    }
+  }
+  return row[b.length];
 }
 
 // "Via Prenestina 300", "via prenestina, 300", "via prenestina n. 300/b" -> via + numero civico.
 function parseAddress(text) {
-  const match = normalizeText(text).match(/^(.*?[a-z].*?)\s+(?:n\s+)?(\d{1,4})\s*([a-z])?(?:\s+\d+)?$/);
+  const match = normalizeText(tidyAddressText(text)).match(/^(.*?[a-z].*?)\s+(?:n\s+)?(\d{1,4})\s*([a-z])?(?:\s+\d+)?$/);
   if (!match || !streetWords(match[1]).length) return null;
   return { street: match[1], number: Number(match[2]), label: match[2] + (match[3] || "").toUpperCase() };
 }
@@ -2920,12 +3006,23 @@ function matchStreets(index, text, limit) {
   if (!typed.length || typed.join("").length < 3) return [];
   const typedType = normalizeText(text).split(" ")[0];
   const near = referencePoint();
-  return index
+  // Ogni parola scritta ha le sue forme ("xx" -> "venti"); alla seconda passata si perdonano gli errori di battitura.
+  const alternatives = typed.map((word) => numeralAlternatives(word) || [word]);
+  const run = (fuzzy) => index
     .map((street) => {
-      if (!typed.every((word) => street.words.some((candidate) => candidate.startsWith(word)))) return null;
-      const extra = street.words.filter((candidate) => !typed.some((word) => candidate.startsWith(word))).length;
-      const whole = typed.every((word) => street.words.includes(word));
-      let score = (whole ? 3 : 0) - extra * 1.2 - haversineMeters(near, street) / 5000;
+      let typos = 0;
+      const found = alternatives.every((forms) => forms.some((form) => street.words.some((candidate) => {
+        if (candidate.startsWith(form)) return true;
+        if (!fuzzy || form.length < 4) return false;
+        const close = editDistance(form, candidate.slice(0, form.length)) <= (form.length >= 8 ? 2 : 1);
+        if (close) typos += 1;
+        return close;
+      })));
+      if (!found) return null;
+      const flat = alternatives.flat();
+      const extra = street.words.filter((candidate) => !flat.some((form) => candidate.startsWith(form))).length;
+      const whole = alternatives.every((forms) => forms.some((form) => street.words.includes(form)));
+      let score = (whole ? 3 : 0) - extra * 1.2 - typos - haversineMeters(near, street) / 5000;
       if (STREET_TYPES.has(typedType)) score += typedType === street.type ? 1.5 : -1;
       return { street, score };
     })
@@ -2933,6 +3030,8 @@ function matchStreets(index, text, limit) {
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((result) => result.street);
+  const exact = run(false);
+  return exact.length ? exact : run(true);
 }
 
 function distanceNote(place) {
@@ -2942,6 +3041,7 @@ function distanceNote(place) {
 
 // Indirizzi ufficiali: "via anapo 51" -> Via Anapo 51; "via anapo" -> la via.
 async function officialAddresses(text) {
+  text = tidyAddressText(text);
   const address = parseAddress(text);
   const index = await loadStreetIndex();
   const streets = matchStreets(index, address ? address.street : text, address ? 3 : 4);
@@ -2960,24 +3060,50 @@ async function officialAddresses(text) {
       results.push({ name: pretty + " " + exact.label, sub: distanceNote(exact) + "Roma", lat: exact.lat, lon: exact.lon, kind: "address" });
       continue;
     }
-    // Il civico non esiste: il piu' vicino, ma solo sulla via che hai scritto (non su "Via Capranica Prenestina").
-    const sameStreet = street.words.every((candidate) => typed.some((word) => candidate.startsWith(word)));
-    if (position > 0 || !sameStreet) continue;
-    const closest = numbers
-      .slice()
-      .sort((a, b) => Math.abs(a.number - address.number) + (a.number % 2 === address.number % 2 ? 0 : 0.5) -
-        (Math.abs(b.number - address.number) + (b.number % 2 === address.number % 2 ? 0 : 0.5)))[0];
-    if (closest) {
+    // Il civico non esiste nell'archivio: lo si stima fra i due civici vicini dello stesso lato della via
+    // (stessa parita'), solo sulla via piu' somigliante a quella scritta (non su "Via Capranica Prenestina").
+    const flat = typed.flatMap((word) => numeralAlternatives(word) || [word]);
+    const extraWords = street.words.filter((candidate) => !flat.some((form) => candidate.startsWith(form))).length;
+    if (position > 0 || extraWords > 2) continue;
+    const estimate = estimateCivico(numbers, address.number);
+    if (estimate) {
       results.push({
-        name: pretty + " " + closest.label,
-        sub: "Il " + address.label + " non c’è, questo è il più vicino · Roma",
-        lat: closest.lat,
-        lon: closest.lon,
+        name: pretty + " " + address.label,
+        sub: estimate.note + " · Roma",
+        lat: estimate.far ? street.lat : estimate.lat,
+        lon: estimate.far ? street.lon : estimate.lon,
         kind: "address",
+        estimated: true,
       });
     }
   }
   return results;
+}
+
+// Un civico che l'archivio non ha: si cerca fra i civici dello stesso lato (pari o dispari) quello subito prima e
+// quello subito dopo, e lo si mette in proporzione tra i due. Se i due sono lontani (la via ha un salto) vale il piu' vicino.
+function estimateCivico(numbers, wanted) {
+  const side = numbers.filter((item) => Number.isFinite(item.number) && item.number % 2 === wanted % 2);
+  const pool = side.length ? side : numbers.filter((item) => Number.isFinite(item.number));
+  let lower = null;
+  let upper = null;
+  for (const item of pool) {
+    if (item.number < wanted && (!lower || item.number > lower.number)) lower = item;
+    if (item.number > wanted && (!upper || item.number < upper.number)) upper = item;
+  }
+  if (lower && upper && haversineMeters(lower, upper) < 400) {
+    const share = (wanted - lower.number) / (upper.number - lower.number);
+    return {
+      lat: lower.lat + (upper.lat - lower.lat) * share,
+      lon: lower.lon + (upper.lon - lower.lon) * share,
+      note: "Il " + wanted + " non è nell’archivio: posizione stimata tra il " + lower.label + " e il " + upper.label,
+    };
+  }
+  const nearest = lower && upper ? (wanted - lower.number <= upper.number - wanted ? lower : upper) : lower || upper;
+  if (!nearest) return null;
+  // Il civico piu' vicino e' lontano (il 95 per il 5): meglio la via, senza fingere una precisione che non c'e'.
+  if (Math.abs(nearest.number - wanted) > 30) return { far: true, note: "Il " + wanted + " non è nell’archivio: ti porto sulla via" };
+  return { lat: nearest.lat, lon: nearest.lon, note: "Il " + wanted + " non c’è: ti porto al civico più vicino, il " + nearest.label };
 }
 
 function areaTown(item) {
@@ -3114,7 +3240,7 @@ function onSearchInput() {
 
   // "via ...", "piazza ..." o un numero civico: in cima gli indirizzi.
   const address = parseAddress(text);
-  const addressFirst = Boolean(address) || STREET_TYPES.has(normalizeText(text).split(" ")[0]);
+  const addressFirst = Boolean(address) || STREET_TYPES.has(normalizeText(tidyAddressText(text)).split(" ")[0]);
   // Con un civico, dei risultati di Transitous restano solo locali, fermate e la via giusta
   // (niente "Via Napoli 51" per "via anapo 51").
   const relevant = (list) => address
@@ -3142,7 +3268,7 @@ function onSearchInput() {
       })
       .catch(() => {});
     try {
-      places = relevant(await geocode(text));
+      places = relevant(await geocode(tidyAddressText(text)));
       await Promise.all([officialDone, luoghiDone]);
       if (token !== geocodeToken) return;
       renderFound(local, merged(), false, official, addressFirst);
