@@ -524,3 +524,32 @@
 523|Ich kann die Meldungen gerade nicht lesen. Versuche es gleich noch einmal.
 524|Alle Meldungen
 525|1 aktive Meldung
+526|Einführung
+527|Überspringen
+528|Willkommen bei Roma Mobility
+529|So funktioniert’s
+530|Suche dein Ziel
+531|Tippe auf der Karte oben auf die Leiste: Ich schlage Bus, U-Bahn, Züge, zu Fuß und Rad vor.
+532|Zeiten in Echtzeit
+533|Tippe auf eine Haltestelle: Du siehst die nächsten Fahrzeuge und wie voll sie sind. Mit der Glocke benachrichtige ich dich, wenn sie kommen.
+534|Rund um dich
+535|Unter Haltestellen findest du die nahen mit den nächsten Abfahrten und die ATAC-Meldungen.
+536|Deine Favoriten
+537|Mit dem Stern findest du Haltestellen, Orte und Fahrten sofort wieder.
+538|Dein Standort
+539|Damit zeige ich dir nahe Haltestellen und Routen ab deinem Standort.
+540|Die App speichert deinen Standort nicht auf einem eigenen Server. Für Karte, Zeiten und Routen fragt sie öffentliche Dienste (OpenStreetMap, Transitous, Transitland) nach Gebieten, Haltestellen und Punkten in deiner Nähe.
+541|Standort teilen
+542|Standort aktiviert.
+543|Ich habe den Standort nicht bekommen: Du kannst ihn später mit der Taste unten rechts auf der Karte aktivieren.
+544|Ganz nach deinem Geschmack
+545|Du kannst alles später in den Einstellungen ändern.
+546|Fußwege
+547|Für Rollstuhl und Kinderwagen: Fußwege vermeiden Treppen.
+548|Ich sage dir, wann dein Fahrzeug kommt und wann du aussteigen musst, auch bei ausgeschaltetem Bildschirm.
+549|Zurück
+550|Weiter
+551|Los geht’s
+552|Einführung erneut ansehen
+553|Sprache, Funktionsweise, Standort und Vorlieben in einer Minute.
+554|Es gibt eine Einführung zur Wahl von Sprache, Standort und Vorlieben: Einstellungen › Einführung erneut ansehen.

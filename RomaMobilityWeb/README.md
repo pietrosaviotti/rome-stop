@@ -144,6 +144,12 @@ novita'; una volta sola, poi "Come si fa" nelle Impostazioni) si apre una scheda
 dentro altre app (Instagram, Facebook... non possono: si manda a Safari), Android (tasto vero con
 `beforeinstallprompt`). Chiave: `roma-mobility-web/install-seen`.
 
+**Presentazione al primo avvio** (`#tour`): lingua, come funziona, posizione, preferenze (tema, senza gradini) e poi
+"Aggiungi alla Home" dal browser oppure le notifiche dall'icona (su iPhone l'app sulla Home ha una memoria sua: ricompare
+li'). Al primo avvio prende il posto di novita', invito all'installazione e richiesta di posizione; chi salta la
+posizione non viene richiesto di nuovo (`locationSkipped`). Chiave `roma-mobility-web/onboarding`: numero della
+schermata oppure "done"; chi usa gia' l'app (ha `seen-version`) non la vede. Si rivede da Impostazioni.
+
 **Vicino a te** (sezione Fermate, con la posizione): fino a 4 luoghi entro 700 m, i primi 3 mezzi di ciascuno; le due
 paline opposte con lo stesso nome si uniscono; si aggiorna aprendo la sezione, al massimo una volta al minuto.
 
@@ -336,7 +342,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v40`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v42`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

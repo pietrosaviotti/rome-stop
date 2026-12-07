@@ -524,3 +524,32 @@
 523|Nu pot citi avizele acum. Încearcă din nou în curând.
 524|Toate avizele
 525|1 aviz activ
+526|Prezentare
+527|Sari peste
+528|Bine ai venit în Roma Mobility
+529|Cum funcționează
+530|Caută unde mergi
+531|Pe hartă atinge bara de sus: îți propun autobuz, metrou, trenuri, pe jos și cu bicicleta.
+532|Orare în timp real
+533|Atinge o stație: vezi următoarele vehicule și cât de pline sunt. Cu clopoțelul te anunț când sosesc.
+534|În jurul tău
+535|În Stații le găsești pe cele apropiate cu următoarele treceri și avizele ATAC.
+536|Favoritele tale
+537|Cu steluța regăsești imediat stații, locuri și trasee.
+538|Locația ta
+539|Servește la afișarea stațiilor apropiate și a traseelor de unde ești.
+540|Aplicația nu îți salvează locația pe un server al ei. Pentru hartă, orare și trasee întreabă servicii publice (OpenStreetMap, Transitous, Transitland) despre zonele, stațiile și punctele din jurul tău.
+541|Partajează locația
+542|Locația este activă.
+543|Nu am primit locația: o poți activa mai târziu cu butonul din dreapta jos de pe hartă.
+544|Cum îți place
+545|Poți schimba totul mai târziu, în Setări.
+546|Trasee pe jos
+547|Pentru scaun cu rotile și cărucior: porțiunile pe jos evită scările.
+548|Te anunț când vine vehiculul și când să cobori, chiar și cu ecranul stins.
+549|Înapoi
+550|Înainte
+551|Începe
+552|Revezi prezentarea
+553|Limba, cum funcționează, locația și preferințele, într-un minut.
+554|Există o prezentare pentru limbă, locație și preferințe: în Setări › Revezi prezentarea.

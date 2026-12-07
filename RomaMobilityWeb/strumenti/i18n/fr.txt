@@ -524,3 +524,32 @@
 523|Je n’arrive pas à lire les avis pour le moment. Réessayez dans un instant.
 524|Tous les avis
 525|1 avis actif
+526|Présentation
+527|Passer
+528|Bienvenue dans Roma Mobility
+529|Comment ça marche
+530|Cherchez où aller
+531|Sur la carte, touchez la barre en haut : je vous propose bus, métro, trains, à pied et à vélo.
+532|Horaires en temps réel
+533|Touchez un arrêt : voyez les prochains véhicules et leur affluence. Avec la cloche, je vous préviens à leur arrivée.
+534|Autour de vous
+535|Dans Arrêts, trouvez ceux à proximité avec leurs prochains passages et les avis de service ATAC.
+536|Vos favoris
+537|Avec l’étoile, retrouvez vite arrêts, lieux et trajets.
+538|Votre position
+539|Elle sert à afficher les arrêts proches et les itinéraires depuis votre position.
+540|L’appli n’enregistre pas votre position sur un serveur à elle. Pour afficher carte, horaires et itinéraires, elle interroge des services publics (OpenStreetMap, Transitous, Transitland) sur les zones, arrêts et points autour de vous.
+541|Partager ma position
+542|Position activée.
+543|Je n’ai pas obtenu la position : activez-la plus tard avec le bouton en bas à droite de la carte.
+544|À votre goût
+545|Vous pourrez tout changer plus tard, dans Réglages.
+546|Trajets à pied
+547|Pour fauteuil roulant et poussette : les trajets à pied évitent les escaliers.
+548|Je vous préviens quand le véhicule arrive et quand descendre, même écran éteint.
+549|Retour
+550|Suivant
+551|Commencer
+552|Revoir la présentation
+553|Langue, fonctionnement, position et préférences, en une minute.
+554|Une présentation permet de choisir langue, position et préférences : Réglages › Revoir la présentation.

@@ -10,7 +10,7 @@
  * Gli orari (/api/) non vengono mai salvati: devono essere freschi.
  */
 
-const CACHE_VERSION = "roma-mobility-v40";
+const CACHE_VERSION = "roma-mobility-v42";
 const TILE_CACHE = "roma-mobility-tiles"; // non cambia con le versioni: le tessere restano
 const TILE_MAX = 700;
 const TILE_FRESH_MS = 3 * 24 * 3600 * 1000;

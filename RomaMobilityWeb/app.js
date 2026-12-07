@@ -42,10 +42,16 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.06-5";
+const APP_VERSION = "2026.12.07-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.07-2",
+    items: [
+      "C’è una presentazione per scegliere lingua, posizione e preferenze: la trovi in Impostazioni › Rivedi la presentazione.",
+    ],
+  },
   {
     version: "2026.12.06-5",
     items: [
@@ -1353,10 +1359,11 @@ function showPosition(coords, zoom) {
 }
 
 // Con silenzioso = true (la ricerca automatica all'apertura) un tentativo fallito non disturba.
-function askPosition(zoom, silenzioso) {
+function askPosition(zoom, silenzioso, done) {
   const button = $("#btn-gps");
   if (!navigator.geolocation) {
     if (!silenzioso) toast("Questo browser non sa dirmi dove sei.");
+    if (done) done(false);
     return;
   }
   button.classList.add("is-busy");
@@ -1371,6 +1378,7 @@ function askPosition(zoom, silenzioso) {
       showPosition(result.coords, zoom);
       refreshMarkers();
       renderList();
+      if (done) done(true);
     },
     (error) => {
       button.classList.remove("is-busy");
@@ -1379,6 +1387,7 @@ function askPosition(zoom, silenzioso) {
         saveSettings();
       }
       if (!silenzioso) toast("Non trovo la tua posizione. Controlla di averla attivata per questo sito.");
+      if (done) done(false);
     },
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
   );
@@ -2480,6 +2489,7 @@ function wireEvents() {
   wireSheetDrag();
   wireInstall();
   wireAlertsPage();
+  wireTour();
   $$("[data-news-close]").forEach((element) => element.addEventListener("click", closeNews));
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => showView(tab.dataset.view)));
   $$("[data-close]").forEach((element) => element.addEventListener("click", closeSheet));
@@ -2558,13 +2568,24 @@ async function boot() {
   wireEvents();
   wireNavigation();
   showView("map");
-  announceNewVersion();
+  // Al primo avvio c'e' la presentazione: al suo posto niente novita', niente invito e niente richiesta di posizione.
+  // Va deciso prima di announceNewVersion, che segna la versione come gia' vista.
+  const tourFrom = tourStartIndex();
+  if (tourFrom === null) announceNewVersion();
+  else {
+    writeStorage(STORAGE.seenVersion, APP_VERSION);
+    openTour(tourFrom);
+  }
   // Alla prima visita dal browser (non dall'icona sulla Home) si spiega come aggiungere l'app.
   window.setTimeout(maybeAskInstall, 2500);
 
   // A ogni apertura si cerca la posizione: se non e' ancora stata condivisa, e' qui che viene chiesta;
-  // se e' gia' stata data, arriva senza domande.
-  askPosition(GPS_ZOOM, true);
+  // se e' gia' stata data, arriva senza domande. Chi nella presentazione ha detto di no non viene richiesto di
+  // nuovo: c'e' il tasto sulla mappa.
+  if (tourFrom === null) {
+    if (state.settings.locationAllowed || !state.settings.locationSkipped) askPosition(GPS_ZOOM, true);
+    else locationGranted().then((granted) => granted && askPosition(GPS_ZOOM, true));
+  }
 
   try {
     addStops(romaStopsFromFile(await romaFile));
@@ -5843,7 +5864,7 @@ function closeInstall() {
 }
 
 function maybeAskInstall() {
-  if (isStandalone() || readStorage(INSTALL_KEY, null) || installKind() === "desktop") return;
+  if (tour.open || isStandalone() || readStorage(INSTALL_KEY, null) || installKind() === "desktop") return;
   // Se si e' aperta la scheda delle novita' o quella di un percorso, non si accavalla: succede la prossima volta.
   if (!$("#news-sheet").hidden || !$("#nav-panel").hidden) return;
   writeStorage(INSTALL_KEY, Date.now());
@@ -6117,6 +6138,193 @@ function wireAlertsPage() {
   $("#alerts-open").addEventListener("click", openAlertsPage);
   $("#alerts-close").addEventListener("click", () => ($("#alerts-panel").hidden = true));
   $("#alerts-search").addEventListener("input", renderAlertsPage);
+}
+
+/* ------------------------------------------------------------------ *
+ * Presentazione al primo avvio
+ *
+ * Lingua, come funziona, posizione, preferenze e poi: dal browser "Aggiungi alla Home", dall'icona le notifiche
+ * (su iPhone l'app sulla Home ha una memoria sua, quindi li' la presentazione ricompare ed e' il momento giusto).
+ * Chi usa gia' l'app non la vede da sola: c'e' "Rivedi la presentazione" in Impostazioni. La memoria tiene il
+ * punto a cui si e' (cambiando lingua la pagina si ricarica e si riparte da li') oppure "done".
+ * ------------------------------------------------------------------ */
+
+const TOUR_KEY = "roma-mobility-web/onboarding";
+const tour = { open: false, index: 0, slides: [], settle: 0 };
+
+function tourStartIndex() {
+  const saved = readStorage(TOUR_KEY, null);
+  if (saved === "done") return null;
+  if (Number.isInteger(saved)) return saved;
+  if (readStorage(STORAGE.seenVersion, null)) {
+    writeStorage(TOUR_KEY, "done"); // usa gia' l'app
+    return null;
+  }
+  return 0;
+}
+
+function openTour(from) {
+  const last = isStandalone() ? "push" : installKind() === "desktop" ? null : "home";
+  const names = ["lang", "how", "position", "prefs"].concat(last ? [last] : []);
+  $$(".tour-slide").forEach((slide) => (slide.hidden = !names.includes(slide.dataset.slide)));
+  tour.slides = names.map((name) => $('.tour-slide[data-slide="' + name + '"]'));
+  tour.open = true;
+  $("#tour-dots").innerHTML = names.map(() => "<span></span>").join("");
+
+  chipRow(
+    $("#tour-lang"),
+    I18N.languages.map((item) => ({ value: item.code, label: item.name })),
+    (value) => I18N.lang === value,
+    (value) => {
+      if (value === I18N.lang) return goTour(1);
+      writeStorage(TOUR_KEY, 1);
+      I18N.choose(value); // ricarica: la presentazione riparte dalla seconda schermata
+    },
+  );
+  renderTourPrefs();
+  if (last === "home") {
+    $("#tour-steps").innerHTML = INSTALL_STEPS[installKind()].map((step) => "<li>" + escapeHtml(step) + "</li>").join("");
+    $("#tour-install").hidden = !installEvent;
+  }
+  if (last === "push") {
+    const settings = readAlertSettings();
+    const on = Boolean(settings.on && settings.token);
+    $("#tour-push").hidden = on || !pushSupported();
+    $("#tour-push-status").textContent = on ? "Attive su questo telefono." : pushSupported() ? "" : "Questo browser non le supporta.";
+  }
+  $("#tour-position").hidden = false;
+  $("#tour-position-status").textContent = "";
+
+  $("#tour").hidden = false;
+  goTour(Math.min(from, tour.slides.length - 1), true);
+}
+
+function renderTourPrefs() {
+  chipRow($("#tour-theme"), THEMES, (value) => state.settings.theme === value, (value) => {
+    state.settings.theme = value;
+    saveSettings();
+    applyTheme();
+    renderTourPrefs();
+    renderSettings();
+  });
+  const on = Boolean(state.settings.accessible);
+  [$("#tour-access"), $("#nav-access")].forEach((chip) => {
+    chip.classList.toggle("is-on", on);
+    chip.setAttribute("aria-pressed", String(on));
+  });
+}
+
+// Lo stato dei comandi per la schermata "index" (senza scorrere: serve anche quando si scorre col dito).
+function showTourState(index) {
+  tour.index = index;
+  writeStorage(TOUR_KEY, index);
+  const end = index === tour.slides.length - 1;
+  tour.slides.forEach((slide, i) => (slide.inert = i !== index));
+  Array.from($("#tour-dots").children).forEach((dot, i) => {
+    if (i === index) dot.setAttribute("aria-current", "step");
+    else dot.removeAttribute("aria-current");
+  });
+  $("#tour-back").hidden = !index; // alla prima schermata "Avanti" prende tutta la larghezza
+  $("#tour-skip").style.visibility = end ? "hidden" : "visible";
+  $("#tour-next").textContent = end ? "Inizia" : "Avanti";
+  if (tour.slides[index].dataset.slide === "home") writeStorage(INSTALL_KEY, Date.now());
+}
+
+function goTour(index, instant) {
+  if (index < 0 || index >= tour.slides.length) return;
+  showTourState(index);
+  const calm = instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#tour-track").scrollTo({ left: tour.slides[index].offsetLeft, behavior: calm ? "auto" : "smooth" });
+  tour.slides[index].querySelector("h2").focus({ preventScroll: true });
+}
+
+function closeTour() {
+  tour.open = false;
+  $("#tour").hidden = true;
+  writeStorage(TOUR_KEY, "done");
+  writeStorage(INSTALL_KEY, Date.now()); // l'invito e' gia' passato (resta in Impostazioni)
+  if (!state.settings.locationAllowed) {
+    locationGranted().then((granted) => {
+      if (granted) return askPosition(GPS_ZOOM, true); // permesso gia' dato: nessuna domanda
+      state.settings.locationSkipped = true;
+      saveSettings();
+    });
+  }
+}
+
+// Il browser ha gia' il permesso per la posizione? (dove non si puo' sapere: no)
+async function locationGranted() {
+  try {
+    return (await navigator.permissions.query({ name: "geolocation" })).state === "granted";
+  } catch (error) {
+    return false;
+  }
+}
+
+function wireTour() {
+  $("#tour-skip").addEventListener("click", closeTour);
+  $("#tour-back").addEventListener("click", () => goTour(tour.index - 1));
+  $("#tour-next").addEventListener("click", () => (tour.index === tour.slides.length - 1 ? closeTour() : goTour(tour.index + 1)));
+  $("#tour-open").addEventListener("click", () => openTour(0));
+  // Scorrendo col dito: quando si ferma, punti e tasti seguono.
+  $("#tour-track").addEventListener("scroll", () => {
+    window.clearTimeout(tour.settle);
+    tour.settle = window.setTimeout(() => {
+      const track = $("#tour-track");
+      if (!tour.open || !track.clientWidth) return;
+      const index = tour.slides.findIndex((slide) => Math.abs(slide.offsetLeft - track.scrollLeft) < track.clientWidth / 2);
+      if (index >= 0 && index !== tour.index) showTourState(index);
+    }, 120);
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (tour.open) $("#tour-track").scrollTo({ left: tour.slides[tour.index].offsetLeft });
+  });
+  $("#tour-position").addEventListener("click", () => {
+    const button = $("#tour-position");
+    button.disabled = true;
+    askPosition(GPS_ZOOM, true, (ok) => {
+      button.disabled = false;
+      button.hidden = ok;
+      if (ok) {
+        state.settings.locationSkipped = false;
+        saveSettings();
+      }
+      $("#tour-position-status").textContent = ok
+        ? "Posizione attivata."
+        : "Non ho avuto la posizione: puoi attivarla dopo con il tasto in basso a destra sulla mappa.";
+    });
+  });
+  $("#tour-access").addEventListener("click", () => {
+    state.settings.accessible = !state.settings.accessible;
+    saveSettings();
+    renderTourPrefs();
+  });
+  $("#tour-install").addEventListener("click", async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try {
+      await installEvent.userChoice;
+    } catch (error) {
+      // Annullato: restano i passaggi scritti.
+    }
+    installEvent = null;
+    $("#tour-install").hidden = true;
+  });
+  $("#tour-push").addEventListener("click", async () => {
+    const button = $("#tour-push");
+    button.disabled = true;
+    try {
+      await enablePush();
+      renderAlertsCard();
+      button.hidden = true;
+      $("#tour-push-status").textContent = "Attive su questo telefono.";
+    } catch (error) {
+      $("#tour-push-status").textContent = /permesso/.test(error.message)
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+        : "Non riesco ad attivarle adesso. Riprova fra poco.";
+    }
+    button.disabled = false;
+  });
 }
 
 boot();

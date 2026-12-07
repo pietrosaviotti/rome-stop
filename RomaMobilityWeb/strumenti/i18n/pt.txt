@@ -524,3 +524,32 @@
 523|Não consigo ler os avisos agora. Tente de novo daqui a pouco.
 524|Todos os avisos
 525|1 aviso ativo
+526|Apresentação
+527|Pular
+528|Boas-vindas ao Roma Mobility
+529|Como funciona
+530|Busque aonde ir
+531|No mapa, toque na barra do alto: sugiro ônibus, metrô, trens, a pé e de bicicleta.
+532|Horários em tempo real
+533|Toque numa parada: veja os próximos veículos e quão cheios estão. Com o sininho, aviso quando chegarem.
+534|Ao seu redor
+535|Em Paradas você encontra as próximas, com as próximas passagens, e os avisos da ATAC.
+536|Seus favoritos
+537|Com a estrela, você reencontra na hora paradas, lugares e viagens.
+538|Sua localização
+539|Serve para mostrar paradas próximas e rotas de onde você está.
+540|O app não guarda sua localização em um servidor próprio. Para mostrar mapa, horários e rotas, ele consulta serviços públicos (OpenStreetMap, Transitous, Transitland) sobre as áreas, paradas e pontos ao seu redor.
+541|Compartilhar localização
+542|Localização ativada.
+543|Não recebi a localização: você pode ativá-la depois no botão no canto inferior direito do mapa.
+544|Do seu jeito
+545|Você pode mudar tudo depois, em Ajustes.
+546|Trechos a pé
+547|Para cadeira de rodas e carrinho: os trechos a pé evitam escadas.
+548|Aviso quando o veículo está para passar e quando descer, mesmo com a tela apagada.
+549|Voltar
+550|Avançar
+551|Começar
+552|Rever a apresentação
+553|Idioma, como o app funciona, localização e preferências, em um minuto.
+554|Há uma apresentação para escolher idioma, localização e preferências: em Ajustes › Rever a apresentação.

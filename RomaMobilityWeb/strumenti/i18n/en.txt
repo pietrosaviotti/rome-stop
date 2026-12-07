@@ -525,3 +525,32 @@
 523|I can't read the alerts right now. Try again shortly.
 524|All alerts
 525|1 active alert
+526|Introduction
+527|Skip
+528|Welcome to Roma Mobility
+529|How it works
+530|Search where to go
+531|On the map, tap the bar at the top: I suggest bus, metro, trains, walking and cycling.
+532|Real-time times
+533|Tap a stop to see the next vehicles and how full they are. With the bell I alert you when they arrive.
+534|Around you
+535|In Stops you find the nearby ones with their next departures, plus ATAC service alerts.
+536|Your favourites
+537|Star stops, places and trips to find them again at once.
+538|Your location
+539|It's used to show nearby stops and routes from where you are.
+540|The app doesn't save your location on a server of its own. To show the map, times and routes it asks public services (OpenStreetMap, Transitous, Transitland) about the areas, stops and points around you.
+541|Share my location
+542|Location is on.
+543|I didn't get your location: you can turn it on later with the button at the bottom right of the map.
+544|Make it yours
+545|You can change everything later, in Settings.
+546|Walking routes
+547|For wheelchairs and pushchairs: walking sections avoid stairs.
+548|I alert you when your vehicle is about to arrive and when to get off, even with the screen off.
+549|Back
+550|Next
+551|Get started
+552|Watch the introduction again
+553|Language, how the app works, location and preferences, in a minute.
+554|There's an introduction to choose language, location and preferences: find it in Settings › Watch the introduction again.

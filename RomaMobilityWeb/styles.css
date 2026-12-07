@@ -2213,3 +2213,55 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .alert-line { padding: 2px 8px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; font-weight: 700; }
 #alerts-body .alert { background: var(--surface); box-shadow: var(--shadow-card); }
 .alerts-all { display: block; margin: 0 12px 8px auto; min-height: 32px; font-size: 14px; }
+
+/* ---------- Presentazione al primo avvio ---------- */
+/* A tutto schermo con lo stesso colore pieno della fascia dell'orologio (--surface = --bar), come i pannelli. */
+.tour { position: fixed; inset: 0; z-index: 1400; display: flex; flex-direction: column; padding: var(--top-overlay) 0 calc(var(--safe-bottom) + 14px); background: var(--surface); }
+.tour-top { display: flex; justify-content: flex-end; min-height: 40px; padding: 0 calc(var(--safe-right) + var(--gutter)) 0 var(--gutter); }
+.tour-track { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tour-track::-webkit-scrollbar { display: none; }
+.tour-slide { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 4px 24px 16px; scroll-snap-align: start; scroll-snap-stop: always; text-align: center; }
+.tour-slide > * { flex: 0 0 auto; width: 100%; max-width: 420px; }
+.tour-slide h2 { margin: 10px 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -0.025em; outline: none; }
+.tour-slide h3 { margin: 22px 0 0; font-size: 15px; font-weight: 700; }
+.tour-slide p { margin: 0 0 6px; color: var(--ink-soft); font-size: 16px; line-height: 1.45; }
+.tour-slide p.tour-small { margin-top: 10px; font-size: 13.5px; }
+.tour-slide img.tour-logo { width: auto; height: auto; max-width: 76px; border-radius: 18px; box-shadow: var(--shadow-card); }
+.tour-slide .tour-hero { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
+.tour-hero svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tour-options { justify-content: center; }
+.tour-list { list-style: none; margin: 8px 0 0; padding: 0; text-align: left; }
+.tour-list li { display: flex; gap: 14px; padding: 12px 0; }
+.tour-list li + li { border-top: 1px solid var(--line); }
+.tour-ico { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: color-mix(in srgb, var(--live) 13%, transparent); color: var(--live); }
+.tour-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tour-list strong { display: block; font-size: 16px; }
+.tour-list div > span { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.4; }
+.tour-slide .tour-action { margin-top: 16px; }
+.tour-slide p.tour-status { margin-top: 12px; color: var(--ink); font-weight: 600; font-size: 15px; }
+.tour-slide .install-steps { text-align: left; }
+.tour-bottom { flex: 0 0 auto; padding: 8px 20px 0; }
+.tour-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 12px; }
+.tour-dots span { width: 7px; height: 7px; border-radius: 4px; background: var(--line); transition: width 200ms var(--ease), background-color 200ms var(--ease); }
+.tour-dots span[aria-current] { width: 22px; background: var(--live); }
+.tour-buttons { display: flex; gap: 10px; max-width: 420px; margin: 0 auto; }
+.tour-buttons .primary { flex: 1 1 auto; }
+.tour-back { flex: 0 0 auto; padding: 0 18px; border: 0; border-radius: 16px; background: var(--surface-2); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* ---------- Righe di filtri che scorrono: niente bordi tagliati ---------- */
+/* Una riga che scorre taglia cio' che esce dal suo riquadro, contorno delle pillole compreso. Quindi un po' di
+   aria dentro, e la riga arriva ai bordi dello schermo (le pillole escono di scena al bordo, non a 16 px). */
+#search-filters,
+#sheet-directions,
+#nav-sort {
+  margin-left: calc(-1 * (var(--safe-left) + var(--gutter)));
+  margin-right: calc(-1 * (var(--safe-right) + var(--gutter)));
+  padding: 4px calc(var(--safe-right) + var(--gutter)) 4px calc(var(--safe-left) + var(--gutter));
+  scroll-padding-inline: var(--gutter);
+}
+#search-filters { margin-top: 8px; }
+#nav-sort { margin-top: 8px; }
+#sheet-stop #sheet-directions { margin-top: 6px; }
+@media (min-width: 680px) {
+  #search-filters { margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; }
+}

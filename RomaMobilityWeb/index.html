@@ -245,6 +245,12 @@
           <div class="options" id="opt-lang"></div>
         </section>
 
+        <section class="card">
+          <h3>Presentazione</h3>
+          <p class="card-sub">Lingua, come funziona l’app, posizione e preferenze, in un minuto.</p>
+          <div class="options"><button type="button" class="chip" id="tour-open">Rivedi la presentazione</button></div>
+        </section>
+
         <section class="card" id="card-install">
           <h3>Aggiungi alla schermata Home</h3>
           <p class="card-sub">Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
@@ -354,6 +360,71 @@
 
     <!-- SCHEDA DELLA FERMATA: partenze, e toccando una corsa le sue fermate successive -->
     <!-- Novita' dopo un aggiornamento -->
+    <!-- PRESENTAZIONE: al primo avvio (e da Impostazioni). Si scorre col dito o con Avanti e Indietro. -->
+    <div id="tour" class="tour" role="dialog" aria-modal="true" aria-label="Presentazione" hidden>
+      <div class="tour-top"><button type="button" id="tour-skip" class="text-button">Salta</button></div>
+      <div id="tour-track" class="tour-track">
+        <section class="tour-slide" data-slide="lang">
+          <img class="tour-logo" src="icons/icon-192.png" alt="" width="76" height="76" />
+          <h2 tabindex="-1">Benvenuto in Roma Mobility</h2>
+          <p>Scegli la lingua dell’app. I nomi delle fermate restano quelli ufficiali.</p>
+          <div class="options tour-options" id="tour-lang"></div>
+        </section>
+
+        <section class="tour-slide" data-slide="how">
+          <h2 tabindex="-1">Come funziona</h2>
+          <ul class="tour-list">
+            <li><span class="tour-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></span><div><strong>Cerca dove andare</strong><span>Sulla mappa tocca la barra in alto: ti propongo bus, metro, treni, a piedi e in bici.</span></div></li>
+            <li><span class="tour-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><strong>Orari in tempo reale</strong><span>Tocca una fermata: vedi i prossimi mezzi e quanto sono pieni. Con la campanella ti avviso quando arrivano.</span></div></li>
+            <li><span class="tour-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div><strong>Intorno a te</strong><span>In Fermate trovi quelle vicine con i prossimi passaggi, e gli avvisi di servizio ATAC.</span></div></li>
+            <li><span class="tour-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg></span><div><strong>I tuoi preferiti</strong><span>Con la stella ritrovi subito fermate, luoghi e tragitti.</span></div></li>
+          </ul>
+        </section>
+
+        <section class="tour-slide" data-slide="position">
+          <span class="tour-hero" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+          <h2 tabindex="-1">La tua posizione</h2>
+          <p>Serve per mostrarti le fermate vicine e i percorsi da dove sei.</p>
+          <p class="tour-small">L’app non salva la posizione su un suo server. Per mostrarti mappa, orari e percorsi chiede ai servizi pubblici (OpenStreetMap, Transitous, Transitland) le zone, le fermate e i punti intorno a te.</p>
+          <button type="button" id="tour-position" class="primary tour-action">Condividi la posizione</button>
+          <p id="tour-position-status" class="tour-status" aria-live="polite"></p>
+        </section>
+
+        <section class="tour-slide" data-slide="prefs">
+          <h2 tabindex="-1">Come la preferisci</h2>
+          <p>Puoi cambiare tutto dopo, in Impostazioni.</p>
+          <h3>Aspetto</h3>
+          <div class="options tour-options" id="tour-theme"></div>
+          <h3>Percorsi a piedi</h3>
+          <div class="options tour-options"><button type="button" class="chip" id="tour-access" aria-pressed="false">Senza gradini</button></div>
+          <p class="tour-small">Per carrozzina e passeggino: i tratti a piedi evitano le scale.</p>
+        </section>
+
+        <section class="tour-slide" data-slide="home">
+          <img class="tour-logo" src="icons/icon-192.png" alt="" width="64" height="64" />
+          <h2 tabindex="-1">Aggiungi alla schermata Home</h2>
+          <p>Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
+          <ol id="tour-steps" class="install-steps"></ol>
+          <button type="button" id="tour-install" class="primary tour-action" hidden>Installa</button>
+        </section>
+
+        <section class="tour-slide" data-slide="push">
+          <span class="tour-hero" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+          <h2 tabindex="-1">Notifiche</h2>
+          <p>Ti avviso quando sta per passare il mezzo e quando devi scendere, anche con lo schermo spento.</p>
+          <button type="button" id="tour-push" class="primary tour-action">Attiva le notifiche</button>
+          <p id="tour-push-status" class="tour-status" aria-live="polite"></p>
+        </section>
+      </div>
+      <div class="tour-bottom">
+        <div id="tour-dots" class="tour-dots"></div>
+        <div class="tour-buttons">
+          <button type="button" id="tour-back" class="tour-back">Indietro</button>
+          <button type="button" id="tour-next" class="primary">Avanti</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Scheda "Aggiungi alla schermata Home": si apre una volta sola alla prima visita dal browser. -->
     <div id="install-sheet" class="sheet news-sheet" hidden>
       <div class="sheet-backdrop" data-install-close></div>
