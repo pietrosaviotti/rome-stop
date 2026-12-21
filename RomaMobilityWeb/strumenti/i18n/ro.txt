@@ -553,3 +553,6 @@
 552|Revezi prezentarea
 553|Limba, cum funcționează, locația și preferințele, într-un minut.
 554|Există o prezentare pentru limbă, locație și preferințe: în Setări › Revezi prezentarea.
+555|Informații și sursele datelor
+556|Cum funcționează aplicația, confidențialitatea și de unde vin datele.
+557|Sursele datelor

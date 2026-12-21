@@ -554,3 +554,6 @@
 552|Watch the introduction again
 553|Language, how the app works, location and preferences, in a minute.
 554|There's an introduction to choose language, location and preferences: find it in Settings › Watch the introduction again.
+555|About and data sources
+556|How the app works, privacy and where the data comes from.
+557|Data sources

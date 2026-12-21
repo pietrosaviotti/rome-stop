@@ -4,7 +4,19 @@
     <meta charset="utf-8" />
     <title>Roma Mobility</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
-    <meta name="description" content="Fermate e orari di bus, tram e metro di Roma e del Lazio." />
+    <meta name="description" content="Orari in tempo reale di bus, tram, metro, COTRAL e treni regionali a Roma e nel Lazio: fermate vicine, percorsi e avvisi prima che passi il mezzo. Gratuita e senza pubblicità." />
+    <link rel="canonical" href="https://romamobility.netlify.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Roma Mobility" />
+    <meta property="og:title" content="Roma Mobility: orari in tempo reale a Roma e nel Lazio" />
+    <meta property="og:description" content="Bus, tram, metro, COTRAL e treni regionali: fermate vicine, percorsi e avvisi prima che passi il mezzo." />
+    <meta property="og:url" content="https://romamobility.netlify.app/" />
+    <meta property="og:image" content="https://romamobility.netlify.app/icons/icon-512.png" />
+    <meta property="og:locale" content="it_IT" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Roma Mobility","url":"https://romamobility.netlify.app/","applicationCategory":"TravelApplication","operatingSystem":"Android, iOS, Web","inLanguage":["it","en","es","fr","de","pt","ro","ru","zh","ja","hi"],"areaServed":"Roma e Lazio","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+    </script>
 
     <!-- iPhone: aggiunto alla schermata Home si apre a schermo intero, come un'app.
          Con "default" la barra dell'orologio resta di iOS: niente sfocatura sopra la pagina,
@@ -245,34 +257,10 @@
           <div class="options" id="opt-lang"></div>
         </section>
 
-        <section class="card">
-          <h3>Privacy</h3>
-          <p class="card-sub">Quali dati usa l’app e perché.</p>
-          <div class="options"><a class="chip" href="privacy/">Informativa sulla privacy</a></div>
-        </section>
-
-        <section class="card">
-          <h3>Presentazione</h3>
-          <p class="card-sub">Lingua, come funziona l’app, posizione e preferenze, in un minuto.</p>
-          <div class="options"><button type="button" class="chip" id="tour-open">Rivedi la presentazione</button></div>
-        </section>
-
         <section class="card" id="card-install">
           <h3>Aggiungi alla schermata Home</h3>
           <p class="card-sub">Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
           <div class="options"><button type="button" class="chip" id="install-open">Come si fa</button></div>
-        </section>
-
-        <section class="card">
-          <h3>Come arrivare</h3>
-          <p class="card-sub">
-            Sulla mappa tocca «Dove vuoi andare?», scegli la meta e l’app ti propone i modi per arrivarci con
-            bus, tram, metro, COTRAL e treni regionali, più le alternative a piedi e in bici.
-          </p>
-          <p class="card-sub">
-            Scelto il percorso, tocca «Avvia»: in alto vedi cosa fare adesso (dove camminare, quale mezzo aspettare,
-            quante fermate mancano) e l’indicazione va avanti da sola mentre ti muovi.
-          </p>
         </section>
 
         <section class="card" id="alerts-card">
@@ -290,15 +278,6 @@
           <button id="push-on" type="button" class="pill-button alerts-test">Attiva le notifiche</button>
           <button id="alerts-test" type="button" class="pill-button alerts-test" hidden>Manda una prova</button>
           <button id="push-off" type="button" class="text-button" hidden>Disattiva</button>
-        </section>
-
-        <section class="card">
-          <h3>Fermate successive</h3>
-          <p class="card-sub">
-            Tocca una corsa nella scheda di una fermata: vedi dove va, le fermate che mancano e quanto ci
-            mette ad arrivare a ognuna partendo da lì. Se il mezzo è in tempo reale, i tempi tengono
-            conto del suo anticipo o ritardo.
-          </p>
         </section>
 
         <section class="card">
@@ -320,6 +299,32 @@
           <div class="options" id="opt-refresh"></div>
         </section>
 
+
+        <section class="info-block" aria-labelledby="info-title">
+          <h2 id="info-title" class="info-title">Informazioni e fonti dei dati</h2>
+          <p class="card-sub info-sub">Come funziona l’app, la privacy e da dove arrivano i dati.</p>
+
+        <section class="card">
+          <h3>Come arrivare</h3>
+          <p class="card-sub">
+            Sulla mappa tocca «Dove vuoi andare?», scegli la meta e l’app ti propone i modi per arrivarci con
+            bus, tram, metro, COTRAL e treni regionali, più le alternative a piedi e in bici.
+          </p>
+          <p class="card-sub">
+            Scelto il percorso, tocca «Avvia»: in alto vedi cosa fare adesso (dove camminare, quale mezzo aspettare,
+            quante fermate mancano) e l’indicazione va avanti da sola mentre ti muovi.
+          </p>
+        </section>
+
+        <section class="card">
+          <h3>Fermate successive</h3>
+          <p class="card-sub">
+            Tocca una corsa nella scheda di una fermata: vedi dove va, le fermate che mancano e quanto ci
+            mette ad arrivare a ognuna partendo da lì. Se il mezzo è in tempo reale, i tempi tengono
+            conto del suo anticipo o ritardo.
+          </p>
+        </section>
+
         <section class="card">
           <h3>Come leggere gli orari</h3>
           <ul class="legend">
@@ -328,14 +333,31 @@
           </ul>
         </section>
 
+        <section class="card">
+          <h3>Presentazione</h3>
+          <p class="card-sub">Lingua, come funziona l’app, posizione e preferenze, in un minuto.</p>
+          <div class="options"><button type="button" class="chip" id="tour-open">Rivedi la presentazione</button></div>
+        </section>
+
+        <section class="card">
+          <h3>Privacy</h3>
+          <p class="card-sub">Quali dati usa l’app e perché.</p>
+          <div class="options"><a class="chip" href="privacy/">Informativa sulla privacy</a></div>
+        </section>
+
+        <section class="card">
+          <h3>Fonti dei dati</h3>
+          <p class="source">Affollamento dei bus e avvisi di servizio: dati aperti di Roma Servizi per la Mobilità.</p>
+          <p class="source">Numeri civici di Roma dall’<a href="https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/" target="_blank" rel="noopener">archivio nazionale ANNCSU</a> (Agenzia delle Entrate e Istat, licenza CC BY 4.0).</p>
+          <p class="source">Tempo reale COTRAL: <a href="https://busone.app" target="_blank" rel="noopener">BusOne</a> e COTRAL S.p.A. / Regione Lazio.</p>
+          <p class="source">Luoghi, negozi e vie dei dintorni: © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
+          <p class="source">Percorsi calcolati con <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> e mappe di OpenStreetMap.</p>
+        </section>
+
         <p class="credit">Fatto da Pietro Saviotti con i dati aperti di ATAC, COTRAL e Transitland.</p>
-        <p class="credit">Affollamento dei bus e avvisi di servizio: dati aperti di Roma Servizi per la Mobilità.</p>
-        <p class="credit">Numeri civici di Roma dall’<a href="https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/" target="_blank" rel="noopener">archivio nazionale ANNCSU</a> (Agenzia delle Entrate e Istat, licenza CC BY 4.0).</p>
-        <p class="credit">Tempo reale COTRAL: <a href="https://busone.app" target="_blank" rel="noopener">BusOne</a> e COTRAL S.p.A. / Regione Lazio.</p>
-        <p class="credit">Luoghi, negozi e vie dei dintorni: © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
-        <p class="credit">Percorsi calcolati con <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> e mappe di OpenStreetMap.</p>
         <p class="credit">Codice aperto (licenza MIT) e contatti: <a href="https://github.com/pietrosaviotti012-jpg/roma-mobility" target="_blank" rel="noopener">github.com/pietrosaviotti012-jpg/roma-mobility</a></p>
         <p class="credit" id="app-version"></p>
+        </section>
       </section>
     </main>
 

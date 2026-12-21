@@ -553,3 +553,6 @@
 552|Ver la presentación otra vez
 553|Idioma, cómo funciona la app, ubicación y preferencias, en un minuto.
 554|Hay una presentación para elegir idioma, ubicación y preferencias: está en Ajustes › Ver la presentación otra vez.
+555|Información y fuentes de datos
+556|Cómo funciona la app, la privacidad y de dónde vienen los datos.
+557|Fuentes de datos

@@ -18,3 +18,12 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Intestazioni di sicurezza: non cambiano nulla per chi usa l'app, chiudono porte che non servono.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=()"

@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.21-1";
+const APP_VERSION = "2026.12.21-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.21-2",
+    items: [
+      "Gli orari in tempo reale non spariscono più dopo un errore momentaneo: l’app riprova da sola.",
+      "Informazioni, privacy e fonti dei dati sono ora in una sezione a parte, in fondo alle Impostazioni.",
+    ],
+  },
   {
     version: "2026.12.21-1",
     items: [
@@ -571,19 +578,30 @@ function departureParams(windowMinutes) {
 // Senza funzione (sito aperto in locale) prova direttamente; se Transitland rifiuta, l'app usa Transitous.
 async function requestTransitland(proxyQuery, directPath) {
   if (proxyAvailable !== false) {
-    try {
-      const response = await fetch(PROXY_URL + "?" + proxyQuery.toString());
-      if (response.ok) {
-        proxyAvailable = true;
-        return response.json();
+    // Un errore momentaneo (500 di Transitland, rete che cade, funzione che si sveglia) non deve spegnere la
+    // funzione per tutta la sessione: si riprova una volta, poi l'errore passa a chi chiama (che usa Transitous).
+    // Solo un 404/405 vuol dire "la funzione non c'e'" (sito aperto in locale).
+    let lastError = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(PROXY_URL + "?" + proxyQuery.toString());
+        if (response.ok) {
+          proxyAvailable = true;
+          return response.json();
+        }
+        if (response.status === 404 || response.status === 405) {
+          proxyAvailable = false;
+          lastError = null;
+          break;
+        }
+        lastError = new Error("il servizio orari ha risposto " + response.status);
+        if (response.status < 500 && response.status !== 429) break;
+      } catch (error) {
+        lastError = error;
       }
-      // 404 = la funzione non c'e' (sito aperto in locale o senza Netlify Functions).
-      if (response.status === 404 || response.status === 405) proxyAvailable = false;
-      else throw new Error("il servizio orari ha risposto " + response.status);
-    } catch (error) {
-      if (proxyAvailable === true) throw error;
-      proxyAvailable = false;
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 700));
     }
+    if (proxyAvailable !== false) throw lastError || new Error("il servizio orari non risponde");
   }
 
   const response = await fetch(TRANSITLAND_BASE + directPath, {

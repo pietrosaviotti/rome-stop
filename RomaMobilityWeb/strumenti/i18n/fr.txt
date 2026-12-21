@@ -553,3 +553,6 @@
 552|Revoir la présentation
 553|Langue, fonctionnement, position et préférences, en une minute.
 554|Une présentation permet de choisir langue, position et préférences : Réglages › Revoir la présentation.
+555|Informations et sources des données
+556|Comment fonctionne l’appli, la confidentialité et d’où viennent les données.
+557|Sources des données

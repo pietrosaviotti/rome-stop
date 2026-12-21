@@ -2265,3 +2265,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @media (min-width: 680px) {
   #search-filters { margin-left: -4px; margin-right: -4px; padding-left: 4px; padding-right: 4px; }
 }
+
+/* ---------- Impostazioni: informazioni e fonti dei dati (in fondo, a parte) ---------- */
+
+.info-block { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.info-title { margin: 0 2px 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.info-sub { margin: 0 2px 16px; }
+.source { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+.source:first-of-type { margin-top: 12px; }
+.info-block > .credit:first-of-type { margin-top: 22px; }

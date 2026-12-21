@@ -553,3 +553,6 @@
 552|Einführung erneut ansehen
 553|Sprache, Funktionsweise, Standort und Vorlieben in einer Minute.
 554|Es gibt eine Einführung zur Wahl von Sprache, Standort und Vorlieben: Einstellungen › Einführung erneut ansehen.
+555|Infos und Datenquellen
+556|Wie die App funktioniert, Datenschutz und woher die Daten stammen.
+557|Datenquellen
