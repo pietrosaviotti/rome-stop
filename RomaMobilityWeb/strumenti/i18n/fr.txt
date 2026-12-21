@@ -598,3 +598,5 @@
 597|Alertes automatiques plus claires : un récapitulatif montre ton choix, et l’heure saisie ne revient plus à l’ancienne.
 598|Nouveau logo : le Colisée dans le périphérique, aux couleurs des lignes.
 599|Favoris et réglages repris depuis l’ancienne adresse.
+600|Les fiches s’ouvrent à n’importe quelle hauteur : fais-les glisser et elles restent où tu les lâches, et la carte n’apparaît plus dessous.
+601|La politique de confidentialité est maintenant dans toutes les langues de l’appli.

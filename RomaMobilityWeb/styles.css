@@ -2326,3 +2326,44 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .watch-time-pair { display: inline-flex; align-items: center; gap: 8px; }
 .watch-small { color: var(--ink-soft); font-size: 13px; }
 .watch-times { margin-bottom: 2px; }
+
+/* ---------- Schede: altezza libera, mai la mappa scoperta sotto ---------- */
+
+/* Scheda della fermata: alta quanto il massimo, si sposta con una trasformazione (app.js: sheetApply). */
+#sheet-stop .sheet-body,
+#sheet-stop.is-full .sheet-body {
+  height: min(93dvh, 800px);
+  transform: translateY(100%); /* chiusa, finche' lo script non la posiziona */
+  transition: none;
+  animation: none;
+  will-change: transform;
+  touch-action: none;
+}
+/* Il riempimento sotto il bordo: oltre il massimo (effetto elastico) o in rimbalzo non compare mai lo spazio vuoto. */
+.sheet-body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 260px;
+  background: var(--surface);
+  pointer-events: none;
+}
+/* Il contenuto scorre da solo solo a scheda tutta aperta; prima il dito sposta la scheda. */
+#sheet-stop .departures, #sheet-stop .trip-stops { overflow-y: hidden; touch-action: none; }
+#sheet-stop.is-full .departures, #sheet-stop.is-full .trip-stops { overflow-y: auto; touch-action: pan-y; }
+#sheet-stop.is-dragging, #sheet-stop.is-dragging * { user-select: none; -webkit-user-select: none; }
+#sheet-stop .sheet-head { touch-action: none; }
+/* Schede modali: il dito le trascina dalla parte alta; i punti che scorrono per conto loro restano scorrevoli. */
+.news-body, .time-body { touch-action: none; }
+.news-list, .wheel-col, .install-steps { touch-action: pan-y; }
+
+/* Scheda del percorso con altezza libera. */
+.route-sheet { height: var(--route-h, 52%); }
+.view-map.has-route #map { bottom: var(--route-h, 52%); }
+.route-grab { flex: 0 0 auto; width: 100%; height: 22px; margin: -8px 0 0; cursor: grab; touch-action: none; }
+.route-grab::before { content: ""; display: block; width: 40px; height: 5px; margin: 9px auto 0; border-radius: 3px; background: var(--line); }
+.route-sheet-head { touch-action: none; }
+.route-sheet.is-dragging, .route-sheet.is-dragging * { user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .news-body, .time-body, .route-sheet { transition: none; } }

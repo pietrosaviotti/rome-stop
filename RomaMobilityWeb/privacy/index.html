@@ -8,8 +8,8 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://ownrome.netlify.app/privacy/" />
   <style>
-    :root { color-scheme: light dark; --ink: #0e1a33; --soft: #55627b; --bg: #f7f8fb; --card: #ffffff; --line: #e3e8f0; --live: #1d5fe0; }
-    @media (prefers-color-scheme: dark) { :root { --ink: #e8edf6; --soft: #a3b2cd; --bg: #0b1528; --card: #101c33; --line: #26344f; --live: #78b2ff; } }
+    :root { color-scheme: light dark; --ink: #0e1a33; --soft: #55627b; --bg: #f7f8fb; --card: #ffffff; --line: #e3e8f0; --live: #1d5fe0; --on-live: #ffffff; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #e8edf6; --soft: #a3b2cd; --bg: #0b1528; --card: #101c33; --line: #26344f; --live: #78b2ff; --on-live: #0b1528; } }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
     main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
     h1 { font-size: 28px; letter-spacing: -0.02em; margin: 8px 0 4px; }
@@ -17,46 +17,55 @@
     p, li { color: var(--ink); }
     .soft { color: var(--soft); font-size: 14px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 16px 0; }
-    .todo { background: #fff4d6; color: #5a3d00; border-radius: 8px; padding: 1px 6px; }
     a { color: var(--live); }
-    hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+    .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+    .langs button { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+    .langs button[aria-pressed="true"] { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
+    section + section { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 12px; }
   </style>
+  <noscript><style>section[hidden] { display: block !important; }</style></noscript>
 </head>
 <body>
 <main>
 
-  <p class="soft"><a href="/">← Torna a Own Rome</a></p>
+  <p class="soft"><a id="back" href="/">← Torna a Own Rome</a></p>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-pick="it">Italiano</button>
+    <button type="button" data-pick="en">English</button>
+    <button type="button" data-pick="es">Español</button>
+    <button type="button" data-pick="fr">Français</button>
+    <button type="button" data-pick="de">Deutsch</button>
+    <button type="button" data-pick="pt">Português</button>
+    <button type="button" data-pick="ro">Română</button>
+    <button type="button" data-pick="ru">Русский</button>
+    <button type="button" data-pick="zh">中文</button>
+    <button type="button" data-pick="ja">日本語</button>
+    <button type="button" data-pick="hi">हिन्दी</button>
+  </div>
 
   <!-- ============ ITALIANO ============ -->
-  <section lang="it">
+  <section lang="it" data-lang="it" hidden>
     <h1>Informativa sulla privacy</h1>
-    <p class="soft">Ultimo aggiornamento: 21 dicembre 2026. Bozza in attesa di revisione.</p>
+    <p class="soft">Ultimo aggiornamento: 22 dicembre 2026. Bozza in attesa di revisione.</p>
 
     <div class="card">
       <p><strong>In breve:</strong> Own Rome è gratuita, non mostra pubblicità, non richiede un account e non usa strumenti di analisi. Le informazioni restano sul tuo telefono. Quando chiedi percorsi, orari o fermate, alcune informazioni (per esempio la posizione che indichi) vanno ai servizi pubblici che ci forniscono i dati, come spiegato sotto.</p>
     </div>
 
     <h2>1. Chi è il titolare</h2>
-    <p>Own Rome è un'app gratuita e open source (licenza MIT, codice su <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Il titolare del trattamento è Alessandro Saviotti (genitore di Pietro Saviotti, che sviluppa l’app).</p>
-    <p>Per domande o richieste sui tuoi dati: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>.</p>
+    <p>Own Rome è un'app gratuita e open source (licenza MIT, codice su <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Il titolare del trattamento è Alessandro Saviotti (genitore di Pietro Saviotti, che sviluppa l’app).</p><p>Per domande o richieste sui tuoi dati: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Se usi «Segnala un problema» nelle impostazioni, si apre la tua app di posta con un messaggio che contiene la versione dell’app e il tipo di telefono: viene inviato solo se lo invii tu.</p>
 
     <h2>2. Dati che restano sul tuo telefono</h2>
-    <p>L'app salva nel browser, sul tuo telefono, queste informazioni: le fermate e i luoghi preferiti, le impostazioni (lingua, tema, percorsi senza gradini), l'ultima posizione conosciuta, i percorsi cercati di recente, le corse a cui hai attivato l'avviso, e un identificativo casuale usato solo per le segnalazioni anonime di affollamento. Questi dati non lasciano il telefono, tranne quando li usi per fare una richiesta (vedi sotto). Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.</p>
+    <p>L'app salva nel browser, sul tuo telefono, queste informazioni: le fermate e i luoghi preferiti, le impostazioni (lingua, tema, percorsi senza gradini), l'ultima posizione conosciuta, i percorsi cercati di recente, le corse e le fermate per cui hai attivato avvisi, e un identificativo casuale usato solo per le segnalazioni anonime di affollamento. Questi dati non lasciano il telefono, tranne quando li usi per fare una richiesta (vedi sotto). Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.</p>
 
     <h2>3. Posizione</h2>
     <p>Se concedi la posizione, l'app la usa per mostrarti le fermate vicine e per calcolare i percorsi a partire da dove sei. La posizione non viene salvata su un nostro server. Quando chiedi un percorso o le partenze di una fermata, le coordinate interessate vengono inviate ai servizi che calcolano i dati (vedi punto 4). Puoi revocare il permesso in qualsiasi momento dalle impostazioni del browser o del telefono.</p>
 
     <h2>4. Servizi di terze parti che ricevono richieste</h2>
-    <ul>
-      <li><strong>Transitous</strong> (api.transitous.org): calcola i percorsi, gli orari delle fermate e la ricerca degli indirizzi. Riceve le coordinate e i testi delle ricerche che fai.</li>
-      <li><strong>Transitland</strong>: fornisce orari di alcune linee (COTRAL, Metromare, Roma-Viterbo). Riceve gli identificativi delle fermate, non la tua posizione.</li>
-      <li><strong>BusOne</strong> (proxy.busone.app): fornisce il tempo reale dei bus COTRAL. Riceve richieste senza dati personali.</li>
-      <li><strong>OpenFreeMap</strong> (dati di OpenStreetMap): fornisce la mappa. Il tuo telefono richiede le parti di mappa dell'area che guardi, e quindi l'indirizzo IP arriva a OpenFreeMap.</li>
-    </ul>
-    <p>Questi servizi hanno le loro informative. Non vendiamo né condividiamo i tuoi dati con altri.</p>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): calcola i percorsi, gli orari delle fermate e la ricerca degli indirizzi. Riceve le coordinate e i testi delle ricerche che fai.</li><li><strong>Transitland</strong>: fornisce orari di alcune linee (COTRAL, Metromare, Roma-Viterbo). Riceve gli identificativi delle fermate, non la tua posizione.</li><li><strong>BusOne</strong> (proxy.busone.app): fornisce il tempo reale dei bus COTRAL. Riceve richieste senza dati personali.</li><li><strong>OpenFreeMap</strong> (dati di OpenStreetMap): fornisce la mappa. Il tuo telefono richiede le parti di mappa dell'area che guardi, e quindi l'indirizzo IP arriva a OpenFreeMap.</li></ul><p>Questi servizi hanno le loro informative. Non vendiamo né condividiamo i tuoi dati con altri.</p>
 
     <h2>5. Notifiche</h2>
-    <p>Se attivi le notifiche, il tuo browser o il sistema del telefono (Apple o Google) crea un'iscrizione. Il nostro servizio (un Cloudflare Worker) conserva l'iscrizione, gli orari degli avvisi e l'identificativo della corsa, per il tempo necessario a inviarli. Gli avvisi già inviati e le iscrizioni disattivate vengono cancellati. Puoi disattivare le notifiche in qualsiasi momento dalle impostazioni.</p>
+    <p>Se attivi le notifiche, il tuo browser o il sistema del telefono (Apple o Google) crea un'iscrizione. Il nostro servizio (un Cloudflare Worker) conserva l'iscrizione, gli orari degli avvisi e l'identificativo della corsa, per il tempo necessario a inviarli. Se attivi gli avvisi automatici su una fermata preferita, conserva anche la fermata, le linee, i giorni e le ore che hai scelto, collegati a un identificativo casuale del tuo dispositivo, finché non li disattivi o non spegni le notifiche. Gli avvisi già inviati e le iscrizioni disattivate vengono cancellati. Puoi disattivare le notifiche in qualsiasi momento dalle impostazioni.</p>
 
     <h2>6. Segnalazioni di affollamento</h2>
     <p>Se segnali quanto è pieno un bus, inviamo il livello scelto e una versione pseudonima dell'identificativo del tuo browser (una sigla di 12 caratteri, non riconducibile al tuo nome). Le segnalazioni valgono 45 minuti e poi vengono eliminate. Non chiediamo nome, email o account.</p>
@@ -86,37 +95,29 @@
     <p>Se cambiamo questa informativa, aggiorniamo la data in cima alla pagina e, per modifiche importanti, lo segnaliamo nell'app.</p>
   </section>
 
-  <hr />
-
   <!-- ============ ENGLISH ============ -->
-  <section lang="en">
+  <section lang="en" data-lang="en" hidden>
     <h1>Privacy policy</h1>
-    <p class="soft">Last updated: 21 December 2026. Draft pending review.</p>
+    <p class="soft">Last updated: 22 December 2026. Draft pending review.</p>
 
     <div class="card">
       <p><strong>In short:</strong> Own Rome is free, shows no ads, requires no account and uses no analytics tools. Your information stays on your phone. When you ask for routes, times or stops, some information (for example the location you share) goes to the public services that provide the data, as explained below.</p>
     </div>
 
     <h2>1. Data controller</h2>
-    <p>Own Rome is a free and open-source app (MIT licence, code on <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). The data controller is Alessandro Saviotti (parent of Pietro Saviotti, who develops the app). Contact: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>.</p>
+    <p>Own Rome is a free and open-source app (MIT licence, code on <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). The data controller is Alessandro Saviotti (parent of Pietro Saviotti, who develops the app).</p><p>For questions or requests about your data: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. If you use “Report a problem” in the settings, your email app opens with a message that contains the app version and the phone type: it is sent only if you send it.</p>
 
     <h2>2. Data that stays on your phone</h2>
-    <p>The app stores in your browser: favourite stops and places, settings (language, theme, step-free routes), your last known location, recent route searches, the trips you set alerts for, and a random identifier used only for anonymous crowding reports. This data does not leave your phone, except when you use it in a request (see below). You can delete it at any time from your browser settings.</p>
+    <p>The app stores in your browser, on your phone: favourite stops and places, settings (language, theme, step-free routes), your last known location, recent route searches, the trips and stops you set alerts for, and a random identifier used only for anonymous crowding reports. This data does not leave your phone, except when you use it in a request (see below). You can delete it at any time from your browser settings.</p>
 
     <h2>3. Location</h2>
     <p>If you allow location, the app uses it to show nearby stops and to calculate routes from where you are. Your location is not stored on our servers. When you request a route or a stop's departures, the coordinates involved are sent to the services that calculate the data (see point 4). You can revoke the permission at any time in your browser or phone settings.</p>
 
     <h2>4. Third-party services that receive requests</h2>
-    <ul>
-      <li><strong>Transitous</strong> (api.transitous.org): calculates routes, stop times and address search. It receives the coordinates and the search text you enter.</li>
-      <li><strong>Transitland</strong>: provides timetables for some lines (COTRAL, Metromare, Roma–Viterbo). It receives stop identifiers, not your location.</li>
-      <li><strong>BusOne</strong> (proxy.busone.app): provides real-time COTRAL bus data. It receives requests without personal data.</li>
-      <li><strong>OpenFreeMap</strong> (OpenStreetMap data): provides the map. Your phone requests the map tiles of the area you are viewing, so your IP address reaches OpenFreeMap.</li>
-    </ul>
-    <p>These services have their own privacy policies. We do not sell or share your data with anyone else.</p>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): calculates routes, stop times and address search. It receives the coordinates and the search text you enter.</li><li><strong>Transitland</strong>: provides timetables for some lines (COTRAL, Metromare, Roma–Viterbo). It receives stop identifiers, not your location.</li><li><strong>BusOne</strong> (proxy.busone.app): provides real-time COTRAL bus data. It receives requests without personal data.</li><li><strong>OpenFreeMap</strong> (OpenStreetMap data): provides the map. Your phone requests the map tiles of the area you are viewing, so your IP address reaches OpenFreeMap.</li></ul><p>These services have their own privacy policies. We do not sell or share your data with anyone else.</p>
 
     <h2>5. Notifications</h2>
-    <p>If you turn on notifications, your browser or your phone system (Apple or Google) creates a subscription. Our service (a Cloudflare Worker) keeps the subscription, the alert times and the trip identifier for as long as needed to send them. Sent alerts and deactivated subscriptions are deleted. You can turn notifications off at any time in the settings.</p>
+    <p>If you turn on notifications, your browser or your phone system (Apple or Google) creates a subscription. Our service (a Cloudflare Worker) keeps the subscription, the alert times and the trip identifier for as long as needed to send them. If you turn on automatic alerts for a favourite stop, it also keeps the stop, lines, days and hours you chose, linked to a random identifier of your device, until you turn them off or switch notifications off. Sent alerts and deactivated subscriptions are deleted. You can turn notifications off at any time in the settings.</p>
 
     <h2>6. Crowding reports</h2>
     <p>If you report how full a bus is, we store the level you chose and a pseudonymous version of your browser's identifier (a 12-character code that cannot be traced back to your name). Reports last 45 minutes and are then deleted. We do not ask for a name, email or account.</p>
@@ -146,6 +147,508 @@
     <p>If we change this policy, we update the date at the top and, for significant changes, we inform you in the app.</p>
   </section>
 
+  <!-- ============ ESPAÑOL ============ -->
+  <section lang="es" data-lang="es" hidden>
+    <h1>Política de privacidad</h1>
+    <p class="soft">Última actualización: 22 de diciembre de 2026. Borrador pendiente de revisión.</p>
+
+    <div class="card">
+      <p><strong>En breve:</strong> Own Rome es gratuita, no muestra publicidad, no pide cuenta y no usa herramientas de análisis. Tu información se queda en tu teléfono. Cuando pides rutas, horarios o paradas, parte de la información (por ejemplo la ubicación que indicas) va a los servicios públicos que nos proporcionan los datos, como se explica abajo.</p>
+    </div>
+
+    <h2>1. Responsable del tratamiento</h2>
+    <p>Own Rome es una app gratuita y de código abierto (licencia MIT, código en <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). El responsable del tratamiento es Alessandro Saviotti (progenitor de Pietro Saviotti, que desarrolla la app).</p><p>Para preguntas o solicitudes sobre tus datos: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Si usas «Informar de un problema» en los ajustes, se abre tu app de correo con un mensaje que contiene la versión de la app y el tipo de teléfono: solo se envía si lo envías tú.</p>
+
+    <h2>2. Datos que se quedan en tu teléfono</h2>
+    <p>La app guarda en el navegador, en tu teléfono: las paradas y lugares favoritos, los ajustes (idioma, tema, rutas sin escalones), la última ubicación conocida, las rutas buscadas recientemente, los viajes y paradas para los que activaste avisos, y un identificador aleatorio usado solo para los informes anónimos de ocupación. Estos datos no salen del teléfono, salvo cuando los usas en una solicitud (ver abajo). Puedes borrarlos en cualquier momento desde los ajustes del navegador.</p>
+
+    <h2>3. Ubicación</h2>
+    <p>Si concedes la ubicación, la app la usa para mostrarte las paradas cercanas y calcular rutas desde donde estás. La ubicación no se guarda en un servidor nuestro. Cuando pides una ruta o las salidas de una parada, las coordenadas necesarias se envían a los servicios que calculan los datos (ver punto 4). Puedes retirar el permiso en cualquier momento desde los ajustes del navegador o del teléfono.</p>
+
+    <h2>4. Servicios de terceros que reciben solicitudes</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): calcula rutas, horarios de paradas y la búsqueda de direcciones. Recibe las coordenadas y los textos de las búsquedas que haces.</li><li><strong>Transitland</strong>: proporciona horarios de algunas líneas (COTRAL, Metromare, Roma-Viterbo). Recibe los identificadores de las paradas, no tu ubicación.</li><li><strong>BusOne</strong> (proxy.busone.app): proporciona el tiempo real de los autobuses COTRAL. Recibe solicitudes sin datos personales.</li><li><strong>OpenFreeMap</strong> (datos de OpenStreetMap): proporciona el mapa. Tu teléfono pide las partes del mapa de la zona que miras, y por eso la dirección IP llega a OpenFreeMap.</li></ul><p>Estos servicios tienen sus propias políticas. No vendemos ni compartimos tus datos con nadie más.</p>
+
+    <h2>5. Notificaciones</h2>
+    <p>Si activas las notificaciones, tu navegador o el sistema del teléfono (Apple o Google) crea una suscripción. Nuestro servicio (un Cloudflare Worker) conserva la suscripción, las horas de los avisos y el identificador del viaje durante el tiempo necesario para enviarlos. Si activas los avisos automáticos de una parada favorita, también conserva la parada, las líneas, los días y las horas que elegiste, vinculados a un identificador aleatorio de tu dispositivo, hasta que los desactives o apagues las notificaciones. Los avisos ya enviados y las suscripciones desactivadas se eliminan. Puedes desactivar las notificaciones en cualquier momento desde los ajustes.</p>
+
+    <h2>6. Informes de ocupación</h2>
+    <p>Si indicas lo lleno que está un autobús, enviamos el nivel elegido y una versión seudónima del identificador de tu navegador (un código de 12 caracteres que no se puede relacionar con tu nombre). Los informes valen 45 minutos y después se eliminan. No pedimos nombre, correo ni cuenta.</p>
+
+    <h2>7. Alojamiento y registros técnicos</h2>
+    <p>El sitio está alojado por Netlify y las notificaciones pasan por Cloudflare. Estos proveedores registran, por motivos técnicos y de seguridad, datos básicos como la dirección IP y la hora de las solicitudes, según sus propias políticas.</p>
+
+    <h2>8. Publicidad y análisis</h2>
+    <p>Own Rome no muestra publicidad y no usa herramientas de análisis ni de seguimiento. No usa cookies de terceros.</p>
+
+    <h2>9. Menores</h2>
+    <p>La app está pensada para todas las edades y no pide información identificativa. Los menores pueden usarla con el acuerdo de quien ejerce la responsabilidad parental.</p>
+
+    <h2>10. Base jurídica y conservación</h2>
+    <p>Tratamos los datos necesarios para que la app funcione sobre la base de tu consentimiento (ubicación y notificaciones, que puedes retirar) y del interés legítimo en hacer funcionar un servicio que has pedido. La información del teléfono permanece allí hasta que la borres. Los demás datos se conservan el tiempo indicado arriba.</p>
+
+    <h2>11. Tus derechos</h2>
+    <p>Puedes solicitar el acceso, la rectificación o la supresión de los datos que nos conciernen, y oponerte al tratamiento, escribiendo al contacto del punto 1. También tienes derecho a presentar una reclamación ante la autoridad italiana de protección de datos, el Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Dónde están los datos</h2>
+    <p>Netlify (sitio), Cloudflare (notificaciones e informes) y GitHub (código) tienen servidores u oficinas fuera de la Unión Europea, por ejemplo en Estados Unidos. Para estas transferencias los proveedores usan las cláusulas contractuales tipo u otras garantías previstas por el RGPD. Los demás servicios del punto 4 están en Europa o tienen sus propias garantías.</p>
+
+    <h2>13. Seguridad</h2>
+    <p>El sitio y las solicitudes viajan por HTTPS. Las notificaciones usan un identificador aleatorio para cada dispositivo, y el servicio solo acepta solicitudes del sitio de Own Rome. Las claves de acceso a los servicios no están en el código público. Si una violación de datos personales te afecta, evaluaremos la obligación de comunicarlo al Garante y a las personas interesadas.</p>
+
+    <h2>14. Cambios</h2>
+    <p>Si cambiamos esta política, actualizamos la fecha al principio de la página y, para cambios importantes, lo avisamos en la app.</p>
+  </section>
+
+  <!-- ============ FRANÇAIS ============ -->
+  <section lang="fr" data-lang="fr" hidden>
+    <h1>Politique de confidentialité</h1>
+    <p class="soft">Dernière mise à jour : 22 décembre 2026. Brouillon en attente de relecture.</p>
+
+    <div class="card">
+      <p><strong>En bref :</strong> Own Rome est gratuite, n’affiche aucune publicité, ne demande aucun compte et n’utilise aucun outil d’analyse. Tes informations restent sur ton téléphone. Quand tu demandes des itinéraires, des horaires ou des arrêts, certaines informations (par exemple la position que tu indiques) vont aux services publics qui nous fournissent les données, comme expliqué ci-dessous.</p>
+    </div>
+
+    <h2>1. Responsable du traitement</h2>
+    <p>Own Rome est une appli gratuite et open source (licence MIT, code sur <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Le responsable du traitement est Alessandro Saviotti (parent de Pietro Saviotti, qui développe l’appli).</p><p>Pour toute question ou demande sur tes données : <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Si tu utilises « Signaler un problème » dans les réglages, ton appli de messagerie s’ouvre avec un message qui contient la version de l’appli et le type de téléphone : il n’est envoyé que si tu l’envoies.</p>
+
+    <h2>2. Données qui restent sur ton téléphone</h2>
+    <p>L’appli enregistre dans le navigateur, sur ton téléphone : les arrêts et lieux favoris, les réglages (langue, thème, itinéraires sans marches), la dernière position connue, les itinéraires recherchés récemment, les trajets et arrêts pour lesquels tu as activé des alertes, et un identifiant aléatoire utilisé seulement pour les signalements anonymes d’affluence. Ces données ne quittent pas le téléphone, sauf quand tu les utilises dans une requête (voir plus bas). Tu peux les effacer à tout moment depuis les réglages du navigateur.</p>
+
+    <h2>3. Position</h2>
+    <p>Si tu autorises la position, l’appli l’utilise pour afficher les arrêts proches et calculer les itinéraires depuis l’endroit où tu es. La position n’est pas enregistrée sur un serveur à nous. Quand tu demandes un itinéraire ou les départs d’un arrêt, les coordonnées concernées sont envoyées aux services qui calculent les données (voir point 4). Tu peux retirer l’autorisation à tout moment dans les réglages du navigateur ou du téléphone.</p>
+
+    <h2>4. Services tiers qui reçoivent des requêtes</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org) : calcule les itinéraires, les horaires des arrêts et la recherche d’adresses. Il reçoit les coordonnées et les textes des recherches que tu fais.</li><li><strong>Transitland</strong> : fournit les horaires de certaines lignes (COTRAL, Metromare, Roma-Viterbo). Il reçoit les identifiants des arrêts, pas ta position.</li><li><strong>BusOne</strong> (proxy.busone.app) : fournit le temps réel des bus COTRAL. Il reçoit des requêtes sans données personnelles.</li><li><strong>OpenFreeMap</strong> (données OpenStreetMap) : fournit la carte. Ton téléphone demande les morceaux de carte de la zone que tu regardes, donc l’adresse IP arrive à OpenFreeMap.</li></ul><p>Ces services ont leurs propres politiques. Nous ne vendons ni ne partageons tes données avec d’autres.</p>
+
+    <h2>5. Notifications</h2>
+    <p>Si tu actives les notifications, ton navigateur ou le système du téléphone (Apple ou Google) crée un abonnement. Notre service (un Cloudflare Worker) conserve l’abonnement, les heures des alertes et l’identifiant du trajet le temps nécessaire pour les envoyer. Si tu actives les alertes automatiques d’un arrêt favori, il conserve aussi l’arrêt, les lignes, les jours et les heures choisis, liés à un identifiant aléatoire de ton appareil, jusqu’à ce que tu les désactives ou coupes les notifications. Les alertes déjà envoyées et les abonnements désactivés sont supprimés. Tu peux désactiver les notifications à tout moment dans les réglages.</p>
+
+    <h2>6. Signalements d’affluence</h2>
+    <p>Si tu signales à quel point un bus est plein, nous enregistrons le niveau choisi et une version pseudonymisée de l’identifiant de ton navigateur (un code de 12 caractères impossible à relier à ton nom). Les signalements valent 45 minutes puis sont supprimés. Nous ne demandons ni nom, ni e-mail, ni compte.</p>
+
+    <h2>7. Hébergement et journaux techniques</h2>
+    <p>Le site est hébergé par Netlify et les notifications passent par Cloudflare. Ces prestataires enregistrent, pour des raisons techniques et de sécurité, des données de base comme l’adresse IP et l’heure des requêtes, selon leurs propres politiques.</p>
+
+    <h2>8. Publicité et analyse</h2>
+    <p>Own Rome n’affiche aucune publicité et n’utilise aucun outil d’analyse ou de suivi. Elle n’utilise pas de cookies tiers.</p>
+
+    <h2>9. Mineurs</h2>
+    <p>L’appli est pensée pour tous les âges et ne demande aucune information d’identification. Les mineurs peuvent l’utiliser avec l’accord de la personne qui exerce l’autorité parentale.</p>
+
+    <h2>10. Base juridique et conservation</h2>
+    <p>Nous traitons les données nécessaires au fonctionnement de l’appli sur la base de ton consentement (position et notifications, que tu peux retirer) et de l’intérêt légitime à faire fonctionner un service que tu as demandé. Les informations sur ton téléphone y restent jusqu’à ce que tu les effaces. Les autres sont conservées pendant la durée indiquée plus haut.</p>
+
+    <h2>11. Tes droits</h2>
+    <p>Tu peux demander l’accès, la rectification ou l’effacement des données qui te concernent, et t’opposer au traitement, en écrivant au contact du point 1. Tu as aussi le droit d’introduire une réclamation auprès de l’autorité italienne de protection des données, le Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Où sont les données</h2>
+    <p>Netlify (site), Cloudflare (notifications et signalements) et GitHub (code) ont des serveurs ou des bureaux hors de l’Union européenne, par exemple aux États-Unis. Pour ces transferts, les prestataires utilisent les clauses contractuelles types ou d’autres garanties prévues par le RGPD. Les autres services du point 4 sont en Europe ou ont leurs propres garanties.</p>
+
+    <h2>13. Sécurité</h2>
+    <p>Le site et les requêtes transitent en HTTPS. Les notifications utilisent un identifiant aléatoire pour chaque appareil, et le service n’accepte que les requêtes venant du site d’Own Rome. Les clés d’accès aux services ne sont pas dans le code public. En cas de violation de données personnelles te concernant, nous évaluerons l’obligation d’en informer le Garante et les personnes concernées.</p>
+
+    <h2>14. Modifications</h2>
+    <p>Si nous modifions cette politique, nous mettons à jour la date en haut de la page et, pour les changements importants, nous te le signalons dans l’appli.</p>
+  </section>
+
+  <!-- ============ DEUTSCH ============ -->
+  <section lang="de" data-lang="de" hidden>
+    <h1>Datenschutzerklärung</h1>
+    <p class="soft">Zuletzt aktualisiert: 22. Dezember 2026. Entwurf, wird noch geprüft.</p>
+
+    <div class="card">
+      <p><strong>Kurz gesagt:</strong> Own Rome ist kostenlos, zeigt keine Werbung, braucht kein Konto und nutzt keine Analysewerkzeuge. Deine Informationen bleiben auf deinem Telefon. Wenn du Routen, Abfahrtszeiten oder Haltestellen abfragst, gehen einige Informationen (zum Beispiel der Standort, den du angibst) an die öffentlichen Dienste, die uns die Daten liefern, wie unten erklärt.</p>
+    </div>
+
+    <h2>1. Verantwortlicher</h2>
+    <p>Own Rome ist eine kostenlose Open-Source-App (MIT-Lizenz, Code auf <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Verantwortlicher ist Alessandro Saviotti (Elternteil von Pietro Saviotti, der die App entwickelt).</p><p>Für Fragen oder Anfragen zu deinen Daten: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Wenn du in den Einstellungen „Problem melden“ nutzt, öffnet sich deine E-Mail-App mit einer Nachricht, die die App-Version und den Telefontyp enthält: Sie wird nur gesendet, wenn du sie abschickst.</p>
+
+    <h2>2. Daten, die auf deinem Telefon bleiben</h2>
+    <p>Die App speichert im Browser auf deinem Telefon: Lieblingshaltestellen und -orte, Einstellungen (Sprache, Design, stufenfreie Routen), den zuletzt bekannten Standort, zuletzt gesuchte Routen, die Fahrten und Haltestellen, für die du Hinweise aktiviert hast, und eine zufällige Kennung, die nur für anonyme Meldungen zur Auslastung genutzt wird. Diese Daten verlassen das Telefon nicht, außer wenn du sie für eine Anfrage nutzt (siehe unten). Du kannst sie jederzeit in den Browsereinstellungen löschen.</p>
+
+    <h2>3. Standort</h2>
+    <p>Wenn du den Standort erlaubst, nutzt die App ihn, um Haltestellen in der Nähe zu zeigen und Routen von deinem Standort aus zu berechnen. Der Standort wird nicht auf einem unserer Server gespeichert. Wenn du eine Route oder die Abfahrten einer Haltestelle abfragst, werden die betreffenden Koordinaten an die Dienste gesendet, die die Daten berechnen (siehe Punkt 4). Du kannst die Erlaubnis jederzeit in den Einstellungen des Browsers oder Telefons widerrufen.</p>
+
+    <h2>4. Drittdienste, die Anfragen erhalten</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): berechnet Routen, Abfahrtszeiten und die Adresssuche. Erhält die Koordinaten und die Suchtexte, die du eingibst.</li><li><strong>Transitland</strong>: liefert Fahrpläne einiger Linien (COTRAL, Metromare, Roma-Viterbo). Erhält Haltestellenkennungen, nicht deinen Standort.</li><li><strong>BusOne</strong> (proxy.busone.app): liefert Echtzeitdaten der COTRAL-Busse. Erhält Anfragen ohne personenbezogene Daten.</li><li><strong>OpenFreeMap</strong> (OpenStreetMap-Daten): liefert die Karte. Dein Telefon fragt die Kartenteile des Bereichs ab, den du ansiehst, daher gelangt die IP-Adresse zu OpenFreeMap.</li></ul><p>Diese Dienste haben ihre eigenen Datenschutzerklärungen. Wir verkaufen deine Daten nicht und geben sie an niemanden sonst weiter.</p>
+
+    <h2>5. Mitteilungen</h2>
+    <p>Wenn du Mitteilungen aktivierst, legt dein Browser oder das System deines Telefons (Apple oder Google) ein Abonnement an. Unser Dienst (ein Cloudflare Worker) speichert das Abonnement, die Zeiten der Hinweise und die Kennung der Fahrt so lange, wie es zum Senden nötig ist. Wenn du automatische Hinweise für eine Lieblingshaltestelle aktivierst, speichert er auch die Haltestelle, Linien, Tage und Uhrzeiten, die du gewählt hast, verknüpft mit einer zufälligen Kennung deines Geräts, bis du sie deaktivierst oder die Mitteilungen ausschaltest. Gesendete Hinweise und deaktivierte Abonnements werden gelöscht. Du kannst Mitteilungen jederzeit in den Einstellungen ausschalten.</p>
+
+    <h2>6. Meldungen zur Auslastung</h2>
+    <p>Wenn du meldest, wie voll ein Bus ist, speichern wir die gewählte Stufe und eine pseudonymisierte Version der Kennung deines Browsers (ein Code aus 12 Zeichen, der nicht auf deinen Namen zurückführbar ist). Meldungen gelten 45 Minuten und werden dann gelöscht. Wir fragen nicht nach Name, E-Mail oder Konto.</p>
+
+    <h2>7. Hosting und technische Protokolle</h2>
+    <p>Die Website wird von Netlify gehostet, Mitteilungen laufen über Cloudflare. Diese Anbieter protokollieren aus technischen und Sicherheitsgründen Basisdaten wie IP-Adresse und Zeitpunkt der Anfragen, gemäß ihren eigenen Richtlinien.</p>
+
+    <h2>8. Werbung und Analyse</h2>
+    <p>Own Rome zeigt keine Werbung und nutzt keine Analyse- oder Tracking-Werkzeuge. Es verwendet keine Cookies von Drittanbietern.</p>
+
+    <h2>9. Minderjährige</h2>
+    <p>Die App ist für alle Altersgruppen gedacht und fragt keine identifizierenden Informationen ab. Minderjährige dürfen sie mit Zustimmung der sorgeberechtigten Person nutzen.</p>
+
+    <h2>10. Rechtsgrundlage und Speicherdauer</h2>
+    <p>Wir verarbeiten die für den Betrieb der App nötigen Daten auf Grundlage deiner Einwilligung (Standort und Mitteilungen, die du widerrufen kannst) und unseres berechtigten Interesses, einen von dir gewünschten Dienst zu betreiben. Informationen auf deinem Telefon bleiben dort, bis du sie löschst. Andere Daten werden für die oben genannten Zeiträume gespeichert.</p>
+
+    <h2>11. Deine Rechte</h2>
+    <p>Du kannst Auskunft, Berichtigung oder Löschung der dich betreffenden Daten verlangen und der Verarbeitung widersprechen, indem du an den Kontakt in Punkt 1 schreibst. Du hast außerdem das Recht, Beschwerde bei der italienischen Datenschutzbehörde, dem Garante, einzulegen (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Wo die Daten liegen</h2>
+    <p>Netlify (Website), Cloudflare (Mitteilungen und Meldungen) und GitHub (Code) haben Server oder Niederlassungen auch außerhalb der Europäischen Union, etwa in den USA. Für diese Übermittlungen nutzen die Anbieter die Standardvertragsklauseln oder andere von der DSGVO vorgesehene Garantien. Die übrigen Dienste in Punkt 4 sind in Europa oder haben eigene Garantien.</p>
+
+    <h2>13. Sicherheit</h2>
+    <p>Die Website und die Anfragen laufen über HTTPS. Mitteilungen nutzen für jedes Gerät eine zufällige Kennung, und der Dienst nimmt nur Anfragen von der Own-Rome-Website an. Die Zugangsschlüssel zu den Diensten stehen nicht im öffentlichen Code. Bei einer Datenschutzverletzung, die dich betrifft, prüfen wir die Pflicht zur Meldung an den Garante und an die betroffenen Personen.</p>
+
+    <h2>14. Änderungen</h2>
+    <p>Wenn wir diese Erklärung ändern, aktualisieren wir das Datum oben auf der Seite und weisen bei wichtigen Änderungen in der App darauf hin.</p>
+  </section>
+
+  <!-- ============ PORTUGUÊS ============ -->
+  <section lang="pt" data-lang="pt" hidden>
+    <h1>Política de privacidade</h1>
+    <p class="soft">Última atualização: 22 de dezembro de 2026. Rascunho a aguardar revisão.</p>
+
+    <div class="card">
+      <p><strong>Em resumo:</strong> a Own Rome é gratuita, não mostra publicidade, não pede conta e não usa ferramentas de análise. As tuas informações ficam no teu telemóvel. Quando pedes rotas, horários ou paragens, algumas informações (por exemplo a localização que indicas) vão para os serviços públicos que nos fornecem os dados, como explicado abaixo.</p>
+    </div>
+
+    <h2>1. Responsável pelo tratamento</h2>
+    <p>A Own Rome é uma app gratuita e de código aberto (licença MIT, código no <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). O responsável pelo tratamento é Alessandro Saviotti (progenitor de Pietro Saviotti, que desenvolve a app).</p><p>Para perguntas ou pedidos sobre os teus dados: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Se usares «Comunicar um problema» nas definições, abre-se a tua app de e-mail com uma mensagem que contém a versão da app e o tipo de telemóvel: só é enviada se a enviares tu.</p>
+
+    <h2>2. Dados que ficam no teu telemóvel</h2>
+    <p>A app guarda no navegador, no teu telemóvel: as paragens e os locais favoritos, as definições (idioma, tema, percursos sem degraus), a última localização conhecida, os percursos pesquisados recentemente, as viagens e paragens para as quais ativaste avisos e um identificador aleatório usado só para as indicações anónimas de lotação. Estes dados não saem do telemóvel, exceto quando os usas num pedido (ver abaixo). Podes apagá-los a qualquer momento nas definições do navegador.</p>
+
+    <h2>3. Localização</h2>
+    <p>Se permitires a localização, a app usa-a para mostrar as paragens próximas e calcular percursos a partir de onde estás. A localização não é guardada num servidor nosso. Quando pedes um percurso ou as partidas de uma paragem, as coordenadas necessárias são enviadas aos serviços que calculam os dados (ver ponto 4). Podes retirar a permissão a qualquer momento nas definições do navegador ou do telemóvel.</p>
+
+    <h2>4. Serviços de terceiros que recebem pedidos</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): calcula percursos, horários das paragens e a pesquisa de moradas. Recebe as coordenadas e os textos das pesquisas que fazes.</li><li><strong>Transitland</strong>: fornece horários de algumas linhas (COTRAL, Metromare, Roma-Viterbo). Recebe os identificadores das paragens, não a tua localização.</li><li><strong>BusOne</strong> (proxy.busone.app): fornece o tempo real dos autocarros COTRAL. Recebe pedidos sem dados pessoais.</li><li><strong>OpenFreeMap</strong> (dados do OpenStreetMap): fornece o mapa. O teu telemóvel pede as partes do mapa da zona que vês, e por isso o endereço IP chega à OpenFreeMap.</li></ul><p>Estes serviços têm as suas próprias políticas. Não vendemos nem partilhamos os teus dados com mais ninguém.</p>
+
+    <h2>5. Notificações</h2>
+    <p>Se ativares as notificações, o teu navegador ou o sistema do telemóvel (Apple ou Google) cria uma subscrição. O nosso serviço (um Cloudflare Worker) guarda a subscrição, as horas dos avisos e o identificador da viagem durante o tempo necessário para os enviar. Se ativares os avisos automáticos de uma paragem favorita, guarda também a paragem, as linhas, os dias e as horas que escolheste, ligados a um identificador aleatório do teu dispositivo, até os desativares ou desligares as notificações. Os avisos já enviados e as subscrições desativadas são apagados. Podes desativar as notificações a qualquer momento nas definições.</p>
+
+    <h2>6. Indicações de lotação</h2>
+    <p>Se indicares quão cheio está um autocarro, guardamos o nível escolhido e uma versão pseudónima do identificador do teu navegador (um código de 12 caracteres que não pode ser associado ao teu nome). As indicações valem 45 minutos e depois são eliminadas. Não pedimos nome, e-mail nem conta.</p>
+
+    <h2>7. Alojamento e registos técnicos</h2>
+    <p>O site é alojado pela Netlify e as notificações passam pela Cloudflare. Estes fornecedores registam, por motivos técnicos e de segurança, dados básicos como o endereço IP e a hora dos pedidos, segundo as suas próprias políticas.</p>
+
+    <h2>8. Publicidade e análise</h2>
+    <p>A Own Rome não mostra publicidade e não usa ferramentas de análise nem de rastreamento. Não usa cookies de terceiros.</p>
+
+    <h2>9. Menores</h2>
+    <p>A app é pensada para todas as idades e não pede informações identificativas. Os menores podem usá-la com o acordo de quem exerce a responsabilidade parental.</p>
+
+    <h2>10. Base jurídica e conservação</h2>
+    <p>Tratamos os dados necessários ao funcionamento da app com base no teu consentimento (localização e notificações, que podes retirar) e no interesse legítimo de fazer funcionar um serviço que pediste. As informações no telemóvel ficam lá até as apagares. Os restantes dados são conservados pelo tempo indicado acima.</p>
+
+    <h2>11. Os teus direitos</h2>
+    <p>Podes pedir o acesso, a retificação ou o apagamento dos dados que te dizem respeito, e opor-te ao tratamento, escrevendo para o contacto do ponto 1. Tens também o direito de apresentar reclamação à autoridade italiana de proteção de dados, o Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Onde estão os dados</h2>
+    <p>A Netlify (site), a Cloudflare (notificações e indicações) e o GitHub (código) têm servidores ou sedes fora da União Europeia, por exemplo nos Estados Unidos. Para estas transferências os fornecedores usam as cláusulas contratuais-tipo ou outras garantias previstas pelo RGPD. Os outros serviços do ponto 4 estão na Europa ou têm as suas próprias garantias.</p>
+
+    <h2>13. Segurança</h2>
+    <p>O site e os pedidos viajam em HTTPS. As notificações usam um identificador aleatório para cada dispositivo, e o serviço só aceita pedidos do site da Own Rome. As chaves de acesso aos serviços não estão no código público. Em caso de violação de dados pessoais que te afete, avaliaremos a obrigação de a comunicar ao Garante e às pessoas envolvidas.</p>
+
+    <h2>14. Alterações</h2>
+    <p>Se mudarmos esta política, atualizamos a data no topo da página e, para alterações importantes, avisamos na app.</p>
+  </section>
+
+  <!-- ============ ROMÂNĂ ============ -->
+  <section lang="ro" data-lang="ro" hidden>
+    <h1>Politica de confidențialitate</h1>
+    <p class="soft">Ultima actualizare: 22 decembrie 2026. Ciornă în așteptarea verificării.</p>
+
+    <div class="card">
+      <p><strong>Pe scurt:</strong> Own Rome este gratuită, nu afișează reclame, nu cere cont și nu folosește instrumente de analiză. Informațiile tale rămân pe telefon. Când ceri trasee, orare sau stații, unele informații (de exemplu locația indicată de tine) ajung la serviciile publice care ne dau datele, așa cum se explică mai jos.</p>
+    </div>
+
+    <h2>1. Operatorul datelor</h2>
+    <p>Own Rome este o aplicație gratuită și open source (licență MIT, cod pe <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Operatorul datelor este Alessandro Saviotti (părintele lui Pietro Saviotti, care dezvoltă aplicația).</p><p>Pentru întrebări sau cereri despre datele tale: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Dacă folosești „Raportează o problemă” din setări, se deschide aplicația ta de e-mail cu un mesaj care conține versiunea aplicației și tipul de telefon: se trimite doar dacă îl trimiți tu.</p>
+
+    <h2>2. Date care rămân pe telefon</h2>
+    <p>Aplicația salvează în browser, pe telefonul tău: stațiile și locurile favorite, setările (limbă, temă, trasee fără trepte), ultima locație cunoscută, traseele căutate recent, călătoriile și stațiile pentru care ai activat alerte și un identificator aleatoriu folosit doar pentru raportările anonime de aglomerație. Aceste date nu părăsesc telefonul, cu excepția cazului în care le folosești într-o cerere (vezi mai jos). Le poți șterge oricând din setările browserului.</p>
+
+    <h2>3. Locația</h2>
+    <p>Dacă permiți locația, aplicația o folosește pentru a-ți arăta stațiile din apropiere și pentru a calcula trasee de la locul în care ești. Locația nu este salvată pe un server al nostru. Când ceri un traseu sau plecările dintr-o stație, coordonatele necesare sunt trimise serviciilor care calculează datele (vezi punctul 4). Poți retrage permisiunea oricând din setările browserului sau ale telefonului.</p>
+
+    <h2>4. Servicii terțe care primesc cereri</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): calculează traseele, orarele stațiilor și căutarea adreselor. Primește coordonatele și textele căutărilor pe care le faci.</li><li><strong>Transitland</strong>: oferă orare pentru unele linii (COTRAL, Metromare, Roma-Viterbo). Primește identificatorii stațiilor, nu locația ta.</li><li><strong>BusOne</strong> (proxy.busone.app): oferă timpul real al autobuzelor COTRAL. Primește cereri fără date personale.</li><li><strong>OpenFreeMap</strong> (date OpenStreetMap): oferă harta. Telefonul tău cere porțiunile de hartă ale zonei pe care o privești, deci adresa IP ajunge la OpenFreeMap.</li></ul><p>Aceste servicii au propriile politici. Nu vindem și nu împărtășim datele tale cu nimeni altcineva.</p>
+
+    <h2>5. Notificări</h2>
+    <p>Dacă activezi notificările, browserul sau sistemul telefonului (Apple sau Google) creează un abonament. Serviciul nostru (un Cloudflare Worker) păstrează abonamentul, orele alertelor și identificatorul călătoriei cât timp este necesar pentru a le trimite. Dacă activezi alertele automate pentru o stație favorită, păstrează și stația, liniile, zilele și orele alese, legate de un identificator aleatoriu al dispozitivului, până le dezactivezi sau oprești notificările. Alertele trimise și abonamentele dezactivate sunt șterse. Poți dezactiva notificările oricând din setări.</p>
+
+    <h2>6. Raportări de aglomerație</h2>
+    <p>Dacă raportezi cât de plin este un autobuz, păstrăm nivelul ales și o versiune pseudonimizată a identificatorului browserului tău (un cod de 12 caractere care nu poate fi legat de numele tău). Raportările sunt valabile 45 de minute, apoi sunt șterse. Nu cerem nume, e-mail sau cont.</p>
+
+    <h2>7. Găzduire și jurnale tehnice</h2>
+    <p>Site-ul este găzduit de Netlify, iar notificările trec prin Cloudflare. Acești furnizori înregistrează, din motive tehnice și de securitate, date de bază precum adresa IP și ora cererilor, conform propriilor politici.</p>
+
+    <h2>8. Publicitate și analiză</h2>
+    <p>Own Rome nu afișează publicitate și nu folosește instrumente de analiză sau de urmărire. Nu folosește cookie-uri terțe.</p>
+
+    <h2>9. Minori</h2>
+    <p>Aplicația este gândită pentru toate vârstele și nu cere informații de identificare. Minorii o pot folosi cu acordul persoanei care exercită autoritatea părintească.</p>
+
+    <h2>10. Temei juridic și păstrare</h2>
+    <p>Prelucrăm datele necesare funcționării aplicației pe baza consimțământului tău (locație și notificări, pe care îl poți retrage) și a interesului legitim de a furniza un serviciu pe care l-ai cerut. Informațiile de pe telefon rămân acolo până le ștergi. Celelalte date sunt păstrate pentru perioadele indicate mai sus.</p>
+
+    <h2>11. Drepturile tale</h2>
+    <p>Poți cere accesul, rectificarea sau ștergerea datelor care te privesc și te poți opune prelucrării, scriind la contactul de la punctul 1. Ai și dreptul de a depune o plângere la autoritatea italiană pentru protecția datelor, Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Unde se află datele</h2>
+    <p>Netlify (site), Cloudflare (notificări și raportări) și GitHub (cod) au servere sau sedii și în afara Uniunii Europene, de exemplu în Statele Unite. Pentru aceste transferuri, furnizorii folosesc clauzele contractuale standard sau alte garanții prevăzute de GDPR. Celelalte servicii de la punctul 4 sunt în Europa sau au propriile garanții.</p>
+
+    <h2>13. Securitate</h2>
+    <p>Site-ul și cererile circulă prin HTTPS. Notificările folosesc un identificator aleatoriu pentru fiecare dispozitiv, iar serviciul acceptă cereri doar de pe site-ul Own Rome. Cheile de acces la servicii nu se află în codul public. În cazul unei încălcări a securității datelor care te afectează, vom evalua obligația de a notifica Garante și persoanele vizate.</p>
+
+    <h2>14. Modificări</h2>
+    <p>Dacă schimbăm această politică, actualizăm data de sus a paginii și, pentru modificări importante, te anunțăm în aplicație.</p>
+  </section>
+
+  <!-- ============ РУССКИЙ ============ -->
+  <section lang="ru" data-lang="ru" hidden>
+    <h1>Политика конфиденциальности</h1>
+    <p class="soft">Последнее обновление: 22 декабря 2026 г. Черновик, ожидает проверки.</p>
+
+    <div class="card">
+      <p><strong>Коротко:</strong> Own Rome бесплатна, не показывает рекламу, не требует аккаунта и не использует средства аналитики. Твои данные остаются на телефоне. Когда ты запрашиваешь маршруты, расписание или остановки, часть информации (например, указанное тобой место) передаётся государственным сервисам, которые дают нам данные, как объяснено ниже.</p>
+    </div>
+
+    <h2>1. Кто отвечает за данные</h2>
+    <p>Own Rome — бесплатное приложение с открытым кодом (лицензия MIT, код на <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>). Ответственный за обработку данных — Алессандро Савьотти (родитель Пьетро Савьотти, который разрабатывает приложение).</p><p>По вопросам и запросам о твоих данных: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>. Если ты нажмёшь в настройках «Сообщить о проблеме», откроется твоё почтовое приложение с письмом, где указаны версия приложения и тип телефона: оно уйдёт, только если ты его отправишь.</p>
+
+    <h2>2. Данные, которые остаются на телефоне</h2>
+    <p>Приложение сохраняет в браузере, на твоём телефоне: избранные остановки и места, настройки (язык, тема, маршруты без ступенек), последнее известное местоположение, недавно искавшиеся маршруты, поездки и остановки, для которых ты включил(а) оповещения, и случайный идентификатор, который используется только для анонимных сообщений о заполненности. Эти данные не покидают телефон, кроме случаев, когда ты используешь их в запросе (см. ниже). Ты можешь удалить их в любой момент в настройках браузера.</p>
+
+    <h2>3. Местоположение</h2>
+    <p>Если ты разрешаешь доступ к местоположению, приложение использует его, чтобы показывать ближайшие остановки и строить маршруты от твоего места. Местоположение не сохраняется на наших серверах. Когда ты запрашиваешь маршрут или отправления с остановки, нужные координаты передаются сервисам, которые вычисляют данные (см. пункт 4). Ты можешь отозвать разрешение в любой момент в настройках браузера или телефона.</p>
+
+    <h2>4. Сторонние сервисы, получающие запросы</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): строит маршруты, даёт расписание остановок и поиск адресов. Получает координаты и тексты твоих поисковых запросов.</li><li><strong>Transitland</strong>: даёт расписание некоторых линий (COTRAL, Metromare, Roma-Viterbo). Получает идентификаторы остановок, а не твоё местоположение.</li><li><strong>BusOne</strong> (proxy.busone.app): даёт данные в реальном времени по автобусам COTRAL. Получает запросы без персональных данных.</li><li><strong>OpenFreeMap</strong> (данные OpenStreetMap): даёт карту. Твой телефон запрашивает фрагменты карты просматриваемой области, поэтому IP-адрес попадает в OpenFreeMap.</li></ul><p>У этих сервисов есть собственные политики. Мы не продаём и не передаём твои данные никому другому.</p>
+
+    <h2>5. Уведомления</h2>
+    <p>Если ты включаешь уведомления, браузер или система телефона (Apple или Google) создаёт подписку. Наш сервис (Cloudflare Worker) хранит подписку, время оповещений и идентификатор поездки столько, сколько нужно для их отправки. Если ты включаешь автоматические оповещения для избранной остановки, он хранит также остановку, линии, дни и часы, которые ты выбрал(а), связанные со случайным идентификатором твоего устройства, пока ты их не отключишь или не выключишь уведомления. Отправленные оповещения и отключённые подписки удаляются. Уведомления можно выключить в любой момент в настройках.</p>
+
+    <h2>6. Сообщения о заполненности</h2>
+    <p>Если ты сообщаешь, насколько заполнен автобус, мы сохраняем выбранный уровень и псевдонимизированную версию идентификатора твоего браузера (код из 12 символов, который нельзя связать с твоим именем). Сообщения действуют 45 минут, затем удаляются. Мы не просим имя, электронную почту или аккаунт.</p>
+
+    <h2>7. Хостинг и технические журналы</h2>
+    <p>Сайт размещён у Netlify, а уведомления проходят через Cloudflare. Эти поставщики по техническим причинам и из соображений безопасности записывают базовые данные, такие как IP-адрес и время запросов, согласно своим политикам.</p>
+
+    <h2>8. Реклама и аналитика</h2>
+    <p>Own Rome не показывает рекламу и не использует инструменты аналитики или отслеживания. Сторонние cookie не используются.</p>
+
+    <h2>9. Несовершеннолетние</h2>
+    <p>Приложение рассчитано на любой возраст и не запрашивает идентифицирующую информацию. Несовершеннолетние могут пользоваться им с согласия тех, кто несёт за них родительскую ответственность.</p>
+
+    <h2>10. Правовое основание и хранение</h2>
+    <p>Мы обрабатываем данные, необходимые для работы приложения, на основании твоего согласия (местоположение и уведомления, которое можно отозвать) и законного интереса в обеспечении работы запрошенного тобой сервиса. Информация на телефоне остаётся там, пока ты её не удалишь. Остальные данные хранятся указанное выше время.</p>
+
+    <h2>11. Твои права</h2>
+    <p>Ты можешь запросить доступ к данным о тебе, их исправление или удаление и возразить против обработки, написав по контакту из пункта 1. Ты также вправе подать жалобу в итальянский орган по защите данных — Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Где находятся данные</h2>
+    <p>У Netlify (сайт), Cloudflare (уведомления и сообщения) и GitHub (код) есть серверы или офисы и за пределами Европейского союза, например в США. Для таких передач поставщики используют стандартные договорные положения или иные гарантии, предусмотренные GDPR. Остальные сервисы из пункта 4 находятся в Европе или имеют собственные гарантии.</p>
+
+    <h2>13. Безопасность</h2>
+    <p>Сайт и запросы передаются по HTTPS. Уведомления используют случайный идентификатор для каждого устройства, а сервис принимает запросы только с сайта Own Rome. Ключи доступа к сервисам не находятся в открытом коде. Если нарушение защиты персональных данных затронет тебя, мы оценим обязанность уведомить Garante и заинтересованных лиц.</p>
+
+    <h2>14. Изменения</h2>
+    <p>Если мы изменим эту политику, мы обновим дату вверху страницы, а о важных изменениях сообщим в приложении.</p>
+  </section>
+
+  <!-- ============ 中文 ============ -->
+  <section lang="zh" data-lang="zh" hidden>
+    <h1>隐私政策</h1>
+    <p class="soft">最后更新：2026 年 12 月 22 日。草稿，待审阅。</p>
+
+    <div class="card">
+      <p><strong>简而言之：</strong>Own Rome 免费，不显示广告，不需要账号，也不使用分析工具。你的信息保留在你的手机上。当你查询路线、时刻或站点时，部分信息（例如你提供的位置）会发送给为我们提供数据的公共服务，详见下文。</p>
+    </div>
+
+    <h2>1. 数据控制者</h2>
+    <p>Own Rome 是一款免费的开源应用（MIT 许可证，代码在 <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>）。数据控制者是 Alessandro Saviotti（开发该应用的 Pietro Saviotti 的家长）。</p><p>如对你的数据有疑问或请求：<a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>。如果你在设置中使用“报告问题”，会打开你的邮件应用，并附带应用版本和手机型号的信息：只有你自己发送才会发出。</p>
+
+    <h2>2. 保留在你手机上的数据</h2>
+    <p>应用会在你手机的浏览器中保存：收藏的站点和地点、设置（语言、主题、无台阶路线）、最近一次已知的位置、最近搜索的路线、你设置了提醒的行程和站点，以及一个仅用于匿名拥挤度报告的随机标识符。除非你在请求中使用这些数据（见下文），它们不会离开手机。你可以随时在浏览器设置中删除。</p>
+
+    <h2>3. 位置</h2>
+    <p>如果你允许使用位置，应用会用它显示附近的站点，并从你所在的位置计算路线。位置不会保存在我们的服务器上。当你查询路线或站点的发车时间时，相关坐标会发送给计算数据的服务（见第 4 点）。你可以随时在浏览器或手机设置中撤销该权限。</p>
+
+    <h2>4. 接收请求的第三方服务</h2>
+    <ul><li><strong>Transitous</strong>（api.transitous.org）：计算路线、站点时刻和地址搜索。会收到坐标以及你输入的搜索文字。</li><li><strong>Transitland</strong>：提供部分线路（COTRAL、Metromare、Roma-Viterbo）的时刻表。会收到站点标识，不会收到你的位置。</li><li><strong>BusOne</strong>（proxy.busone.app）：提供 COTRAL 公交的实时数据。收到的请求不含个人数据。</li><li><strong>OpenFreeMap</strong>（OpenStreetMap 数据）：提供地图。你的手机会请求你所查看区域的地图图块，因此 IP 地址会到达 OpenFreeMap。</li></ul><p>这些服务有各自的隐私政策。我们不会出售你的数据，也不会与其他方共享。</p>
+
+    <h2>5. 通知</h2>
+    <p>如果你开启通知，你的浏览器或手机系统（Apple 或 Google）会创建一个订阅。我们的服务（Cloudflare Worker）会在发送所需的时间内保存订阅、提醒时间和行程标识。如果你为收藏的站点开启自动提醒，它还会保存你选择的站点、线路、日期和时间，并与你设备的随机标识关联，直到你关闭它们或关闭通知。已发送的提醒和已停用的订阅会被删除。你可以随时在设置中关闭通知。</p>
+
+    <h2>6. 拥挤度报告</h2>
+    <p>如果你报告公交车的拥挤程度，我们会保存你选择的等级，以及你浏览器标识的化名版本（一个 12 位代码，无法追溯到你的姓名）。报告有效期为 45 分钟，之后会被删除。我们不要求提供姓名、邮箱或账号。</p>
+
+    <h2>7. 托管与技术日志</h2>
+    <p>网站由 Netlify 托管，通知经由 Cloudflare 发送。这些提供商出于技术和安全原因，会按各自的政策记录 IP 地址和请求时间等基本数据。</p>
+
+    <h2>8. 广告与分析</h2>
+    <p>Own Rome 不显示广告，也不使用分析或跟踪工具。不使用第三方 Cookie。</p>
+
+    <h2>9. 未成年人</h2>
+    <p>该应用适合所有年龄，不要求提供身份信息。未成年人可在监护人同意的情况下使用。</p>
+
+    <h2>10. 法律依据与保存期限</h2>
+    <p>我们依据你的同意（位置和通知，你可以撤回）以及运营你所要求服务的合法利益，处理应用运行所需的数据。手机上的信息会一直保留，直到你删除。其他数据按上述期限保存。</p>
+
+    <h2>11. 你的权利</h2>
+    <p>你可以通过第 1 点中的联系方式，要求访问、更正或删除与你有关的数据，并可反对处理。你还有权向意大利数据保护机构 Garante 投诉（<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>）。</p>
+
+    <h2>12. 数据所在位置</h2>
+    <p>Netlify（网站）、Cloudflare（通知和报告）和 GitHub（代码）在欧盟以外（例如美国）也设有服务器或办公室。对于这些传输，提供商使用标准合同条款或 GDPR 规定的其他保障措施。第 4 点中的其他服务位于欧洲或有各自的保障措施。</p>
+
+    <h2>13. 安全</h2>
+    <p>网站和请求通过 HTTPS 传输。通知为每台设备使用随机标识，服务只接受来自 Own Rome 网站的请求。服务的访问密钥不在公开代码中。如果发生涉及你的个人数据泄露，我们将评估是否有义务通知 Garante 和相关人员。</p>
+
+    <h2>14. 变更</h2>
+    <p>如果我们修改本政策，会更新页面顶部的日期，重大变更会在应用中提示。</p>
+  </section>
+
+  <!-- ============ 日本語 ============ -->
+  <section lang="ja" data-lang="ja" hidden>
+    <h1>プライバシーポリシー</h1>
+    <p class="soft">最終更新：2026年12月22日。確認待ちの草稿です。</p>
+
+    <div class="card">
+      <p><strong>要点：</strong>Own Rome は無料で、広告を表示せず、アカウントも不要で、分析ツールも使いません。情報はあなたのスマートフォンに残ります。経路・時刻・停留所を調べるとき、一部の情報（たとえばあなたが指定した場所）は、データを提供する公的サービスに送られます。詳しくは以下をご覧ください。</p>
+    </div>
+
+    <h2>1. 管理者</h2>
+    <p>Own Rome は無料のオープンソースアプリです（MIT ライセンス、コードは <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>）。データの管理者は Alessandro Saviotti（アプリを開発している Pietro Saviotti の保護者）です。</p><p>データに関するご質問やご請求は <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a> へ。設定の「問題を報告」を使うと、アプリのバージョンと端末の種類を含むメッセージでメールアプリが開きます。あなたが送信した場合にのみ送られます。</p>
+
+    <h2>2. スマートフォンに残るデータ</h2>
+    <p>アプリはスマートフォンのブラウザに次の情報を保存します：お気に入りの停留所と場所、設定（言語、テーマ、段差のない経路）、最後に分かった位置、最近検索した経路、通知を設定した運行と停留所、混雑の匿名報告だけに使うランダムな識別子。これらのデータは、リクエストで使う場合（下記参照）を除き、スマートフォンの外には出ません。ブラウザの設定からいつでも削除できます。</p>
+
+    <h2>3. 位置情報</h2>
+    <p>位置情報を許可すると、アプリは近くの停留所を表示し、現在地からの経路を計算するために使います。位置情報は当方のサーバーに保存されません。経路や停留所の発車時刻を調べるとき、必要な座標がデータを計算するサービスに送られます（4 を参照）。許可はブラウザやスマートフォンの設定からいつでも取り消せます。</p>
+
+    <h2>4. リクエストを受け取る第三者サービス</h2>
+    <ul><li><strong>Transitous</strong>（api.transitous.org）：経路、停留所の時刻、住所検索を計算します。座標と入力した検索文字列を受け取ります。</li><li><strong>Transitland</strong>：一部の路線（COTRAL、Metromare、Roma-Viterbo）の時刻表を提供します。受け取るのは停留所の識別子で、あなたの位置ではありません。</li><li><strong>BusOne</strong>（proxy.busone.app）：COTRAL バスのリアルタイム情報を提供します。個人データを含まないリクエストを受け取ります。</li><li><strong>OpenFreeMap</strong>（OpenStreetMap のデータ）：地図を提供します。表示中の範囲の地図タイルをスマートフォンが要求するため、IP アドレスが OpenFreeMap に届きます。</li></ul><p>これらのサービスにはそれぞれのポリシーがあります。あなたのデータを販売したり、他者と共有したりすることはありません。</p>
+
+    <h2>5. 通知</h2>
+    <p>通知をオンにすると、ブラウザまたはスマートフォンのシステム（Apple または Google）が購読を作成します。当方のサービス（Cloudflare Worker）は、送信に必要な間、購読、通知の時刻、運行の識別子を保持します。お気に入りの停留所の自動通知をオンにすると、選んだ停留所、路線、曜日、時間帯も、あなたの端末のランダムな識別子に紐づけて、オフにするか通知を止めるまで保持します。送信済みの通知と無効になった購読は削除されます。通知は設定からいつでもオフにできます。</p>
+
+    <h2>6. 混雑の報告</h2>
+    <p>バスの混み具合を報告すると、選んだレベルと、ブラウザの識別子を仮名化したもの（あなたの名前にたどれない12文字のコード）を保存します。報告は45分間有効で、その後削除されます。名前、メール、アカウントは求めません。</p>
+
+    <h2>7. ホスティングと技術ログ</h2>
+    <p>サイトは Netlify がホストし、通知は Cloudflare を経由します。これらの事業者は、技術上・セキュリティ上の理由から、IP アドレスやリクエスト時刻などの基本的なデータを、それぞれのポリシーに従って記録します。</p>
+
+    <h2>8. 広告と分析</h2>
+    <p>Own Rome は広告を表示せず、分析や追跡のツールも使いません。第三者の Cookie も使いません。</p>
+
+    <h2>9. 未成年者</h2>
+    <p>このアプリはあらゆる年齢向けで、個人を特定する情報は求めません。未成年者は、親権者の同意があれば利用できます。</p>
+
+    <h2>10. 法的根拠と保存期間</h2>
+    <p>アプリの動作に必要なデータは、あなたの同意（位置情報と通知。撤回できます）と、あなたが求めたサービスを運営する正当な利益に基づいて処理します。スマートフォン上の情報は、削除するまでそこに残ります。その他のデータは上記の期間保存されます。</p>
+
+    <h2>11. あなたの権利</h2>
+    <p>1 の連絡先に書くことで、あなたに関するデータへのアクセス、訂正、削除を求め、処理に異議を唱えることができます。イタリアのデータ保護機関 Garante（<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>）に苦情を申し立てる権利もあります。</p>
+
+    <h2>12. データの所在</h2>
+    <p>Netlify（サイト）、Cloudflare（通知と報告）、GitHub（コード）は、アメリカなど欧州連合の外にもサーバーや拠点があります。これらの移転では、事業者は標準契約条項または GDPR が定めるその他の保護措置を使います。4 のその他のサービスは欧州にあるか、独自の保護措置を持ちます。</p>
+
+    <h2>13. セキュリティ</h2>
+    <p>サイトとリクエストは HTTPS で通信されます。通知は端末ごとにランダムな識別子を使い、サービスは Own Rome のサイトからのリクエストだけを受け付けます。サービスへのアクセスキーは公開コードには含まれません。あなたに関わるデータ侵害が起きた場合は、Garante と関係者への通知義務を検討します。</p>
+
+    <h2>14. 変更</h2>
+    <p>このポリシーを変更する場合は、ページ上部の日付を更新し、重要な変更はアプリでお知らせします。</p>
+  </section>
+
+  <!-- ============ हिन्दी ============ -->
+  <section lang="hi" data-lang="hi" hidden>
+    <h1>गोपनीयता नीति</h1>
+    <p class="soft">अंतिम अपडेट: 22 दिसंबर 2026। ड्राफ़्ट, समीक्षा की प्रतीक्षा में।</p>
+
+    <div class="card">
+      <p><strong>संक्षेप में:</strong> Own Rome मुफ़्त है, विज्ञापन नहीं दिखाता, खाता नहीं माँगता और विश्लेषण के औज़ार इस्तेमाल नहीं करता। आपकी जानकारी आपके फ़ोन में रहती है। जब आप रूट, समय या स्टॉप माँगते हैं, तो कुछ जानकारी (जैसे आपकी बताई लोकेशन) उन सार्वजनिक सेवाओं तक जाती है जो हमें डेटा देती हैं, जैसा नीचे बताया गया है।</p>
+    </div>
+
+    <h2>1. डेटा की ज़िम्मेदारी किसकी है</h2>
+    <p>Own Rome एक मुफ़्त और ओपन-सोर्स ऐप है (MIT लाइसेंस, कोड <a href="https://github.com/pietrosaviotti/own-rome">GitHub</a> पर)। डेटा के प्रसंस्करण के ज़िम्मेदार Alessandro Saviotti हैं (Pietro Saviotti के अभिभावक, जो ऐप बनाते हैं)।</p><p>अपने डेटा के बारे में सवाल या अनुरोध के लिए: <a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>। अगर आप सेटिंग्स में «समस्या बताएँ» इस्तेमाल करते हैं, तो आपका ईमेल ऐप खुलता है, जिसमें ऐप का संस्करण और फ़ोन का प्रकार लिखा होता है: वह तभी जाता है जब आप उसे भेजते हैं।</p>
+
+    <h2>2. जो डेटा आपके फ़ोन में रहता है</h2>
+    <p>ऐप आपके फ़ोन के ब्राउज़र में ये चीज़ें सहेजता है: पसंदीदा स्टॉप और जगहें, सेटिंग्स (भाषा, थीम, बिना सीढ़ी वाले रास्ते), आख़िरी ज्ञात लोकेशन, हाल में खोजे गए रूट, वे सफ़र और स्टॉप जिनके लिए आपने सूचनाएँ चालू की हैं, और भीड़ की गुमनाम रिपोर्ट के लिए ही इस्तेमाल होने वाला एक यादृच्छिक पहचानकर्ता। यह डेटा फ़ोन से बाहर नहीं जाता, सिवाय तब जब आप उसे किसी अनुरोध में इस्तेमाल करें (नीचे देखें)। आप इसे कभी भी ब्राउज़र की सेटिंग्स से मिटा सकते हैं।</p>
+
+    <h2>3. लोकेशन</h2>
+    <p>अगर आप लोकेशन की अनुमति देते हैं, तो ऐप उसे पास के स्टॉप दिखाने और आपकी जगह से रूट निकालने में इस्तेमाल करता है। लोकेशन हमारे किसी सर्वर पर सहेजी नहीं जाती। जब आप रूट या किसी स्टॉप के प्रस्थान माँगते हैं, तो संबंधित निर्देशांक उन सेवाओं को भेजे जाते हैं जो डेटा निकालती हैं (बिंदु 4 देखें)। आप अनुमति कभी भी ब्राउज़र या फ़ोन की सेटिंग्स से वापस ले सकते हैं।</p>
+
+    <h2>4. तीसरे पक्ष की सेवाएँ जो अनुरोध पाती हैं</h2>
+    <ul><li><strong>Transitous</strong> (api.transitous.org): रूट, स्टॉप के समय और पता-खोज निकालती है। उसे निर्देशांक और आपके खोज-शब्द मिलते हैं।</li><li><strong>Transitland</strong>: कुछ लाइनों (COTRAL, Metromare, Roma-Viterbo) की समय-सारणी देती है। उसे स्टॉप के पहचानकर्ता मिलते हैं, आपकी लोकेशन नहीं।</li><li><strong>BusOne</strong> (proxy.busone.app): COTRAL बसों का रीयल-टाइम डेटा देती है। उसे बिना निजी डेटा वाले अनुरोध मिलते हैं।</li><li><strong>OpenFreeMap</strong> (OpenStreetMap का डेटा): नक्शा देती है। आपका फ़ोन उस इलाक़े के नक्शे के टुकड़े माँगता है जो आप देख रहे हैं, इसलिए IP पता OpenFreeMap तक पहुँचता है।</li></ul><p>इन सेवाओं की अपनी नीतियाँ हैं। हम आपका डेटा न बेचते हैं और न किसी और के साथ साझा करते हैं।</p>
+
+    <h2>5. सूचनाएँ</h2>
+    <p>अगर आप सूचनाएँ चालू करते हैं, तो आपका ब्राउज़र या फ़ोन का सिस्टम (Apple या Google) एक सदस्यता बनाता है। हमारी सेवा (एक Cloudflare Worker) सदस्यता, सूचनाओं के समय और सफ़र का पहचानकर्ता उतने समय तक रखती है जितना उन्हें भेजने के लिए ज़रूरी है। अगर आप किसी पसंदीदा स्टॉप के लिए स्वचालित सूचनाएँ चालू करते हैं, तो वह आपके चुने स्टॉप, लाइनें, दिन और घंटे भी, आपके डिवाइस के एक यादृच्छिक पहचानकर्ता से जोड़कर, तब तक रखती है जब तक आप उन्हें बंद न करें या सूचनाएँ बंद न कर दें। भेजी जा चुकी सूचनाएँ और बंद की गई सदस्यताएँ मिटा दी जाती हैं। आप सूचनाएँ कभी भी सेटिंग्स से बंद कर सकते हैं।</p>
+
+    <h2>6. भीड़ की रिपोर्ट</h2>
+    <p>अगर आप बताते हैं कि बस कितनी भरी है, तो हम चुना हुआ स्तर और आपके ब्राउज़र के पहचानकर्ता का छद्मनामी रूप (12 अक्षरों का कोड, जिसे आपके नाम से नहीं जोड़ा जा सकता) सहेजते हैं। रिपोर्ट 45 मिनट मान्य रहती हैं और फिर मिटा दी जाती हैं। हम नाम, ईमेल या खाता नहीं माँगते।</p>
+
+    <h2>7. होस्टिंग और तकनीकी लॉग</h2>
+    <p>साइट Netlify पर होस्ट है और सूचनाएँ Cloudflare से गुज़रती हैं। ये प्रदाता तकनीकी और सुरक्षा कारणों से अपनी नीतियों के अनुसार IP पता और अनुरोध का समय जैसा बुनियादी डेटा दर्ज करते हैं।</p>
+
+    <h2>8. विज्ञापन और विश्लेषण</h2>
+    <p>Own Rome विज्ञापन नहीं दिखाता और विश्लेषण या ट्रैकिंग के औज़ार इस्तेमाल नहीं करता। तीसरे पक्ष की कुकीज़ भी नहीं।</p>
+
+    <h2>9. नाबालिग</h2>
+    <p>ऐप हर उम्र के लिए है और पहचान वाली जानकारी नहीं माँगता। नाबालिग इसे अभिभावक की सहमति से इस्तेमाल कर सकते हैं।</p>
+
+    <h2>10. कानूनी आधार और भंडारण</h2>
+    <p>ऐप चलाने के लिए ज़रूरी डेटा हम आपकी सहमति (लोकेशन और सूचनाएँ, जिसे आप वापस ले सकते हैं) और उस सेवा को चलाने के वैध हित के आधार पर प्रोसेस करते हैं जो आपने माँगी है। फ़ोन की जानकारी तब तक वहीं रहती है जब तक आप उसे न मिटाएँ। बाक़ी डेटा ऊपर बताई अवधि तक रखा जाता है।</p>
+
+    <h2>11. आपके अधिकार</h2>
+    <p>आप बिंदु 1 के संपर्क पर लिखकर अपने बारे में डेटा तक पहुँच, सुधार या मिटाने का अनुरोध कर सकते हैं और प्रसंस्करण पर आपत्ति कर सकते हैं। आपको इटली के डेटा संरक्षण प्राधिकरण Garante में शिकायत करने का भी अधिकार है (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>)।</p>
+
+    <h2>12. डेटा कहाँ है</h2>
+    <p>Netlify (साइट), Cloudflare (सूचनाएँ और रिपोर्ट) और GitHub (कोड) के सर्वर या कार्यालय यूरोपीय संघ के बाहर भी हैं, जैसे अमेरिका में। इन हस्तांतरणों के लिए प्रदाता मानक संविदात्मक खंड या GDPR में दिए अन्य सुरक्षा उपाय इस्तेमाल करते हैं। बिंदु 4 की बाक़ी सेवाएँ यूरोप में हैं या उनके अपने सुरक्षा उपाय हैं।</p>
+
+    <h2>13. सुरक्षा</h2>
+    <p>साइट और अनुरोध HTTPS से जाते हैं। सूचनाएँ हर डिवाइस के लिए एक यादृच्छिक पहचानकर्ता इस्तेमाल करती हैं, और सेवा केवल Own Rome की साइट से अनुरोध स्वीकार करती है। सेवाओं की एक्सेस कुंजियाँ सार्वजनिक कोड में नहीं हैं। अगर आपसे जुड़ा कोई निजी डेटा उल्लंघन होता है, तो हम Garante और संबंधित लोगों को सूचित करने की बाध्यता का आकलन करेंगे।</p>
+
+    <h2>14. बदलाव</h2>
+    <p>अगर हम इस नीति में बदलाव करते हैं, तो पेज के ऊपर की तारीख़ अपडेट करते हैं और बड़े बदलावों की सूचना ऐप में देते हैं।</p>
+  </section>
+
 </main>
+<script>
+  (function () {
+    var LABELS = {"it":{"back":"← Torna a Own Rome","title":"Privacy — Own Rome","desc":"Informativa sulla privacy di Own Rome: quali dati usa l'app e perché."},"en":{"back":"← Back to Own Rome","title":"Privacy — Own Rome","desc":"Own Rome privacy policy: what data the app uses and why."},"es":{"back":"← Volver a Own Rome","title":"Privacidad — Own Rome","desc":"Política de privacidad de Own Rome: qué datos usa la app y por qué."},"fr":{"back":"← Retour à Own Rome","title":"Confidentialité — Own Rome","desc":"Politique de confidentialité d’Own Rome : quelles données l’appli utilise et pourquoi."},"de":{"back":"← Zurück zu Own Rome","title":"Datenschutz — Own Rome","desc":"Datenschutzerklärung von Own Rome: welche Daten die App nutzt und warum."},"pt":{"back":"← Voltar à Own Rome","title":"Privacidade — Own Rome","desc":"Política de privacidade da Own Rome: que dados a app usa e porquê."},"ro":{"back":"← Înapoi la Own Rome","title":"Confidențialitate — Own Rome","desc":"Politica de confidențialitate Own Rome: ce date folosește aplicația și de ce."},"ru":{"back":"← Назад в Own Rome","title":"Конфиденциальность — Own Rome","desc":"Политика конфиденциальности Own Rome: какие данные использует приложение и зачем."},"zh":{"back":"← 返回 Own Rome","title":"隐私 — Own Rome","desc":"Own Rome 隐私政策：应用使用哪些数据以及原因。"},"ja":{"back":"← Own Rome に戻る","title":"プライバシー — Own Rome","desc":"Own Rome のプライバシーポリシー：アプリが使うデータとその理由。"},"hi":{"back":"← Own Rome पर वापस","title":"गोपनीयता — Own Rome","desc":"Own Rome की गोपनीयता नीति: ऐप कौन-सा डेटा इस्तेमाल करता है और क्यों।"}};
+    var CODES = ["it","en","es","fr","de","pt","ro","ru","zh","ja","hi"];
+    var KEY = "roma-mobility-web/lang"; // la stessa lingua scelta nell'app
+    function pick() {
+      var asked = new URLSearchParams(location.search).get("lang");
+      if (asked && CODES.indexOf(asked) !== -1) return asked;
+      try {
+        var saved = JSON.parse(localStorage.getItem(KEY));
+        if (saved && CODES.indexOf(saved) !== -1) return saved;
+      } catch (error) { /* senza memoria si passa alla lingua del telefono */ }
+      var preferred = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      for (var i = 0; i < preferred.length; i += 1) {
+        var code = String(preferred[i] || "").slice(0, 2).toLowerCase();
+        if (CODES.indexOf(code) !== -1) return code;
+      }
+      return "it";
+    }
+    function show(code) {
+      document.querySelectorAll("section[data-lang]").forEach(function (s) { s.hidden = s.getAttribute("data-lang") !== code; });
+      document.querySelectorAll("[data-pick]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === code)); });
+      document.documentElement.lang = code;
+      document.title = LABELS[code].title;
+      document.getElementById("back").textContent = LABELS[code].back;
+      var meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute("content", LABELS[code].desc);
+    }
+    document.querySelectorAll("[data-pick]").forEach(function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-pick")); window.scrollTo(0, 0); });
+    });
+    show(pick());
+  })();
+</script>
 </body>
 </html>

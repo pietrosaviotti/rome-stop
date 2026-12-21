@@ -598,3 +598,5 @@
 597|Avisos automáticos más claros: un resumen muestra lo que elegiste y la hora que escribes ya no vuelve a la anterior.
 598|Nuevo logotipo: el Coliseo dentro de la circunvalación, con los colores de las líneas.
 599|Favoritos y ajustes traídos desde la dirección antigua.
+600|Las hojas se abren a cualquier altura: arrástralas y se quedan donde las sueltas, y debajo ya no se ve el mapa.
+601|La política de privacidad ya está en todos los idiomas de la app.

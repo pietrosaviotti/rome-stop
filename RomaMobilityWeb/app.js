@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-3";
+const APP_VERSION = "2026.12.22-4";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-4",
+    items: [
+      "Le schede si aprono a qualsiasi altezza: trascinale e restano dove le lasci, e sotto non si vede più la mappa.",
+      "L’informativa sulla privacy è ora in tutte le lingue dell’app.",
+    ],
+  },
   {
     version: "2026.12.22-3",
     items: [
@@ -1891,7 +1898,7 @@ function openStop(stop, options = {}) {
   currentRows = [];
   tripToken += 1;
 
-  $("#sheet-stop").hidden = false;
+  sheetShow();
   $("#panel-departures").hidden = false;
   $("#panel-trip").hidden = true;
   $("#sheet-title").textContent = stop.name;
@@ -1924,61 +1931,240 @@ function revealStop(stop) {
   }
 }
 
-// La scheda ha due altezze: a meta' (si vede ancora la mappa) e quasi tutto schermo. Si trascina la maniglia;
-// un tocco (o Invio da tastiera) la alza o l'abbassa, per chi non puo' trascinare; trascinata in basso a meta' chiude.
+// La scheda della fermata ha un'altezza LIBERA: la lasci dove vuoi, fra "mezza" e "tutta". Se la lasci molto vicino al
+// massimo, si porta al massimo; se la butti in basso con slancio, si chiude. Regole (da "Designing Fluid Interfaces"):
+//  - segue il dito 1:1, e riparte da dove si trova adesso anche se stava ancora muovendosi;
+//  - al rilascio la velocita' del dito passa alla molla, e si guarda dove arriverebbe con lo slancio (proiezione);
+//  - oltre il massimo oppone resistenza (effetto elastico), mai uno spazio vuoto: la scheda e' alta quanto il massimo e
+//    si sposta con una trasformazione, quindi sotto non si vede mai la mappa;
+//  - il contenuto scorre da solo solo a scheda tutta aperta; da aperta a meta' si trascina la scheda anche dalla lista.
+const sheetUi = { v: 0, max: 0, anim: 0, target: 0, drag: null, closing: false, noClickUntil: 0 };
+
+const rubberband = (over, dimension, constant = 0.55) => (over * dimension * constant) / (dimension + constant * Math.abs(over));
+const projectMomentum = (velocity, rate = 0.998) => ((velocity / 1000) * rate) / (1 - rate); // px/s -> px
+
+function sheetMetrics() {
+  const body = $("#sheet-stop .sheet-body");
+  const max = body.offsetHeight || Math.min(window.innerHeight * 0.93, 800);
+  const half = Math.min(Math.min(window.innerHeight * 0.64, 580), max);
+  const min = Math.min(half, Math.max(200, window.innerHeight * 0.3));
+  return { max, half, min };
+}
+
+// v = altezza visibile in pixel (0 = chiusa, max = tutta aperta).
+function sheetApply(v) {
+  const sheet = $("#sheet-stop");
+  sheetUi.v = v;
+  sheet.querySelector(".sheet-body").style.transform = "translateY(" + (sheetUi.max - v) + "px)";
+  const full = v >= sheetUi.max - 1;
+  if (sheet.classList.contains("is-full") !== full) {
+    sheet.classList.toggle("is-full", full);
+    $("#sheet-grab").setAttribute("aria-expanded", String(full));
+  }
+}
+
+// Molla con smorzamento critico (nessun rimbalzo); con un colpo di dito ("flick") un filo di rimbalzo, come i fogli di iOS.
+function sheetSpring(target, velocity, done, damping = 1, response = 0.34) {
+  cancelAnimationFrame(sheetUi.anim);
+  sheetUi.target = target;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sheetApply(target);
+    if (done) done();
+    return;
+  }
+  const omega = (2 * Math.PI) / response;
+  let x = sheetUi.v - target;
+  let speed = velocity;
+  let last = performance.now();
+  const step = (now) => {
+    const dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    speed += (-omega * omega * x - 2 * damping * omega * speed) * dt;
+    x += speed * dt;
+    if (Math.abs(x) < 0.4 && Math.abs(speed) < 8) {
+      sheetUi.anim = 0;
+      sheetApply(target);
+      if (done) done();
+      return;
+    }
+    sheetApply(target + x);
+    sheetUi.anim = requestAnimationFrame(step);
+  };
+  sheetUi.anim = requestAnimationFrame(step);
+}
+
+// Apre la scheda (o, se era gia' aperta o stava chiudendosi, la riprende da dov'e').
+function sheetShow() {
+  const sheet = $("#sheet-stop");
+  const wasHidden = sheet.hidden;
+  const wasClosing = sheetUi.closing;
+  sheetUi.closing = false;
+  sheet.hidden = false;
+  const m = sheetMetrics();
+  sheetUi.max = m.max;
+  if (wasHidden) {
+    sheetApply(0);
+    sheetSpring(m.half, 0, null, 1, 0.38);
+  } else if (wasClosing) {
+    sheetSpring(m.half, 0, null, 1, 0.38); // stava chiudendosi: si ferma e torna su
+  }
+}
+
+function closeSheet() {
+  state.openStop = null;
+  tripToken += 1;
+  stopAutoRefresh();
+  const sheet = $("#sheet-stop");
+  if (sheet.hidden || sheetUi.closing) return;
+  sheetUi.closing = true;
+  sheetSpring(0, -300, () => {
+    if (!sheetUi.closing) return;
+    sheetUi.closing = false;
+    sheet.hidden = true;
+    sheet.classList.remove("is-full");
+    $("#sheet-grab").setAttribute("aria-expanded", "false");
+    sheetUi.v = 0;
+  }, 1, 0.3);
+}
+
 function wireSheetDrag() {
   const sheet = $("#sheet-stop");
   const body = sheet.querySelector(".sheet-body");
   const grab = $("#sheet-grab");
-  let drag = null;
-  const setFull = (full) => {
-    sheet.classList.toggle("is-full", full);
-    grab.setAttribute("aria-expanded", String(full));
-  };
-  const reset = () => {
-    drag = null;
-    sheet.classList.remove("is-dragging");
-    body.style.translate = "";
-  };
-  grab.addEventListener("pointerdown", (event) => {
-    drag = { y: event.clientY, t: performance.now(), full: sheet.classList.contains("is-full"), moved: 0 };
+  // Maniglia, testata e titolo della corsa: da qui si trascina sempre, anche a scheda piena.
+  const chrome = (el) => Boolean(el.closest("#sheet-grab, .sheet-head, .trip-title"));
+  const scroller = () => body.querySelector(".panel:not([hidden]) .departures, .panel:not([hidden]) .trip-stops");
+
+  const begin = (id, x, y, options) => {
+    cancelAnimationFrame(sheetUi.anim);
+    sheetUi.anim = 0;
+    const m = sheetMetrics();
+    sheetUi.max = m.max;
+    sheetUi.drag = { id, x0: x, y0: y, v0: sheetUi.v, m, samples: [{ y, t: performance.now() }], moved: false, captured: false, ...options };
     sheet.classList.add("is-dragging");
-    grab.setPointerCapture(event.pointerId);
-  });
-  grab.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    const dy = event.clientY - drag.y;
-    drag.moved = Math.max(drag.moved, Math.abs(dy));
-    // In giu' la scheda segue il dito; in su, se e' gia' alta, oppone resistenza.
-    body.style.translate = "0 " + (dy > 0 ? dy : drag.full ? dy * 0.2 : dy * 0.35) + "px";
-  });
-  grab.addEventListener("pointerup", (event) => {
-    if (!drag) return;
-    const dy = event.clientY - drag.y;
-    const speed = dy / Math.max(1, performance.now() - drag.t);
-    const { full, moved } = drag;
-    reset();
-    if (moved < 6) return setFull(!full);
-    if (dy < -40 || speed < -0.5) setFull(true);
-    else if (dy > 40 || speed > 0.5) {
-      if (full) setFull(false);
-      else closeSheet();
+  };
+  const move = (y) => {
+    const d = sheetUi.drag;
+    let v = d.v0 + (d.y0 - y);
+    if (v > d.m.max) v = d.m.max + rubberband(v - d.m.max, d.m.max);
+    if (Math.abs(y - d.y0) > 3) d.moved = true;
+    sheetApply(v);
+    d.samples.push({ y, t: performance.now() });
+    if (d.samples.length > 6) d.samples.shift();
+  };
+  const end = () => {
+    const d = sheetUi.drag;
+    if (!d) return;
+    sheetUi.drag = null;
+    sheet.classList.remove("is-dragging");
+    const { max, min, half } = d.m;
+    if (!d.moved) {
+      // Un tocco: sulla maniglia alza o abbassa; altrove la scheda, se era stata fermata a meta' corsa, riprende il suo moto.
+      if (d.fromGrab) sheetSpring(sheetUi.v >= max - 1 ? half : max, 0);
+      else if (Math.abs(sheetUi.v - sheetUi.target) > 1) sheetSpring(sheetUi.target, 0);
+      return;
     }
+    sheetUi.noClickUntil = performance.now() + 80; // il rilascio non deve contare come tocco su una riga
+    const first = d.samples[0];
+    const last = d.samples[d.samples.length - 1];
+    let velocity = last.t > first.t ? ((first.y - last.y) / (last.t - first.t)) * 1000 : 0; // px/s, positivo = verso l'alto
+    // Se il dito si e' fermato prima di staccarsi non c'e' slancio: la scheda resta dove l'hai lasciata.
+    if (performance.now() - last.t > 90) velocity = 0;
+    const projected = sheetUi.v + projectMomentum(velocity);
+    if (projected < min * 0.72) return closeSheet();
+    let target = Math.min(max, Math.max(min, projected));
+    // Molto vicino al massimo: va al massimo. Altrimenti resta dove l'ha lasciata l'utente.
+    if (target > max - Math.max(40, (max - min) * 0.1)) target = max;
+    sheetSpring(target, velocity, null, Math.abs(velocity) > 600 ? 0.86 : 1, 0.34);
+  };
+
+  // --- dito (a scheda non piena), mouse e penna: Pointer Events ---
+  body.addEventListener("pointerdown", (event) => {
+    if (event.button > 0 || event.target.closest("input, select, textarea")) return;
+    const fromChrome = chrome(event.target);
+    // Con la scheda tutta aperta la lista scorre da sola (o ha la sua barra): solo maniglia e testata trascinano. Col dito, tirando
+    // giu' la lista quando e' in cima, ci pensano gli eventi "touch" qui sotto.
+    if (sheetUi.v >= sheetUi.max - 1 && !fromChrome) return;
+    begin(event.pointerId, event.clientX, event.clientY, { fromGrab: event.target.closest("#sheet-grab") !== null });
   });
-  grab.addEventListener("pointercancel", reset);
+  body.addEventListener("pointermove", (event) => {
+    const d = sheetUi.drag;
+    if (!d || d.touchSource || event.pointerId !== d.id) return;
+    if (!d.captured) {
+      const dx = event.clientX - d.x0;
+      const dy = event.clientY - d.y0;
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.4) {
+        // Movimento in orizzontale: non e' per noi. Si lascia tutto com'era.
+        sheetUi.drag = null;
+        sheet.classList.remove("is-dragging");
+        if (Math.abs(sheetUi.v - sheetUi.target) > 1) sheetSpring(sheetUi.target, 0);
+        return;
+      }
+      d.captured = true;
+      d.y0 = event.clientY; // si parte da qui: niente scatto dei primi pixel
+      d.samples = [{ y: event.clientY, t: performance.now() }];
+      try { body.setPointerCapture(event.pointerId); } catch (error) { /* gia' rilasciato */ }
+    }
+    move(event.clientY);
+  });
+  const release = (event) => {
+    const d = sheetUi.drag;
+    if (!d || d.touchSource || (event && event.pointerId !== d.id)) return;
+    if (!d.captured) { d.moved = false; }
+    end();
+  };
+  body.addEventListener("pointerup", release);
+  body.addEventListener("pointercancel", release);
+
+  // --- dito a scheda tutta aperta: tirando giu' la lista quando e' in cima, scende la scheda ---
+  let touch = null;
+  body.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) { touch = null; return; }
+    const list = scroller();
+    touch = { y: event.touches[0].clientY, atTop: !list || list.scrollTop <= 0, active: false };
+  }, { passive: true });
+  body.addEventListener("touchmove", (event) => {
+    if (!touch || event.touches.length !== 1) return;
+    const y = event.touches[0].clientY;
+    if (!touch.active) {
+      if (sheetUi.v < sheetUi.max - 1 || !touch.atTop || chrome(event.target) || y - touch.y < 8) return;
+      touch.active = true;
+      begin(-1, event.touches[0].clientX, y, { touchSource: true, captured: true });
+    }
+    if (event.cancelable) event.preventDefault();
+    move(y);
+  }, { passive: false });
+  const touchEnd = () => {
+    if (touch && touch.active) end();
+    touch = null;
+  };
+  body.addEventListener("touchend", touchEnd);
+  body.addEventListener("touchcancel", touchEnd);
+
+  // Dopo un trascinamento il "clic" che il browser manda al rilascio non deve aprire la riga sotto il dito.
+  body.addEventListener("click", (event) => {
+    if (performance.now() < sheetUi.noClickUntil) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }, true);
+
   // Da tastiera o lettore di schermo il clic arriva senza movimento (detail 0).
   grab.addEventListener("click", (event) => {
-    if (event.detail === 0) setFull(!sheet.classList.contains("is-full"));
+    if (event.detail !== 0) return;
+    const m = sheetMetrics();
+    sheetUi.max = m.max;
+    sheetSpring(sheetUi.v >= m.max - 1 ? m.half : m.max, 0);
   });
-}
 
-function closeSheet() {
-  $("#sheet-stop").classList.remove("is-full");
-  $("#sheet-grab").setAttribute("aria-expanded", "false");
-  $("#sheet-stop").hidden = true;
-  state.openStop = null;
-  tripToken += 1;
-  stopAutoRefresh();
+  // Se cambia lo schermo (rotazione, barra del browser) l'altezza visibile mantiene la stessa proporzione.
+  window.addEventListener("resize", () => {
+    if (sheet.hidden || !sheetUi.max) return;
+    const ratio = sheetUi.v / sheetUi.max;
+    sheetUi.max = sheetMetrics().max;
+    sheetApply(ratio * sheetUi.max);
+  });
 }
 
 function setFavoriteButton(on) {
@@ -2594,6 +2780,10 @@ function watchForUpdates() {
 
 function wireEvents() {
   wireSheetDrag();
+  wireModalSheet($("#news-sheet"), closeNews);
+  wireModalSheet($("#install-sheet"), closeInstall);
+  wireModalSheet($("#time-sheet"), () => { $("#time-sheet").hidden = true; });
+  wireRouteSheetDrag();
   wireInstall();
   wireAlertsPage();
   wireTour();
@@ -4045,6 +4235,7 @@ function renderPlan() {
 /* ---------------- percorso sulla mappa ---------------- */
 
 function clearRoute() {
+  $("#view-map").style.removeProperty("--route-h");
   if (nav.routeLayer) nav.routeLayer.remove();
   nav.routeLayer = null;
   nav.shown = null;
@@ -4055,6 +4246,52 @@ function clearRoute() {
   $("#btn-gps").hidden = false;
   $("#btn-fleet").hidden = false;
   refreshMarkers();
+}
+
+// Scheda del percorso: la maniglia in alto la alza o l'abbassa a piacere (da un terzo a quasi tutto lo schermo); la mappa
+// sopra occupa lo spazio che resta. Molto vicino al massimo scatta al massimo.
+function wireRouteSheetDrag() {
+  const sheet = $("#route-sheet");
+  const view = $("#view-map");
+  const handle = sheet && sheet.querySelector(".route-grab");
+  if (!handle) return;
+  let d = null;
+  const bounds = () => {
+    const h = view.clientHeight;
+    return { h, min: Math.round(h * 0.28), max: Math.round(h * 0.88) };
+  };
+  const set = (px) => view.style.setProperty("--route-h", Math.round(px) + "px");
+  const down = (event) => {
+    if (event.button > 0 || event.target.closest("button")) return;
+    const b = bounds();
+    d = { id: event.pointerId, y0: event.clientY, h0: sheet.offsetHeight, b };
+    handle.setPointerCapture?.(event.pointerId);
+    sheet.classList.add("is-dragging");
+  };
+  const moveFn = (event) => {
+    if (!d || event.pointerId !== d.id) return;
+    let h = d.h0 + (d.y0 - event.clientY);
+    if (h > d.b.max) h = d.b.max + rubberband(h - d.b.max, d.b.max);
+    if (h < d.b.min) h = d.b.min - rubberband(d.b.min - h, d.b.max);
+    set(h);
+  };
+  const up = () => {
+    if (!d) return;
+    const { b } = d;
+    d = null;
+    sheet.classList.remove("is-dragging");
+    let h = sheet.offsetHeight;
+    h = Math.min(b.max, Math.max(b.min, h));
+    if (h > b.max - Math.max(40, (b.max - b.min) * 0.1)) h = b.max;
+    set(h);
+    window.setTimeout(() => map && map.invalidateSize(), 0);
+  };
+  [handle, sheet.querySelector(".route-sheet-head")].forEach((el) => {
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", moveFn);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  });
 }
 
 function drawRoute(itinerary) {
@@ -5518,6 +5755,78 @@ function springTo(element, from, to, velocity, done) {
   };
   cancelAnimationFrame(element._spring);
   element._spring = requestAnimationFrame(step);
+}
+
+// Schede a comparsa dal basso con sfondo scuro (novita', installazione, "quando vuoi viaggiare"): si afferrano dalla maniglia o dalla
+// parte alta e seguono il dito; lasciate in basso o con slancio si chiudono, altrimenti la molla le riporta su. Mai spazio vuoto
+// sotto (vedi .sheet-body::after nel foglio di stile).
+function wireModalSheet(sheet, close) {
+  if (!sheet) return;
+  const body = sheet.querySelector(".sheet-body");
+  const backdrop = sheet.querySelector(".sheet-backdrop");
+  let d = null;
+  const apply = (y) => {
+    body.style.transform = y ? "translateY(" + y + "px)" : "";
+    if (backdrop) backdrop.style.opacity = y > 0 ? String(Math.max(0, 1 - y / Math.max(1, body.offsetHeight))) : "";
+  };
+  const reset = () => { body.style.transform = ""; if (backdrop) backdrop.style.opacity = ""; };
+  body.addEventListener("pointerdown", (event) => {
+    if (event.button > 0 || event.target.closest("button, a, input, select, textarea, [role=spinbutton]")) return;
+    // Solo dalla maniglia e dalla fascia alta: nel resto della scheda il dito serve a scorrere e a scegliere.
+    if (event.clientY - body.getBoundingClientRect().top > 72) return;
+    cancelAnimationFrame(body._spring);
+    const match = /translateY\((-?[\d.]+)px\)/.exec(body.style.transform || "");
+    const offset = match ? Number(match[1]) : 0;
+    d = { id: event.pointerId, y0: event.clientY - offset, samples: [{ y: event.clientY, t: event.timeStamp }], offset, captured: false, x0: event.clientX };
+  });
+  body.addEventListener("pointermove", (event) => {
+    if (!d || event.pointerId !== d.id) return;
+    if (!d.captured) {
+      if (Math.hypot(event.clientX - d.x0, event.clientY - d.y0 - d.offset) < 8) return;
+      d.captured = true;
+      try { body.setPointerCapture(event.pointerId); } catch (error) { /* rilasciato */ }
+    }
+    let y = event.clientY - d.y0;
+    if (y < 0) y = -rubberband(-y, 120); // verso l'alto non c'e' niente: opposizione crescente
+    d.offset = y;
+    apply(y);
+    d.samples.push({ y: event.clientY, t: event.timeStamp });
+    if (d.samples.length > 5) d.samples.shift();
+  });
+  const release = () => {
+    if (!d) return;
+    const state_ = d;
+    d = null;
+    if (!state_.captured) return;
+    const first = state_.samples[0];
+    const last = state_.samples[state_.samples.length - 1];
+    let velocity = last.t > first.t ? ((last.y - first.y) / (last.t - first.t)) * 1000 : 0; // px/s, positivo = verso il basso
+    if (performance.now() - last.t > 90) velocity = 0; // dito fermo prima di staccarsi: nessuno slancio
+    const height = body.offsetHeight;
+    const projected = state_.offset + projectMomentum(velocity);
+    const follow = (y) => { body.style.transform = y ? "translateY(" + y + "px)" : ""; if (backdrop) backdrop.style.opacity = y > 0 ? String(Math.max(0, 1 - y / height)) : ""; };
+    const spring = (from, to, speed, done) => {
+      const omega = (2 * Math.PI) / 0.32;
+      let x = from - to;
+      let v = speed;
+      let prev = performance.now();
+      const step = (now) => {
+        const dt = Math.min(0.032, (now - prev) / 1000);
+        prev = now;
+        v += (-omega * omega * x - 2 * omega * v) * dt;
+        x += v * dt;
+        if (Math.abs(x) < 0.5 && Math.abs(v) < 5) { follow(to); if (done) done(); return; }
+        follow(to + x);
+        body._spring = requestAnimationFrame(step);
+      };
+      cancelAnimationFrame(body._spring);
+      body._spring = requestAnimationFrame(step);
+    };
+    if (projected > height * 0.4) spring(state_.offset, height + 40, velocity, () => { close(); reset(); });
+    else spring(state_.offset, 0, velocity, reset);
+  };
+  body.addEventListener("pointerup", release);
+  body.addEventListener("pointercancel", release);
 }
 
 function wireCardDrag(card) {

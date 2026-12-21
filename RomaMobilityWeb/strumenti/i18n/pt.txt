@@ -598,3 +598,5 @@
 597|Avisos automáticos mais claros: um resumo mostra o que escolheste e a hora que escreves já não volta à anterior.
 598|Novo logótipo: o Coliseu dentro da circular, com as cores das linhas.
 599|Favoritos e definições trazidos do endereço antigo.
+600|As folhas abrem a qualquer altura: arrasta-as e ficam onde as largas, e por baixo já não se vê o mapa.
+601|A política de privacidade está agora em todos os idiomas da app.

@@ -599,3 +599,5 @@
 597|Clearer automatic alerts: a summary shows what you chose, and the time you type no longer goes back to the previous one.
 598|New logo: the Colosseum inside the ring road, in the colours of the lines.
 599|Favourites and settings brought over from the old address.
+600|Sheets open to any height: drag them and they stay where you leave them, and the map no longer shows underneath.
+601|The privacy policy is now in all the app’s languages.

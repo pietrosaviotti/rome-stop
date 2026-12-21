@@ -598,3 +598,5 @@
 597|Alerte automate mai clare: un rezumat arată ce ai ales, iar ora scrisă nu mai revine la cea de dinainte.
 598|Siglă nouă: Colosseumul în interiorul șoselei de centură, în culorile liniilor.
 599|Favoritele și setările au fost aduse de la adresa veche.
+600|Panourile se deschid la orice înălțime: trage-le și rămân unde le lași, iar dedesubt nu se mai vede harta.
+601|Politica de confidențialitate este acum în toate limbile aplicației.
