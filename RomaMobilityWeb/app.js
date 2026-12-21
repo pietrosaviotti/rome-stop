@@ -41,10 +41,16 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.21-3";
+const APP_VERSION = "2026.12.22-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-1",
+    items: [
+      "Nuova mappa vettoriale, più nitida: ruotala con due dita e tocca la bussola per riportare il Nord in alto.",
+    ],
+  },
   {
     version: "2026.12.21-3",
     items: [
@@ -1156,12 +1162,12 @@ const CELL = 0.01;
 // Le tessere restano quelle libere di OpenStreetMap; il tema cambia solo come vengono rese,
 // smorzate sul chiaro e scurite sullo scuro, cosi' i pallini colorati delle fermate risaltano.
 // Mappa calma: colori spenti, cosi' fermate, linee e percorsi sono le cose che si vedono.
-const LIGHT_TILES = "saturate(0.26) brightness(1.05) contrast(0.9)";
-const DARK_TILES = "invert(1) hue-rotate(188deg) saturate(0.42) brightness(0.84) contrast(0.88)";
+const LIGHT_TILES = "none";
+const DARK_TILES = "invert(1) hue-rotate(188deg) saturate(0.55) brightness(0.8) contrast(0.92)";
 
 function applyTiles() {
-  const pane = document.querySelector(".leaflet-tile-pane");
-  if (pane) pane.style.filter = darkNow() ? DARK_TILES : LIGHT_TILES;
+  const canvas = map && map._ml ? map._ml.getCanvas() : null;
+  if (canvas) canvas.style.filter = darkNow() ? DARK_TILES : LIGHT_TILES;
 }
 
 function cellKey(lat, lon) {
@@ -1378,7 +1384,7 @@ async function refreshVehicles() {
   list.filter((vehicle) => bounds.contains([vehicle.lat, vehicle.lon])).forEach((vehicle) => {
     const icon = L.divIcon({
       className: "vehicle-icon",
-      html: '<span class="vehicle-arrow" style="transform:rotate(' + Math.round(vehicle.bearing) + 'deg)"></span><span class="vehicle-label">' + escapeHtml(vehicle.line || "COTRAL") + "</span>",
+      html: '<span class="vehicle-arrow" data-bearing="' + Math.round(vehicle.bearing) + '" style="transform:rotate(' + Math.round(vehicle.bearing - map.getBearing()) + 'deg)"></span><span class="vehicle-label">' + escapeHtml(vehicle.line || "COTRAL") + "</span>",
       iconSize: null,
     });
     L.marker([vehicle.lat, vehicle.lon], { icon, keyboard: false, zIndexOffset: 500 })
@@ -1397,13 +1403,10 @@ function initMap() {
   // Si riparte da dove eri l'ultima volta: la mappa e' subito sulle tue fermate, anche prima del GPS.
   const last = readStorage(STORAGE.lastPosition, null);
   const start = last && Number.isFinite(last.lat) ? [last.lat, last.lon] : [ROME.lat, ROME.lon];
-  map = L.map("map", { preferCanvas: true, zoomControl: false, attributionControl: true }).setView(start, last ? 16 : 13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    crossOrigin: true, // con CORS il Service Worker puo' tenere le tessere gia' viste (riapri l'app e la mappa c'e' subito)
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  // Mappa vettoriale OpenFreeMap (dati OpenStreetMap) disegnata da MapLibre: si ruota con due dita (vedi map-adapter.js).
+  map = L.map("map").setView(start, last ? 16 : 13);
   applyTiles();
+  wireCompass();
   markerLayer = L.layerGroup().addTo(map);
   vehicleLayer = L.layerGroup().addTo(map);
   map.on("moveend zoomend", refreshMarkers);
@@ -1411,6 +1414,21 @@ function initMap() {
   startVehicles();
   if (last) state.position = { lat: last.lat, lon: last.lon };
   refreshMarkers();
+}
+
+function wireCompass() {
+  const button = $("#btn-compass");
+  if (!button || !map) return;
+  const needle = button.querySelector("svg");
+  const update = () => {
+    const bearing = map.getBearing();
+    const turned = Math.abs(bearing) > 0.5;
+    button.hidden = !turned;
+    if (turned && needle) needle.style.transform = "rotate(" + -bearing + "deg)";
+  };
+  map.on("rotate", update);
+  button.addEventListener("click", () => map.resetNorth());
+  update();
 }
 
 function centerMap(lat, lon, zoom) {
@@ -1880,9 +1898,7 @@ function openStop(stop, options = {}) {
 // Porta il punto nella parte alta della mappa (quella che la scheda a meta' altezza lascia libera).
 function centerAbove(lat, lon, zoom) {
   if (!map) return;
-  const size = map.getSize();
-  const target = map.project([lat, lon], zoom).add([0, size.y * 0.26]);
-  map.setView(map.unproject(target, zoom), zoom, { animate: true });
+  map.centerAbove([lat, lon], zoom, 0.26);
 }
 
 function revealStop(stop) {
@@ -5197,7 +5213,10 @@ function moveFleet() {
     }
     marker.segment = segment;
     const arrow = marker.getElement() && marker.getElement().querySelector(".fleet-arrow");
-    if (arrow) arrow.style.transform = "rotate(" + Math.round(where.bearing) + "deg)";
+    if (arrow) {
+      arrow.dataset.bearing = String(Math.round(where.bearing));
+      arrow.style.transform = "rotate(" + Math.round(where.bearing - map.getBearing()) + "deg)";
+    }
   });
   fleet.markers.forEach((marker, tripId) => {
     if (!seen.has(tripId)) {

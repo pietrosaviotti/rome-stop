@@ -538,7 +538,7 @@
 537|Cu steluța regăsești imediat stații, locuri și trasee.
 538|Locația ta
 539|Servește la afișarea stațiilor apropiate și a traseelor de unde ești.
-540|Aplicația nu îți salvează locația pe un server al ei. Pentru hartă, orare și trasee întreabă servicii publice (OpenStreetMap, Transitous, Transitland) despre zonele, stațiile și punctele din jurul tău.
+540|Aplicația nu îți salvează locația pe un server al ei. Pentru hartă, orare și trasee întreabă servicii publice (OpenFreeMap, OpenStreetMap, Transitous, Transitland) despre zonele, stațiile și punctele din jurul tău.
 541|Partajează locația
 542|Locația este activă.
 543|Nu am primit locația: o poți activa mai târziu cu butonul din dreapta jos de pe hartă.
@@ -558,3 +558,5 @@
 557|Sursele datelor
 558|Aplicația se numește acum Own Rome, cu o siglă nouă.
 559|Pe hartă, de aproape, fiecare stație arată vehiculul care trece pe acolo: autobuz, tramvai, metrou sau tren.
+560|Readu nordul în sus
+561|Hartă vectorială nouă, mai clară: rotește-o cu două degete și atinge busola ca să readuci nordul în sus.

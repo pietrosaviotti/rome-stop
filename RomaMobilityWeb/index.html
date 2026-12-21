@@ -45,8 +45,8 @@
     <link rel="manifest" href="manifest.webmanifest" />
 
     <!-- Caratteri di sistema (SF su iPhone): niente font da scaricare, quindi niente attesa e niente richieste a Google. -->
-    <!-- Leaflet 1.9.4 e' una copia locale (stessi byte della versione di cdnjs): una richiesta in meno verso un altro sito. -->
-    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <!-- MapLibre GL JS 5.24.2 (BSD-3) e' una copia locale: una richiesta in meno verso un altro sito. -->
+    <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="preload" href="data/fermate-roma.json" as="fetch" crossorigin="anonymous" />
   </head>
@@ -183,6 +183,9 @@
         </section>
         <button id="btn-fleet" class="fab fab-fleet" type="button" aria-label="Mezzi in tempo reale" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2.5" /><path d="M5 12.5h14M8.5 20.5v-2.5M15.5 20.5v-2.5" /><path d="M8.5 4.2a5 5 0 0 1 7 0M10.3 5.8a2.4 2.4 0 0 1 3.4 0" /></svg>
+        </button>
+        <button id="btn-compass" class="fab fab-compass" type="button" aria-label="Riporta il Nord in alto" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 15.6 12H8.4Z" class="needle-n" /><path d="M12 21.2 8.4 12h7.2Z" class="needle-s" /></svg>
         </button>
         <button id="btn-gps" class="fab" type="button" aria-label="Centra sulla mia posizione">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -352,7 +355,7 @@
           <p class="source">Numeri civici di Roma dall’<a href="https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/" target="_blank" rel="noopener">archivio nazionale ANNCSU</a> (Agenzia delle Entrate e Istat, licenza CC BY 4.0).</p>
           <p class="source">Tempo reale COTRAL: <a href="https://busone.app" target="_blank" rel="noopener">BusOne</a> e COTRAL S.p.A. / Regione Lazio.</p>
           <p class="source">Luoghi, negozi e vie dei dintorni: © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</p>
-          <p class="source">Percorsi calcolati con <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> e mappe di OpenStreetMap.</p>
+          <p class="source">Percorsi calcolati con <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>. Mappa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> e <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>.</p>
         </section>
 
         <p class="credit">Fatto da Pietro Saviotti con i dati aperti di ATAC, COTRAL e Transitland.</p>
@@ -414,7 +417,7 @@
           <span class="tour-hero" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
           <h2 tabindex="-1">La tua posizione</h2>
           <p>Serve per mostrarti le fermate vicine e i percorsi da dove sei.</p>
-          <p class="tour-small">L’app non salva la posizione su un suo server. Per mostrarti mappa, orari e percorsi chiede ai servizi pubblici (OpenStreetMap, Transitous, Transitland) le zone, le fermate e i punti intorno a te.</p>
+          <p class="tour-small">L’app non salva la posizione su un suo server. Per mostrarti mappa, orari e percorsi chiede ai servizi pubblici (OpenFreeMap, OpenStreetMap, Transitous, Transitland) le zone, le fermate e i punti intorno a te.</p>
           <button type="button" id="tour-position" class="primary tour-action">Condividi la posizione</button>
           <p id="tour-position-status" class="tour-status" aria-live="polite"></p>
         </section>
@@ -667,7 +670,8 @@
 
     <p id="toast" class="toast" role="status" hidden></p>
 
-    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/maplibre/maplibre-gl.js"></script>
+    <script src="map-adapter.js"></script>
     <script src="i18n.js"></script>
     <script src="app.js"></script>
   </body>

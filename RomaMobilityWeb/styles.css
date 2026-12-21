@@ -244,24 +244,21 @@ main {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.leaflet-bottom.leaflet-right { right: auto; left: 0; }
-
-.leaflet-control-attribution {
-  margin-left: calc(var(--safe-left) + 6px) !important;
-  margin-bottom: 6px !important;
-  padding: 2px 6px;
+/* Mappa (MapLibre): attribuzione in basso a sinistra, sopra la barra delle schede */
+.maplibregl-ctrl-bottom-left { z-index: 2; }
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin: 0 0 6px calc(var(--safe-left) + 6px); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
   border-radius: 8px;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   color: var(--ink-soft);
   font-family: var(--sans);
   font-size: 10px;
 }
+.maplibregl-ctrl-attrib a { color: var(--ink-soft); }
+.maplibregl-ctrl-attrib-button { background-color: transparent; }
 
-.leaflet-control-attribution a { color: var(--ink-soft); }
-
-.leaflet-tooltip.stop-tip {
+.maplibregl-popup.stop-tip .maplibregl-popup-content {
   padding: 5px 9px;
-  border: 0;
   border-radius: 9px;
   background: var(--navy);
   color: var(--surface);
@@ -269,9 +266,9 @@ main {
   font-size: 12px;
   font-weight: 500;
   box-shadow: var(--shadow-soft);
+  pointer-events: none;
 }
-
-.leaflet-tooltip.stop-tip::before { border-top-color: var(--navy); }
+.maplibregl-popup.stop-tip .maplibregl-popup-tip { border-top-color: var(--navy); border-bottom-color: var(--navy); }
 
 /* ---------- Barra delle schede ---------- */
 
@@ -1448,7 +1445,7 @@ main {
 
 .view-map.is-live #map { bottom: 0; }
 .view-map.is-live #btn-gps { bottom: calc(var(--live-bar, 72px) + 12px); z-index: 1150; }
-.view-map.is-live .leaflet-bottom { bottom: var(--live-bar, 72px); }
+.view-map.is-live .maplibregl-ctrl-bottom-left { bottom: var(--live-bar, 72px); }
 
 /* Sopra la mappa ma trasparente al tocco: la mappa sotto si sposta col dito. */
 .live {
@@ -1635,9 +1632,11 @@ body.live-on .toast { bottom: calc(var(--tabs-h) + var(--safe-bottom) + var(--li
   border: 5px solid transparent;
   border-bottom: 8px solid #1b2e4f;
 }
-.vehicle-popup .leaflet-popup-content-wrapper { border-radius: 12px; background: var(--surface); color: var(--ink); }
-.vehicle-popup .leaflet-popup-tip { background: var(--surface); }
-.vehicle-popup .leaflet-popup-content { margin: 10px 12px; }
+.vehicle-popup .maplibregl-popup-content { padding: 10px 12px; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-soft); }
+.vehicle-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--surface); }
+.vehicle-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--surface); }
+.vehicle-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
+.vehicle-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
 .vehicle-pop { display: grid; gap: 3px; font: 500 13px/1.35 var(--sans); }
 .vehicle-pop strong { font-size: 15px; }
 .vehicle-pop span { color: var(--ink-soft); }
@@ -2298,3 +2297,13 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* Il logo e' vettoriale con trasparenza: su sfondo scuro sta dentro un quadrato bianco, come l'icona dell'app. */
 .install-icon, .tour-slide img.tour-logo { background: #ffffff; padding: 5px; box-sizing: border-box; }
 .tour-slide img.tour-logo { width: 76px; height: 76px; max-width: none; }
+
+/* ---------- Bussola: compare quando la mappa e' ruotata, un tocco riporta il Nord in alto ---------- */
+
+.fab[hidden] { display: none; }
+.fab-compass { bottom: calc(var(--gutter) + (var(--control) + 12px) * 2); }
+.view-map.is-live .fab-compass, .view-map.has-route .fab-compass { display: none; }
+.fab-compass svg { fill: var(--navy); stroke: none; transition: transform 90ms linear; }
+.fab-compass .needle-n { fill: #e0572e; }
+.fab-compass .needle-s { fill: var(--ink-soft); opacity: 0.55; }
+#map { touch-action: none; }

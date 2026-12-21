@@ -539,7 +539,7 @@
 537|Star stops, places and trips to find them again at once.
 538|Your location
 539|It's used to show nearby stops and routes from where you are.
-540|The app doesn't save your location on a server of its own. To show the map, times and routes it asks public services (OpenStreetMap, Transitous, Transitland) about the areas, stops and points around you.
+540|The app doesn't save your location on a server of its own. To show the map, times and routes it asks public services (OpenFreeMap, OpenStreetMap, Transitous, Transitland) about the areas, stops and points around you.
 541|Share my location
 542|Location is on.
 543|I didn't get your location: you can turn it on later with the button at the bottom right of the map.
@@ -559,3 +559,5 @@
 557|Data sources
 558|The app is now called Own Rome, with a new logo.
 559|On the map, up close, each stop shows the vehicle that serves it: bus, tram, metro or train.
+560|Point north up
+561|New, sharper vector map: rotate it with two fingers and tap the compass to point north up again.

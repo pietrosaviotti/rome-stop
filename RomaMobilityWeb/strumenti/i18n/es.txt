@@ -538,7 +538,7 @@
 537|Con la estrella recuperas al momento paradas, lugares y trayectos.
 538|Tu ubicación
 539|Sirve para mostrarte las paradas cercanas y las rutas desde donde estás.
-540|La app no guarda tu ubicación en un servidor propio. Para mostrarte mapa, horarios y rutas pregunta a servicios públicos (OpenStreetMap, Transitous, Transitland) por las zonas, paradas y puntos a tu alrededor.
+540|La app no guarda tu ubicación en un servidor propio. Para mostrarte mapa, horarios y rutas pregunta a servicios públicos (OpenFreeMap, OpenStreetMap, Transitous, Transitland) por las zonas, paradas y puntos a tu alrededor.
 541|Compartir ubicación
 542|Ubicación activada.
 543|No he recibido la ubicación: puedes activarla después con el botón de abajo a la derecha del mapa.
@@ -558,3 +558,5 @@
 557|Fuentes de datos
 558|La app ahora se llama Own Rome, con un logotipo nuevo.
 559|En el mapa, de cerca, cada parada muestra el vehículo que pasa por ella: autobús, tranvía, metro o tren.
+560|Poner el norte arriba
+561|Nuevo mapa vectorial, más nítido: gíralo con dos dedos y toca la brújula para volver a poner el norte arriba.

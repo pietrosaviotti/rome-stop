@@ -10,9 +10,9 @@
  * Gli orari (/api/) non vengono mai salvati: devono essere freschi.
  */
 
-const CACHE_VERSION = "roma-mobility-v45";
+const CACHE_VERSION = "roma-mobility-v46";
 const TILE_CACHE = "roma-mobility-tiles"; // non cambia con le versioni: le tessere restano
-const TILE_MAX = 700;
+const TILE_MAX = 1500;
 const TILE_FRESH_MS = 3 * 24 * 3600 * 1000;
 const SHELL = [
   "./",
@@ -20,8 +20,9 @@ const SHELL = [
   "styles.css",
   "app.js",
   "i18n.js",
-  "vendor/leaflet/leaflet.js",
-  "vendor/leaflet/leaflet.css",
+  "vendor/maplibre/maplibre-gl.js",
+  "vendor/maplibre/maplibre-gl.css",
+  "map-adapter.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/mark.svg",
@@ -88,7 +89,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.hostname === "tile.openstreetmap.org") {
+  // Mappa OpenFreeMap: tessere vettoriali, caratteri e sprite si tengono; lo stile e l'indice delle tessere (JSON) no,
+  // perche' cambiano di versione e una copia vecchia punterebbe a tessere che non ci sono piu'.
+  if (url.hostname === "tiles.openfreemap.org" && /(\.pbf|\.png|\.webp)$|\/fonts\/|\/sprites\//.test(url.pathname)) {
     event.respondWith(tileResponse(event, request).catch(() => fetch(request)));
     return;
   }

@@ -538,7 +538,7 @@
 537|Avec l’étoile, retrouvez vite arrêts, lieux et trajets.
 538|Votre position
 539|Elle sert à afficher les arrêts proches et les itinéraires depuis votre position.
-540|L’appli n’enregistre pas votre position sur un serveur à elle. Pour afficher carte, horaires et itinéraires, elle interroge des services publics (OpenStreetMap, Transitous, Transitland) sur les zones, arrêts et points autour de vous.
+540|L’appli n’enregistre pas votre position sur un serveur à elle. Pour afficher carte, horaires et itinéraires, elle interroge des services publics (OpenFreeMap, OpenStreetMap, Transitous, Transitland) sur les zones, arrêts et points autour de vous.
 541|Partager ma position
 542|Position activée.
 543|Je n’ai pas obtenu la position : activez-la plus tard avec le bouton en bas à droite de la carte.
@@ -558,3 +558,5 @@
 557|Sources des données
 558|L’appli s’appelle désormais Own Rome, avec un nouveau logo.
 559|Sur la carte, de près, chaque arrêt montre le véhicule qui le dessert : bus, tram, métro ou train.
+560|Remettre le nord en haut
+561|Nouvelle carte vectorielle, plus nette : fais-la pivoter à deux doigts et touche la boussole pour remettre le nord en haut.

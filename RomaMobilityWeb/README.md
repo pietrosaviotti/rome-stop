@@ -1,6 +1,6 @@
 # Own Rome - versione web
 
-Sito statico: una pagina sola, mappa Leaflet con le tessere OpenStreetMap, le fermate dentro
+Sito statico: una pagina sola, mappa vettoriale MapLibre GL con OpenFreeMap (dati OpenStreetMap), rotazione a due dita, le fermate dentro
 due file GTFS `.txt` e gli orari chiesti a Transitland con lo `stop_id` della fermata.
 Nessuna app da installare, nessun abbonamento Apple, niente Expo.
 
@@ -19,7 +19,8 @@ data/stazioni.json       268 stazioni: 234 Trenitalia del Lazio (Transitous) + 3
 data/cotral_routes.json  route_id COTRAL -> sigla della linea, per i mezzi sulla mappa
 data/civici/             516.331 numeri civici di Roma (ANNCSU): vie.json + 32 file caricati solo quando servono
 data/i18n/              le traduzioni (un .json per lingua, da strumenti/i18n con node strumenti/i18n.mjs)
-vendor/leaflet/          Leaflet 1.9.4 locale (stessi byte di cdnjs)
+vendor/maplibre/         MapLibre GL JS 5.24.2 locale (licenza BSD-3)
+map-adapter.js           offre ad app.js le funzioni di Leaflet che usa (mappa, segnaposto, cerchi, linee) sopra MapLibre
 i18n.js                  il traduttore (vedi "Dicembre 2026")
 push/                    il Worker di Cloudflare: notifiche, affollamento, avvisi, segnalazioni (e le sue prove)
 strumenti/               gli script che rigenerano civici, fermate, luoghi e traduzioni
@@ -395,8 +396,11 @@ Se l'iPhone rifa' la domanda a ogni apertura, la fa iOS e non l'app. Per non ved
   mezzi (`vehicle-positions.json`) e il GTFS statico: non usati per ora.
 - Le fermate **preferite** sono gialle sulla mappa e negli elenchi, e restano visibili anche con la
   mappa lontana.
-- Le tessere della mappa arrivano dai server di OpenStreetMap: per un sito personale va bene. Il
-  tema scuro non usa tessere diverse, le rende scure con un filtro.
+- La mappa arriva da OpenFreeMap (stile `positron`, tessere vettoriali, dati OpenStreetMap): gratuita e senza chiave, ma
+  senza garanzie di servizio. Se un giorno non bastasse, si possono ospitare le tessere da soli (stesso stile). Il
+  tema scuro non usa uno stile diverso, rende scura la tela con un filtro (`DARK_TILES`).
+- Rotazione: due dita sul telefono (o tasto destro + trascina sul computer); il tasto bussola riporta il Nord in alto.
+  Lo zoom di MapLibre e' quello di Leaflet meno 1: `map-adapter.js` converte, cosi' le soglie dell'app non cambiano.
 
 ## Provarlo in locale
 
