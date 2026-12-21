@@ -48,8 +48,8 @@
 47|apartment
 48|Open this page in Chrome (usually: ⋮ › “Open in browser”), then follow the steps.
 49|Open this page in Safari (usually: ••• › “Open in Safari”), then follow the steps.
-50|Open Roma Mobility from the icon on your Home Screen: notifications arrive from there too.
-51|Open Roma Mobility from the icon on your Home Screen.
+50|Open Own Rome from the icon on your Home Screen: notifications arrive from there too.
+51|Open Own Rome from the icon on your Home Screen.
 52|ANNCSU national archive
 53|dog area
 54|furniture
@@ -247,7 +247,7 @@
 246|Frequent destinations
 247|Metromare and Roma–Viterbo: times with the destination, including trains that end at the terminus, and the bell to get alerts.
 248|Metro, line
-249|Put Roma Mobility on your Home Screen
+249|Put Own Rome on your Home Screen
 250|Live vehicles
 251|Vehicle
 252|convenience store
@@ -297,9 +297,9 @@
 296|I can't find this stop on the trip's route.
 297|Notifications
 298|Notifications on: during trips I alert you even with the screen off.
-299|Notifications not allowed: you can turn them on in Settings › Notifications › Roma Mobility.
+299|Notifications not allowed: you can turn them on in Settings › Notifications › Own Rome.
 300|Notifications off.
-301|Real Roma Mobility notifications: they arrive even with the screen off and the app closed, without any other app. Turn them on in Settings › Notifications.
+301|Real Own Rome notifications: they arrive even with the screen off and the app closed, without any other app. Turn them on in Settings › Notifications.
 302|What's new
 303|Rome street numbers from the
 304|New look: system fonts, calmer colours, a lighter map and a stop sheet with two heights, so the map stays visible.
@@ -340,9 +340,9 @@
 339|Step
 340|pastry shop
 341|Cycle to
-342|For alerts, open Roma Mobility from your Home Screen and turn on notifications in Settings.
+342|For alerts, open Own Rome from your Home Screen and turn on notifications in Settings.
 343|The next stops aren't available for this trip.
-344|To receive them, open Roma Mobility from the icon on your Home Screen.
+344|To receive them, open Own Rome from the icon on your Home Screen.
 345|Routes
 346|Routes calculated with
 347|Step-free walking route, where OpenStreetMap knows. The timetables don't say which vehicles and lifts work: check with ATAC before you go.
@@ -379,7 +379,7 @@
 378|This is the last stop of the trip.
 379|this stop
 380|This version
-381|This browser inside another app can't add Roma Mobility to your Home Screen.
+381|This browser inside another app can't add Own Rome to your Home Screen.
 382|This browser doesn't support them.
 383|This browser can't tell me where you are.
 384|This train ends here.
@@ -527,7 +527,7 @@
 525|1 active alert
 526|Introduction
 527|Skip
-528|Welcome to Roma Mobility
+528|Welcome to Own Rome
 529|How it works
 530|Search where to go
 531|On the map, tap the bar at the top: I suggest bus, metro, trains, walking and cycling.
@@ -557,3 +557,5 @@
 555|About and data sources
 556|How the app works, privacy and where the data comes from.
 557|Data sources
+558|The app is now called Own Rome, with a new logo.
+559|On the map, up close, each stop shows the vehicle that serves it: bus, tram, metro or train.

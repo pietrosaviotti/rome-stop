@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Own Rome</title>
+  <g stroke-width="22">
+    <path d="M150 62V222C150 262 172 282 200 310L296 430" stroke="#3E8EDE"/>
+    <path d="M300 62V150" stroke="#F4BE2C"/>
+    <path d="M62 346H150L208 290M150 346V440" stroke="#F4BE2C"/>
+    <path d="M372 62V214C372 272 352 298 318 318L214 424" stroke="#3FA34D"/>
+    <path d="M292 318H450" stroke="#3FA34D"/>
+    <path d="M222 300C196 322 190 356 190 440" stroke="#3FA34D"/>
+    <path d="M62 210H196M318 210H450" stroke="#F08A24"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#13284F" stroke-width="13">
+    <circle cx="143" cy="210" r="19"/>
+    <circle cx="372" cy="210" r="19"/>
+  </g>
+  <path d="M256 384C256 384 186 306 186 240A70 70 0 0 1 326 240C326 306 256 384 256 384Z" fill="#13284F" stroke="#FFFFFF" stroke-width="12"/>
+  <circle cx="256" cy="240" r="33" fill="#FFFFFF"/>
+</svg>

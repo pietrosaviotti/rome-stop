@@ -1,5 +1,5 @@
 /*
- * Roma Mobility - versione web.
+ * Own Rome - versione web.
  *
  * Stessa logica dell'app Expo, portata su una pagina sola:
  *  - le fermate arrivano dai due file GTFS in data/ (stops.txt e cotral_stops.txt, formato CSV);
@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.21-2";
+const APP_VERSION = "2026.12.21-3";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.21-3",
+    items: [
+      "L’app ora si chiama Own Rome, con un nuovo logo.",
+      "Sulla mappa, da vicino, ogni fermata mostra il mezzo che ci passa: autobus, tram, metro o treno.",
+    ],
+  },
   {
     version: "2026.12.21-2",
     items: [
@@ -115,7 +122,7 @@ const APP_CHANGES = [
   {
     version: "2026.10.18-1",
     items: [
-      "Notifiche vere di Roma Mobility: arrivano anche a schermo spento e ad app chiusa, senza altre app. Attivale in Impostazioni › Notifiche.",
+      "Notifiche vere di Own Rome: arrivano anche a schermo spento e ad app chiusa, senza altre app. Attivale in Impostazioni › Notifiche.",
       "Durante il viaggio gli avvisi seguono il tempo reale: se il bus è in ritardo, «passa tra 3 minuti» arriva più tardi.",
       "Non serve più ntfy: puoi disinstallarla.",
     ],
@@ -752,7 +759,7 @@ function busoneTripUpdates() {
     promise: fetch(BUSONE_TRIP_UPDATES, {
       headers: {
         // BusOne chiede a chi usa i dati di presentarsi: app, contatto e tipo di uso.
-        "X-BusOne-Client": "Roma Mobility (https://github.com/pietrosaviotti012-jpg/roma-mobility)",
+        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/roma-mobility)",
         "X-BusOne-Use": "personal",
       },
     })
@@ -1197,7 +1204,28 @@ const TONES = {
   "tone-cotral": "#1b2e4f",
   "tone-bus": "#7c8aa3",
   "tone-rail": "#b4235a",
+  "tone-tram": "#14917e",
 };
+
+// Miniature dei mezzi dentro i segnaposto delle fermate (si vedono avvicinandosi sulla mappa).
+const STOP_GLYPHS = {
+  bus: '<path fill-rule="evenodd" d="M7 3h10a2.5 2.5 0 0 1 2.5 2.5V16a2 2 0 0 1-1.5 1.94V20.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V18H9.5v2.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-2.56A2 2 0 0 1 5 16V5.5A2.5 2.5 0 0 1 7 3Zm-.5 3.5V11h11V6.5h-11ZM8 13.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm8 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/>',
+  tram: '<path fill-rule="evenodd" d="M8 1.6h8v1.4h-3.2V5H17a2.5 2.5 0 0 1 2.5 2.5V16a2.5 2.5 0 0 1-2 2.45L19 21h-2l-1.5-2.5h-7L7 21H5l1.5-2.55A2.5 2.5 0 0 1 4.5 16V7.5A2.5 2.5 0 0 1 7 5h4.2V3H8V1.6ZM7 8v4h10V8H7Zm1 6a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 8 14Zm8 0a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 16 14Z"/>',
+  train: '<path fill-rule="evenodd" d="M12 2.5c-4.2 0-7 1-7 4V16a2.5 2.5 0 0 0 2 2.45L5.5 21h2L9 18.5h6L16.5 21h2L17 18.45A2.5 2.5 0 0 0 19 16V6.5c0-3-2.8-4-7-4ZM6.5 7.5h11v4h-11v-4ZM8 14a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 8 14Zm8 0a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 16 14Z"/>',
+  metro: '<path d="M4.5 18.5V5.5h2.6L12 12.2l4.9-6.7h2.6v13h-2.4v-8.1L12 16.2 6.9 10.4v8.1Z"/>',
+};
+STOP_GLYPHS.cotral = STOP_GLYPHS.bus;
+
+// I mezzi che passano dalla fermata. data/tram.json (dal GTFS di Roma Mobilita') dice quali fermate hanno il tram.
+let tramStops = null;
+function stopKinds(stop) {
+  if (stop.mode === "MetroStation") return ["metro"];
+  if (stop.mode === "Train") return ["train"];
+  if (stop.operator === "COTRAL") return ["cotral"];
+  if (tramStops && tramStops.tram.has(stop.stopId)) return ["tram"];
+  if (tramStops && tramStops.both.has(stop.stopId)) return ["tram", "bus"];
+  return ["bus"];
+}
 
 // Le preferite sono sempre gialle, sulla mappa e negli elenchi.
 const FAVORITE_COLOR = "#f2c230";
@@ -1206,6 +1234,7 @@ function stopTone(stop) {
   if (stop.mode === "MetroStation") return "tone-m" + String(stop.metroLine || "a").toLowerCase().charAt(0);
   if (stop.mode === "Train") return "tone-rail";
   if (stop.operator === "COTRAL") return "tone-cotral";
+  if (tramStops && (tramStops.tram.has(stop.stopId) || tramStops.both.has(stop.stopId))) return "tone-tram";
   return "tone-bus";
 }
 
@@ -1237,9 +1266,32 @@ function refreshMarkers() {
   const base = zoom >= 18 ? 7 : zoom >= 17 ? 6 : zoom >= 16 ? 5 : 4;
   const ring = darkNow() ? BAR_DARK : "#ffffff";
 
+  // Da vicino ogni fermata mostra il mezzo che ci passa; con troppe fermate in vista restano i pallini.
+  const withGlyph = zoom >= 16 && visible.length <= 170;
+  const glyphSize = zoom >= 18 ? 32 : zoom >= 17 ? 28 : 24;
+
   visible.forEach((stop) => {
     const station = stop.mode === "MetroStation" || stop.mode === "Train";
     const favorite = isFavorite(stop);
+    if (withGlyph) {
+      const kinds = stopKinds(stop);
+      const height = glyphSize + (station ? 4 : 0);
+      const width = kinds.length > 1 ? Math.round(height * 1.75) : height;
+      const fill = favorite ? FAVORITE_COLOR : TONES[stopTone(stop)];
+      const ink = favorite ? "#13284f" : "#ffffff";
+      const glyphs = kinds.map((kind) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + STOP_GLYPHS[kind] + "</svg>").join("");
+      const icon = L.divIcon({
+        className: "stop-pin" + (stop.noService && !favorite ? " is-quiet" : ""),
+        html: '<span class="stop-pin-body" style="background:' + fill + ";border-color:" + ring + ";color:" + ink + '">' + glyphs + "</span>",
+        iconSize: [width, height],
+        iconAnchor: [width / 2, height / 2],
+      });
+      const pin = L.marker([stop.lat, stop.lon], { icon, keyboard: false, riseOnHover: false, zIndexOffset: favorite ? 200 : 0 });
+      pin.on("click", () => openStop(stop));
+      pin.bindTooltip(stop.name, { direction: "top", offset: [0, -height / 2], className: "stop-tip" });
+      pin.addTo(markerLayer);
+      return;
+    }
     const marker = L.circleMarker([stop.lat, stop.lon], {
       radius: (station ? base + 2.5 : base) + (favorite ? 1.5 : 0),
       color: ring,
@@ -1275,7 +1327,7 @@ async function fetchVehicles() {
   const [response, routes] = await Promise.all([
     fetch(BUSONE_VEHICLES, {
       headers: {
-        "X-BusOne-Client": "Roma Mobility (https://github.com/pietrosaviotti012-jpg/roma-mobility)",
+        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/roma-mobility)",
         "X-BusOne-Use": "personal",
       },
     }),
@@ -2577,6 +2629,10 @@ async function boot() {
   // Le fermate si chiedono subito, in parallelo alla costruzione della mappa.
   const romaFile = readJson("data/fermate-roma.json");
   romaFile.catch(() => {});
+  readJson("data/tram.json").then((data) => {
+    tramStops = { tram: new Set(data.tram), both: new Set(data.both) };
+    refreshMarkers();
+  }).catch(() => {});
   applyTheme();
   watchForUpdates();
   // La mappa compare subito; le fermate arrivano mentre la si guarda (prima Roma, poi COTRAL e treni).
@@ -4881,7 +4937,7 @@ function renderAlertsCard() {
   $("#push-status").textContent = settings.on
     ? "Attive su questo telefono."
     : needsHome
-      ? "Per riceverle, apri Roma Mobility dall’icona sulla schermata Home."
+      ? "Per riceverle, apri Own Rome dall’icona sulla schermata Home."
       : supported ? "Spente." : "Questo browser non le supporta.";
   $("#push-on").hidden = settings.on;
   $("#push-on").disabled = !supported || needsHome;
@@ -4959,7 +5015,7 @@ function wireLive() {
       toast("Notifiche attive: durante i viaggi ti avviso anche a schermo spento.");
     } catch (error) {
       toast(/permesso/.test(error.message)
-        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
         : "Non riesco ad attivarle adesso. Riprova fra poco.");
     } finally {
       button.disabled = false;
@@ -5761,7 +5817,7 @@ async function toggleWatch(row, button) {
     // Notifiche non ancora attive: si chiede il permesso adesso (serve il tocco dell'utente).
     if (!settings.on || !settings.token) {
       if (!pushSupported() || (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
-        toast("Per gli avvisi apri Roma Mobility dalla schermata Home e attiva le notifiche in Impostazioni.");
+        toast("Per gli avvisi apri Own Rome dalla schermata Home e attiva le notifiche in Impostazioni.");
         return;
       }
       await enablePush();
@@ -5789,7 +5845,7 @@ async function toggleWatch(row, button) {
     toast("Ti avviso 2 minuti prima che passi" + (live ? ", anche se è in ritardo." : "."));
   } catch (error) {
     toast(/permesso/.test(error.message)
-      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
       : "Non riesco a programmare l’avviso adesso. Riprova fra poco.");
   } finally {
     button.disabled = false;
@@ -5848,24 +5904,24 @@ const INSTALL_STEPS = {
     "In Safari tocca ••• accanto alla barra degli indirizzi, poi «Condividi» (sui telefoni più vecchi è il quadrato con la freccia, in basso).",
     "Scorri e tocca «Aggiungi alla schermata Home».",
     "Lascia acceso «Apri come app web» e tocca «Aggiungi».",
-    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "ios-other": [
     "Tocca ••• o «Condividi» nel menu del tuo browser, poi «Aggiungi alla schermata Home».",
     "Se non trovi l’opzione, apri questa pagina in Safari e segui gli stessi passaggi.",
-    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "ios-app": [
-    "Questo browser dentro un’altra app non può aggiungere Roma Mobility alla Home.",
+    "Questo browser dentro un’altra app non può aggiungere Own Rome alla Home.",
     "Apri questa pagina in Safari (di solito: ••• › «Apri in Safari»), poi segui i passaggi.",
   ],
   android: [
     "Tocca ⋮ in alto a destra nel browser.",
     "Scegli «Installa app» oppure «Aggiungi a schermata Home».",
-    "Apri Roma Mobility dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "android-app": [
-    "Questo browser dentro un’altra app non può aggiungere Roma Mobility alla Home.",
+    "Questo browser dentro un’altra app non può aggiungere Own Rome alla Home.",
     "Apri questa pagina in Chrome (di solito: ⋮ › «Apri nel browser»), poi segui i passaggi.",
   ],
   desktop: [
@@ -6343,7 +6399,7 @@ function wireTour() {
       $("#tour-push-status").textContent = "Attive su questo telefono.";
     } catch (error) {
       $("#tour-push-status").textContent = /permesso/.test(error.message)
-        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Roma Mobility."
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
         : "Non riesco ad attivarle adesso. Riprova fra poco.";
     }
     button.disabled = false;

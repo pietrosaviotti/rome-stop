@@ -48,8 +48,8 @@
 47|appartement
 48|Ouvrez cette page dans Chrome (en général : ⋮ › « Ouvrir dans le navigateur »), puis suivez les étapes.
 49|Ouvrez cette page dans Safari (en général : ••• › « Ouvrir dans Safari »), puis suivez les étapes.
-50|Ouvrez Roma Mobility depuis l’icône de l’écran d’accueil : les notifications arrivent aussi par là.
-51|Ouvrez Roma Mobility depuis l’icône de l’écran d’accueil.
+50|Ouvrez Own Rome depuis l’icône de l’écran d’accueil : les notifications arrivent aussi par là.
+51|Ouvrez Own Rome depuis l’icône de l’écran d’accueil.
 52|archive nationale ANNCSU
 53|espace canin
 54|meubles
@@ -247,7 +247,7 @@
 246|Destinations fréquentes
 247|Metromare et Roma–Viterbo : horaires avec la destination, y compris les trains qui terminent au terminus, et la cloche pour être prévenu.
 248|Métro, ligne
-249|Mettez Roma Mobility sur votre écran d’accueil
+249|Mettez Own Rome sur votre écran d’accueil
 250|Véhicules en temps réel
 251|Véhicule
 252|supérette
@@ -297,9 +297,9 @@
 296|Je ne trouve pas cet arrêt dans le parcours du trajet.
 297|Notifications
 298|Notifications activées : pendant les trajets, je vous préviens même écran éteint.
-299|Notifications non autorisées : vous pouvez les activer dans Réglages › Notifications › Roma Mobility.
+299|Notifications non autorisées : vous pouvez les activer dans Réglages › Notifications › Own Rome.
 300|Notifications désactivées.
-301|De vraies notifications Roma Mobility : elles arrivent même écran éteint et appli fermée, sans autre appli. Activez-les dans Réglages › Notifications.
+301|De vraies notifications Own Rome : elles arrivent même écran éteint et appli fermée, sans autre appli. Activez-les dans Réglages › Notifications.
 302|Nouveautés
 303|Numéros de rue de Rome issus de l’
 304|Nouveau look : polices système, couleurs plus calmes, carte moins chargée et fiche d’arrêt à deux hauteurs, pour que la carte reste visible.
@@ -340,9 +340,9 @@
 339|Étape
 340|pâtisserie
 341|Pédalez jusqu’à
-342|Pour les alertes, ouvrez Roma Mobility depuis l’écran d’accueil et activez les notifications dans Réglages.
+342|Pour les alertes, ouvrez Own Rome depuis l’écran d’accueil et activez les notifications dans Réglages.
 343|Pour ce trajet, les arrêts suivants ne sont pas disponibles.
-344|Pour les recevoir, ouvrez Roma Mobility depuis l’icône de l’écran d’accueil.
+344|Pour les recevoir, ouvrez Own Rome depuis l’icône de l’écran d’accueil.
 345|Itinéraires
 346|Itinéraires calculés avec
 347|Parcours à pied sans marches, là où OpenStreetMap le sait. Les horaires ne disent pas quels véhicules et quels ascenseurs fonctionnent : vérifiez auprès d’ATAC avant de partir.
@@ -379,7 +379,7 @@
 378|C’est le dernier arrêt du trajet.
 379|cet arrêt
 380|Cette version
-381|Ce navigateur à l’intérieur d’une autre appli ne peut pas ajouter Roma Mobility à l’écran d’accueil.
+381|Ce navigateur à l’intérieur d’une autre appli ne peut pas ajouter Own Rome à l’écran d’accueil.
 382|Ce navigateur ne les prend pas en charge.
 383|Ce navigateur ne sait pas me dire où vous êtes.
 384|Ce train termine ici.
@@ -526,7 +526,7 @@
 525|1 avis actif
 526|Présentation
 527|Passer
-528|Bienvenue dans Roma Mobility
+528|Bienvenue dans Own Rome
 529|Comment ça marche
 530|Cherchez où aller
 531|Sur la carte, touchez la barre en haut : je vous propose bus, métro, trains, à pied et à vélo.
@@ -556,3 +556,5 @@
 555|Informations et sources des données
 556|Comment fonctionne l’appli, la confidentialité et d’où viennent les données.
 557|Sources des données
+558|L’appli s’appelle désormais Own Rome, avec un nouveau logo.
+559|Sur la carte, de près, chaque arrêt montre le véhicule qui le dessert : bus, tram, métro ou train.

@@ -1,5 +1,5 @@
 /*
- * Roma Mobility - foglio di stile unico.
+ * Own Rome - foglio di stile unico.
  *
  * I colori vengono dal logo e dalle linee vere: il blu scuro del segnaposto fa da inchiostro,
  * arancio, blu e verde sono le metro A, B e C. Il blu acceso e' riservato a una cosa sola:
@@ -163,7 +163,8 @@ button { font-family: inherit; color: inherit; }
   background: #ffffff;
 }
 
-.splash-logo { width: min(64vw, 270px); height: auto; }
+.splash-logo { width: min(56vw, 240px); height: auto; }
+.splash-name { margin: -6px 0 0; color: #13284f; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
 .splash-text { margin: 0; color: #5b6680; font-size: 15px; }
 .splash-error { margin: 0; max-width: 34ch; color: #c02a2a; font-weight: 500; }
 
@@ -2274,3 +2275,26 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .source { margin: 10px 0 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
 .source:first-of-type { margin-top: 12px; }
 .info-block > .credit:first-of-type { margin-top: 22px; }
+
+/* ---------- Fermate sulla mappa: segnaposto con la miniatura del mezzo ---------- */
+
+.stop-pin { background: none; border: 0; }
+.stop-pin-body {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(8 14 26 / 38%);
+}
+.stop-pin-body svg { width: 62%; height: 62%; fill: currentColor; flex: none; }
+.stop-pin-body svg:not(:only-child) { width: 46%; height: 62%; }
+.stop-pin.is-quiet { opacity: 0.45; }
+
+/* Il logo e' vettoriale con trasparenza: su sfondo scuro sta dentro un quadrato bianco, come l'icona dell'app. */
+.install-icon, .tour-slide img.tour-logo { background: #ffffff; padding: 5px; box-sizing: border-box; }
+.tour-slide img.tour-logo { width: 76px; height: 76px; max-width: none; }

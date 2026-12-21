@@ -1,7 +1,7 @@
 {
-  "name": "Roma Mobility",
-  "short_name": "Roma Mobility",
-  "description": "Fermate e orari di bus, tram e metro di Roma e del Lazio.",
+  "name": "Own Rome",
+  "short_name": "Own Rome",
+  "description": "Orari in tempo reale di bus, tram, metro, COTRAL e treni regionali a Roma e nel Lazio.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
@@ -21,7 +21,7 @@
       "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

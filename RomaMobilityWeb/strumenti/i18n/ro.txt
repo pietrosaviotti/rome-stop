@@ -48,8 +48,8 @@
 47|apartament
 48|Deschide această pagină în Chrome (de obicei: ⋮ › „Deschide în browser”), apoi urmează pașii.
 49|Deschide această pagină în Safari (de obicei: ••• › „Deschide în Safari”), apoi urmează pașii.
-50|Deschide Roma Mobility din pictograma de pe ecranul principal: de acolo vin și notificările.
-51|Deschide Roma Mobility din pictograma de pe ecranul principal.
+50|Deschide Own Rome din pictograma de pe ecranul principal: de acolo vin și notificările.
+51|Deschide Own Rome din pictograma de pe ecranul principal.
 52|arhiva națională ANNCSU
 53|zonă pentru câini
 54|mobilă
@@ -247,7 +247,7 @@
 246|Destinații frecvente
 247|Metromare și Roma–Viterbo: orare cu destinația, inclusiv trenurile care ajung la capăt de linie, și clopoțelul ca să fii anunțat.
 248|Metrou, linia
-249|Pune Roma Mobility pe ecranul principal
+249|Pune Own Rome pe ecranul principal
 250|Vehicule în timp real
 251|Vehicul
 252|minimarket
@@ -297,9 +297,9 @@
 296|Nu găsesc această stație în traseul cursei.
 297|Notificări
 298|Notificări active: în timpul călătoriilor te anunț chiar și cu ecranul stins.
-299|Notificări nepermise: le poți activa în Setări › Notificări › Roma Mobility.
+299|Notificări nepermise: le poți activa în Setări › Notificări › Own Rome.
 300|Notificări oprite.
-301|Notificări adevărate Roma Mobility: ajung chiar și cu ecranul stins și aplicația închisă, fără alte aplicații. Activează-le în Setări › Notificări.
+301|Notificări adevărate Own Rome: ajung chiar și cu ecranul stins și aplicația închisă, fără alte aplicații. Activează-le în Setări › Notificări.
 302|Noutăți
 303|Numerele străzilor din Roma din
 304|Aspect nou: fonturi de sistem, culori mai calme, hartă mai puțin încărcată și fișa stației cu două înălțimi, ca harta să rămână vizibilă.
@@ -340,9 +340,9 @@
 339|Pas
 340|cofetărie
 341|Pedalează până la
-342|Pentru alerte, deschide Roma Mobility de pe ecranul principal și activează notificările în Setări.
+342|Pentru alerte, deschide Own Rome de pe ecranul principal și activează notificările în Setări.
 343|Pentru această cursă stațiile următoare nu sunt disponibile.
-344|Ca să le primești, deschide Roma Mobility din pictograma de pe ecranul principal.
+344|Ca să le primești, deschide Own Rome din pictograma de pe ecranul principal.
 345|Trasee
 346|Trasee calculate cu
 347|Traseu pe jos fără trepte, unde OpenStreetMap știe. Orarele nu spun ce vehicule și ce lifturi funcționează: verifică la ATAC înainte să pleci.
@@ -379,7 +379,7 @@
 378|Aceasta este ultima stație a cursei.
 379|această stație
 380|Această versiune
-381|Acest browser din altă aplicație nu poate adăuga Roma Mobility pe ecranul principal.
+381|Acest browser din altă aplicație nu poate adăuga Own Rome pe ecranul principal.
 382|Acest browser nu le acceptă.
 383|Acest browser nu poate să-mi spună unde ești.
 384|Acest tren se termină aici.
@@ -526,7 +526,7 @@
 525|1 aviz activ
 526|Prezentare
 527|Sari peste
-528|Bine ai venit în Roma Mobility
+528|Bine ai venit în Own Rome
 529|Cum funcționează
 530|Caută unde mergi
 531|Pe hartă atinge bara de sus: îți propun autobuz, metrou, trenuri, pe jos și cu bicicleta.
@@ -556,3 +556,5 @@
 555|Informații și sursele datelor
 556|Cum funcționează aplicația, confidențialitatea și de unde vin datele.
 557|Sursele datelor
+558|Aplicația se numește acum Own Rome, cu o siglă nouă.
+559|Pe hartă, de aproape, fiecare stație arată vehiculul care trece pe acolo: autobuz, tramvai, metrou sau tren.
