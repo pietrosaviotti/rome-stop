@@ -2307,3 +2307,16 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .fab-compass .needle-n { fill: #e0572e; }
 .fab-compass .needle-s { fill: var(--ink-soft); opacity: 0.55; }
 #map { touch-action: none; }
+
+/* ---------- Avvisi fissi della fermata preferita ---------- */
+
+.stop-watch { margin: 10px 0 2px; }
+.stop-watch-toggle { display: inline-flex; align-items: center; gap: 7px; }
+.stop-watch-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.stop-watch-panel { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.watch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.watch-row .options { margin-top: 0; }
+.watch-label { min-width: 62px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.watch-times .watch-label { min-width: 0; }
+.watch-time { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
+.watch-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; }

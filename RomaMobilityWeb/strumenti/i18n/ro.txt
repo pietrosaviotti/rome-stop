@@ -560,3 +560,25 @@
 559|Pe hartă, de aproape, fiecare stație arată vehiculul care trece pe acolo: autobuz, tramvai, metrou sau tren.
 560|Readu nordul în sus
 561|Hartă vectorială nouă, mai clară: rotește-o cu două degete și atinge busola ca să readuci nordul în sus.
+562|Alerte fixe
+563|Alerte active
+564|Te anunț înainte să treacă un vehicul prin această stație, în zilele și la orele alese de tine.
+565|Linii
+566|Cu cât timp înainte
+567|Zile
+568|De la
+569|până la
+570|Lun-Vin
+571|În fiecare zi
+572|Activează alertele
+573|Actualizează alertele
+574|Alerte activate pentru această stație.
+575|Alerte eliminate pentru această stație.
+576|Ai deja prea multe alerte fixe: elimină una mai întâi.
+577|Linia {line} în {min} min
+578|La stația {stop}, direcția {dest}.
+579|Raportează o problemă
+580|Spune-ne ce nu merge: e-mailul include deja versiunea aplicației și tipul de telefon.
+581|Scrie un e-mail
+582|Alerte fixe pentru stațiile favorite: alege liniile, zilele și orele și te anunț înainte să treacă vehiculul, chiar cu aplicația închisă.
+583|Buton nou „Raportează o problemă” în Setări.

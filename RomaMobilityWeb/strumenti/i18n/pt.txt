@@ -560,3 +560,25 @@
 559|No mapa, de perto, cada paragem mostra o veículo que passa nela: autocarro, elétrico, metro ou comboio.
 560|Colocar o norte para cima
 561|Novo mapa vetorial, mais nítido: roda-o com dois dedos e toca na bússola para pôr o norte outra vez para cima.
+562|Avisos fixos
+563|Avisos ativos
+564|Aviso-te antes de um veículo passar nesta paragem, nos dias e às horas que escolheres.
+565|Linhas
+566|Antecedência
+567|Dias
+568|Das
+569|às
+570|Seg-Sex
+571|Todos os dias
+572|Ativar os avisos
+573|Atualizar os avisos
+574|Avisos ativados para esta paragem.
+575|Avisos retirados para esta paragem.
+576|Já tens demasiados avisos fixos: remove um primeiro.
+577|Linha {line} em {min} min
+578|Na paragem {stop}, direção {dest}.
+579|Comunicar um problema
+580|Diz-nos o que não funciona: o e-mail já inclui a versão da app e o tipo de telemóvel.
+581|Escrever um e-mail
+582|Avisos fixos nas paragens favoritas: escolhe linhas, dias e horas e aviso-te antes de o veículo passar, mesmo com a app fechada.
+583|Novo botão «Comunicar um problema» nas Definições.

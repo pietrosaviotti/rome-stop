@@ -561,3 +561,25 @@
 559|On the map, up close, each stop shows the vehicle that serves it: bus, tram, metro or train.
 560|Point north up
 561|New, sharper vector map: rotate it with two fingers and tap the compass to point north up again.
+562|Fixed alerts
+563|Alerts on
+564|I'll alert you before a vehicle leaves this stop, on the days and times you choose.
+565|Lines
+566|Lead time
+567|Days
+568|From
+569|to
+570|Mon-Fri
+571|Every day
+572|Turn on alerts
+573|Update alerts
+574|Alerts turned on for this stop.
+575|Alerts removed for this stop.
+576|You already have too many fixed alerts: remove one first.
+577|Line {line} in {min} min
+578|At {stop}, towards {dest}.
+579|Report a problem
+580|Tell us what isn't working: the email already includes the app version and the phone type.
+581|Write an email
+582|Fixed alerts for favourite stops: choose lines, days and times and I'll alert you before the vehicle arrives, even with the app closed.
+583|New “Report a problem” button in Settings.

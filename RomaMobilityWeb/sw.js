@@ -10,7 +10,7 @@
  * Gli orari (/api/) non vengono mai salvati: devono essere freschi.
  */
 
-const CACHE_VERSION = "roma-mobility-v46";
+const CACHE_VERSION = "roma-mobility-v47";
 const TILE_CACHE = "roma-mobility-tiles"; // non cambia con le versioni: le tessere restano
 const TILE_MAX = 1500;
 const TILE_FRESH_MS = 3 * 24 * 3600 * 1000;
@@ -27,6 +27,7 @@ const SHELL = [
   "icons/icon-192.png",
   "icons/mark.svg",
   "icons/icon-maskable-512.png",
+  "icons/badge-96.png",
   "icons/icon-512.png",
   "icons/apple-touch-icon.png",
   "data/fermate-roma.json",
@@ -122,7 +123,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title || "Own Rome", {
     body: data.body || "",
     icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
+    badge: "icons/badge-96.png",
+    vibrate: [180, 90, 180],
     tag: data.tag || undefined,
     data: { url: data.url || "/" },
   }));

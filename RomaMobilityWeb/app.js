@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-1";
+const APP_VERSION = "2026.12.22-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-2",
+    items: [
+      "Avvisi fissi sulle fermate preferite: scegli linee, giorni e orari e ti avviso prima che passi il mezzo, anche con l’app chiusa.",
+      "Nuovo tasto «Segnala un problema» in Impostazioni.",
+    ],
+  },
   {
     version: "2026.12.22-1",
     items: [
@@ -1972,6 +1979,7 @@ function setFavoriteButton(on) {
   button.classList.toggle("is-on", on);
   button.setAttribute("aria-pressed", on ? "true" : "false");
   button.setAttribute("aria-label", on ? "Togli dai preferiti" : "Salva nei preferiti");
+  renderStopWatch();
 }
 
 function showSkeleton() {
@@ -2102,6 +2110,7 @@ function visibleRows() {
 const CHEVRON = '<svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><polyline points="4 2 8 6 4 10"/></svg>';
 
 function renderDepartures() {
+  renderStopWatch();
   const list = $("#sheet-rows");
   const now = new Date();
   const rows = visibleRows();
@@ -2595,6 +2604,8 @@ function wireEvents() {
     showSkeleton();
     refreshDepartures();
   });
+  wireStopWatch();
+  wireReportProblem();
   $("#sheet-fav").addEventListener("click", () => {
     if (!state.openStop) return;
     toggleFavorite(state.openStop);
@@ -5753,6 +5764,187 @@ async function nearestNotable(lat, lon, radius) {
     }
   });
   return best ? Object.assign({ distance: bestDistance }, best) : null;
+}
+
+/* ------------------------------------------------------------------ *
+ * Avvisi fissi sulle fermate preferite: "il 64 da questa fermata, dalle 7 alle 9, avvisami 5 minuti prima".
+ * La regola sta sul Worker (push/worker.js), che ogni minuto guarda le partenze: l'app puo' restare chiusa.
+ * ------------------------------------------------------------------ */
+
+const STOP_RULES_KEY = "roma-mobility-web/stop-rules";
+const watchDraft = { lines: new Set(), lead: 5, days: "feriali", from: "07:00", to: "09:00" };
+
+function readStopRules() {
+  return readStorage(STOP_RULES_KEY, {}) || {};
+}
+
+function stopRuleId(stop) {
+  return "f" + String(stop.id).replace(/[^\w-]/g, "").slice(-30);
+}
+
+// I codici di Transitous della fermata (una stazione della metro sono le sue banchine, al massimo tre).
+function transitousIdsForStop(stop) {
+  const parts = stop.children && stop.children.length ? stop.children : [stop];
+  return parts.slice(0, 3).map((part) => {
+    if (part.feed === TRAIN_FEED) return part.stopId;
+    if (part.feed === FERRO_FEED) return "it-Lazio-Cotral-Ferrovie_" + part.stopId;
+    if (part.feed === COTRAL_FEED) return "it-Lazio-Cotral_" + part.stopId;
+    return "it-Lazio-Rome_" + part.stopId;
+  });
+}
+
+function renderStopWatch() {
+  const box = $("#stop-watch");
+  if (!box) return;
+  const stop = state.openStop;
+  if (!stop || !isFavorite(stop) || stop.noService) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const rule = readStopRules()[stop.id];
+  if (box.dataset.stop !== stop.id) {
+    box.dataset.stop = stop.id;
+    $("#stop-watch-panel").hidden = true;
+    $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
+  }
+  $("#stop-watch-toggle").classList.toggle("is-on", Boolean(rule));
+  $("#stop-watch-label").textContent = rule ? "Avvisi attivi" : "Avvisi fissi";
+  if (!$("#stop-watch-panel").hidden) renderWatchPanel();
+}
+
+function watchChips(group, items, isOn) {
+  return items
+    .map((item) => '<button type="button" class="chip' + (isOn(item.value) ? " is-on" : "") + '" data-group="' + group + '" data-value="' + escapeHtml(String(item.value)) + '" aria-pressed="' + isOn(item.value) + '">' + escapeHtml(item.label) + "</button>")
+    .join("");
+}
+
+function renderWatchPanel() {
+  const stop = state.openStop;
+  if (!stop) return;
+  const seen = [...new Set(currentRows.map((row) => row.line).filter(Boolean))];
+  watchDraft.lines.forEach((line) => { if (!seen.includes(line)) seen.push(line); });
+  seen.sort((x, y) => String(x).localeCompare(String(y), "it", { numeric: true }));
+  $("#watch-lines").innerHTML = watchChips("lines", [{ value: "", label: "Tutte" }].concat(seen.map((line) => ({ value: line, label: line }))),
+    (value) => (value === "" ? watchDraft.lines.size === 0 : watchDraft.lines.has(value)));
+  $("#watch-lead").innerHTML = watchChips("lead", [2, 5, 10].map((n) => ({ value: n, label: n + " min" })), (value) => Number(value) === watchDraft.lead);
+  $("#watch-days").innerHTML = watchChips("days", [{ value: "feriali", label: "Lun-Ven" }, { value: "tutti", label: "Ogni giorno" }], (value) => value === watchDraft.days);
+  $("#watch-from").value = watchDraft.from;
+  $("#watch-to").value = watchDraft.to;
+  const on = Boolean(readStopRules()[stop.id]);
+  $("#watch-save").textContent = on ? "Aggiorna gli avvisi" : "Attiva gli avvisi";
+  $("#watch-off").hidden = !on;
+}
+
+function openWatchPanel() {
+  const stop = state.openStop;
+  const panel = $("#stop-watch-panel");
+  const open = panel.hidden;
+  panel.hidden = !open;
+  $("#stop-watch-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open || !stop) return;
+  const rule = readStopRules()[stop.id];
+  if (rule) {
+    watchDraft.lines = new Set(rule.lines || []);
+    Object.assign(watchDraft, { lead: rule.lead, days: rule.days, from: rule.from, to: rule.to });
+  } else {
+    Object.assign(watchDraft, { lines: new Set(), lead: 5, days: "feriali", from: "07:00", to: "09:00" });
+  }
+  renderWatchPanel();
+}
+
+async function saveStopRule() {
+  const stop = state.openStop;
+  if (!stop) return;
+  watchDraft.from = $("#watch-from").value || "07:00";
+  watchDraft.to = $("#watch-to").value || "09:00";
+  const button = $("#watch-save");
+  button.disabled = true;
+  try {
+    const settings = readAlertSettings();
+    if (!settings.on || !settings.token) {
+      if (!pushSupported() || (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
+        toast("Per gli avvisi apri Own Rome dalla schermata Home e attiva le notifiche in Impostazioni.");
+        return;
+      }
+      await enablePush();
+      renderAlertsCard();
+    }
+    const rule = {
+      id: stopRuleId(stop),
+      stops: transitousIdsForStop(stop),
+      lines: [...watchDraft.lines],
+      lead: watchDraft.lead,
+      days: watchDraft.days,
+      from: watchDraft.from,
+      to: watchDraft.to,
+      // Testi nella lingua dell'app: il Worker riempie linea, minuti, fermata e destinazione.
+      title: I18N.t("Linea {line} passa tra {min} min"),
+      body: I18N.t("Alla fermata {stop}, direzione {dest}."),
+      stopName: stop.name,
+    };
+    await pushApi("POST", "/rules", { token: readAlertSettings().token, rule });
+    const all = readStopRules();
+    all[stop.id] = { lines: rule.lines, lead: rule.lead, days: rule.days, from: rule.from, to: rule.to };
+    writeStorage(STOP_RULES_KEY, all);
+    $("#stop-watch-panel").hidden = true;
+    $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
+    renderStopWatch();
+    toast("Avvisi attivati per questa fermata.");
+  } catch (error) {
+    toast(/permesso/.test(error.message)
+      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
+      : /troppi/.test(error.message) ? "Hai già troppi avvisi fissi: toglierne uno prima." : "Non riesco ad attivarle adesso. Riprova fra poco.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function removeStopRule() {
+  const stop = state.openStop;
+  if (!stop) return;
+  const settings = readAlertSettings();
+  try {
+    if (settings.token) await pushApi("DELETE", "/rules/" + encodeURIComponent(stopRuleId(stop)) + "?token=" + encodeURIComponent(settings.token));
+  } catch (error) {
+    // Se il servizio non risponde, la regola resta sul server ma sul telefono risulta tolta: scade con la disiscrizione.
+  }
+  const all = readStopRules();
+  delete all[stop.id];
+  writeStorage(STOP_RULES_KEY, all);
+  $("#stop-watch-panel").hidden = true;
+  $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
+  renderStopWatch();
+  toast("Avvisi tolti per questa fermata.");
+}
+
+function wireStopWatch() {
+  $("#stop-watch-toggle").addEventListener("click", openWatchPanel);
+  $("#watch-save").addEventListener("click", saveStopRule);
+  $("#watch-off").addEventListener("click", removeStopRule);
+  $("#stop-watch-panel").addEventListener("click", (event) => {
+    const chip = event.target.closest(".chip[data-group]");
+    if (!chip) return;
+    const { group, value } = chip.dataset;
+    if (group === "lines") {
+      if (value === "") watchDraft.lines.clear();
+      else if (watchDraft.lines.has(value)) watchDraft.lines.delete(value);
+      else watchDraft.lines.add(value);
+    } else if (group === "lead") {
+      watchDraft.lead = Number(value);
+    } else if (group === "days") {
+      watchDraft.days = value;
+    }
+    renderWatchPanel();
+  });
+}
+
+// "Segnala un problema": email gia' scritta con la versione e il tipo di telefono (nient'altro).
+function wireReportProblem() {
+  const link = $("#report-problem");
+  if (!link) return;
+  const body = "Cosa non funziona?\n\n\n---\nVersione: " + APP_VERSION + "\nTelefono: " + navigator.userAgent;
+  link.href = "mailto:saviottipietr" + "o@gmail.com?subject=" + encodeURIComponent("Own Rome: segnalazione") + "&body=" + encodeURIComponent(body);
 }
 
 /* ------------------------------------------------------------------ *

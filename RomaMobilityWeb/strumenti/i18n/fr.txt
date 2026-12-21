@@ -560,3 +560,25 @@
 559|Sur la carte, de près, chaque arrêt montre le véhicule qui le dessert : bus, tram, métro ou train.
 560|Remettre le nord en haut
 561|Nouvelle carte vectorielle, plus nette : fais-la pivoter à deux doigts et touche la boussole pour remettre le nord en haut.
+562|Alertes fixes
+563|Alertes activées
+564|Je te préviens avant le passage d’un véhicule à cet arrêt, les jours et aux heures que tu choisis.
+565|Lignes
+566|Préavis
+567|Jours
+568|De
+569|à
+570|Lun-Ven
+571|Tous les jours
+572|Activer les alertes
+573|Mettre à jour les alertes
+574|Alertes activées pour cet arrêt.
+575|Alertes retirées pour cet arrêt.
+576|Tu as déjà trop d’alertes fixes : retire-en une d’abord.
+577|Ligne {line} dans {min} min
+578|À l’arrêt {stop}, direction {dest}.
+579|Signaler un problème
+580|Dis-nous ce qui ne marche pas : l’e-mail contient déjà la version de l’appli et le type de téléphone.
+581|Écrire un e-mail
+582|Alertes fixes sur les arrêts favoris : choisis lignes, jours et horaires et je te préviens avant le passage, même appli fermée.
+583|Nouveau bouton « Signaler un problème » dans les Réglages.

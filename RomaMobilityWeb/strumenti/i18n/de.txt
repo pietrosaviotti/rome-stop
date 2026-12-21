@@ -560,3 +560,25 @@
 559|Auf der Karte zeigt jede Haltestelle aus der Nähe das Fahrzeug, das dort hält: Bus, Tram, U-Bahn oder Zug.
 560|Norden nach oben
 561|Neue, schärfere Vektorkarte: Mit zwei Fingern drehen, mit dem Kompass geht Norden wieder nach oben.
+562|Feste Hinweise
+563|Hinweise an
+564|Ich sage dir Bescheid, bevor ein Fahrzeug an dieser Haltestelle abfährt, an den Tagen und zu den Zeiten, die du wählst.
+565|Linien
+566|Vorlauf
+567|Tage
+568|Von
+569|bis
+570|Mo-Fr
+571|Jeden Tag
+572|Hinweise aktivieren
+573|Hinweise aktualisieren
+574|Hinweise für diese Haltestelle aktiviert.
+575|Hinweise für diese Haltestelle entfernt.
+576|Du hast schon zu viele feste Hinweise: entferne zuerst einen.
+577|Linie {line} in {min} Min.
+578|An der Haltestelle {stop}, Richtung {dest}.
+579|Problem melden
+580|Schreib uns, was nicht funktioniert: Die E-Mail enthält schon die App-Version und den Handytyp.
+581|E-Mail schreiben
+582|Feste Hinweise für Lieblingshaltestellen: Wähle Linien, Tage und Zeiten, und ich sage dir vor der Abfahrt Bescheid, auch bei geschlossener App.
+583|Neue Schaltfläche „Problem melden“ in den Einstellungen.

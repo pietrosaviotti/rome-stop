@@ -560,3 +560,25 @@
 559|En el mapa, de cerca, cada parada muestra el vehículo que pasa por ella: autobús, tranvía, metro o tren.
 560|Poner el norte arriba
 561|Nuevo mapa vectorial, más nítido: gíralo con dos dedos y toca la brújula para volver a poner el norte arriba.
+562|Avisos fijos
+563|Avisos activos
+564|Te aviso antes de que pase un vehículo por esta parada, los días y a las horas que elijas.
+565|Líneas
+566|Antelación
+567|Días
+568|Desde las
+569|hasta las
+570|Lun-Vie
+571|Todos los días
+572|Activar los avisos
+573|Actualizar los avisos
+574|Avisos activados para esta parada.
+575|Avisos quitados para esta parada.
+576|Ya tienes demasiados avisos fijos: quita uno antes.
+577|Línea {line} en {min} min
+578|En la parada {stop}, dirección {dest}.
+579|Informar de un problema
+580|Cuéntanos qué no funciona: el correo ya incluye la versión de la app y el tipo de teléfono.
+581|Escribir un correo
+582|Avisos fijos en las paradas favoritas: elige líneas, días y horas y te aviso antes de que pase el vehículo, incluso con la app cerrada.
+583|Nuevo botón «Informar de un problema» en Ajustes.
