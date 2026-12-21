@@ -582,3 +582,19 @@
 581|Escrever um e-mail
 582|Avisos fixos nas paragens favoritas: escolhe linhas, dias e horas e aviso-te antes de o veículo passar, mesmo com a app fechada.
 583|Novo botão «Comunicar um problema» nas Definições.
+584|Avisos automáticos
+585|Avisos automáticos ativos
+586|Escolhe quando queres ser avisado: envio uma notificação antes de um veículo passar nesta paragem, mesmo com a app fechada.
+587|Exemplo: linha 64, 5 min, Seg-Sex, das 07:00 às 09:00 → todas as manhãs de dia útil aviso-te 5 minutos antes do 64.
+588|Que linhas
+589|Com que antecedência
+590|Que dias
+591|Intervalo de horas
+592|Só te aviso dos veículos que passam neste intervalo de horas.
+593|Todas as linhas
+594|Avisos automáticos ativados para esta paragem.
+595|Avisos automáticos retirados para esta paragem.
+596|Já tens demasiados avisos automáticos: remove um primeiro.
+597|Avisos automáticos mais claros: um resumo mostra o que escolheste e a hora que escreves já não volta à anterior.
+598|Novo logótipo: o Coliseu dentro da circular, com as cores das linhas.
+599|Favoritos e definições trazidos do endereço antigo.

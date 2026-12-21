@@ -1,0 +1,25 @@
+# Vecchio indirizzo di Own Rome: una sola pagina che spiega il cambio.
+[build]
+  publish = "."
+
+# Qualunque vecchio percorso (per esempio /privacy/ o un segnalibro) mostra la pagina del cambio.
+[[redirects]]
+  from = "/privacy/*"
+  to = "https://ownrome.netlify.app/privacy/"
+  status = 301
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Own Rome</title>
+  <g stroke-width="34"><path d="M140.81 85.22A206 206 0 0 1 371.19 85.22" stroke="#3E8EDE"/><path d="M426.78 140.81A206 206 0 0 1 426.78 371.19" stroke="#F08A24"/><path d="M371.19 426.78A206 206 0 0 1 140.81 426.78" stroke="#3FA34D"/><path d="M85.22 371.19A206 206 0 0 1 85.22 140.81" stroke="#F4BE2C"/></g>
+  <g fill="#FFFFFF" stroke="#13284F" stroke-width="9"><circle cx="401.66" cy="110.34" r="17"/><circle cx="401.66" cy="401.66" r="17"/><circle cx="110.34" cy="401.66" r="17"/><circle cx="110.34" cy="110.34" r="17"/></g>
+  <g transform="translate(256 256) scale(1.1) translate(-256 -270)">
+    <path fill="#13284F" fill-rule="evenodd" d="M126 334V224Q126 206 144 206H282L300 232L326 240L346 258L386 266V334ZM146 252V224a10 10 0 0 1 20 0V252ZM181 252V224a10 10 0 0 1 20 0V252ZM216 252V224a10 10 0 0 1 20 0V252ZM251 252V224a10 10 0 0 1 20 0V252ZM137 334V287a11 11 0 0 1 22 0V334ZM173 334V287a11 11 0 0 1 22 0V334ZM209 334V287a11 11 0 0 1 22 0V334ZM245 334V287a11 11 0 0 1 22 0V334ZM281 334V287a11 11 0 0 1 22 0V334ZM317 334V287a11 11 0 0 1 22 0V334ZM353 334V287a11 11 0 0 1 22 0V334Z"/>
+    <path d="M118 340H394" stroke="#13284F" stroke-width="9"/>
+  </g>
+</svg>

@@ -582,3 +582,19 @@
 581|Escribir un correo
 582|Avisos fijos en las paradas favoritas: elige líneas, días y horas y te aviso antes de que pase el vehículo, incluso con la app cerrada.
 583|Nuevo botón «Informar de un problema» en Ajustes.
+584|Avisos automáticos
+585|Avisos automáticos activos
+586|Elige cuándo quieres que te avise: te mando una notificación antes de que pase un vehículo por esta parada, incluso con la app cerrada.
+587|Ejemplo: línea 64, 5 min, Lun-Vie, de 07:00 a 09:00 → cada mañana laborable te aviso 5 minutos antes del 64.
+588|Qué líneas
+589|Con cuánta antelación
+590|Qué días
+591|Franja horaria
+592|Solo te aviso de los vehículos que pasan en esta franja horaria.
+593|Todas las líneas
+594|Avisos automáticos activados para esta parada.
+595|Avisos automáticos quitados para esta parada.
+596|Ya tienes demasiados avisos automáticos: quita uno antes.
+597|Avisos automáticos más claros: un resumen muestra lo que elegiste y la hora que escribes ya no vuelve a la anterior.
+598|Nuevo logotipo: el Coliseo dentro de la circunvalación, con los colores de las líneas.
+599|Favoritos y ajustes traídos desde la dirección antigua.

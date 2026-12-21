@@ -582,3 +582,19 @@
 581|E-Mail schreiben
 582|Feste Hinweise für Lieblingshaltestellen: Wähle Linien, Tage und Zeiten, und ich sage dir vor der Abfahrt Bescheid, auch bei geschlossener App.
 583|Neue Schaltfläche „Problem melden“ in den Einstellungen.
+584|Automatische Hinweise
+585|Automatische Hinweise an
+586|Wähle, wann du benachrichtigt werden willst: Ich schicke dir eine Mitteilung, bevor ein Fahrzeug an dieser Haltestelle abfährt, auch bei geschlossener App.
+587|Beispiel: Linie 64, 5 Min., Mo-Fr, von 07:00 bis 09:00 → jeden Werktagmorgen sage ich dir 5 Minuten vor dem 64 Bescheid.
+588|Welche Linien
+589|Wie früh
+590|Welche Tage
+591|Zeitfenster
+592|Ich sage dir nur bei Fahrzeugen Bescheid, die in diesem Zeitfenster fahren.
+593|Alle Linien
+594|Automatische Hinweise für diese Haltestelle aktiviert.
+595|Automatische Hinweise für diese Haltestelle entfernt.
+596|Du hast schon zu viele automatische Hinweise: Entferne zuerst einen.
+597|Klarere automatische Hinweise: Eine Übersicht zeigt deine Auswahl, und die eingegebene Uhrzeit springt nicht mehr zurück.
+598|Neues Logo: das Kolosseum im Autobahnring, in den Farben der Linien.
+599|Favoriten und Einstellungen von der alten Adresse übernommen.

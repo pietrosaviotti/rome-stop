@@ -582,3 +582,19 @@
 581|Écrire un e-mail
 582|Alertes fixes sur les arrêts favoris : choisis lignes, jours et horaires et je te préviens avant le passage, même appli fermée.
 583|Nouveau bouton « Signaler un problème » dans les Réglages.
+584|Alertes automatiques
+585|Alertes automatiques activées
+586|Choisis quand être prévenu : j’envoie une notification avant le passage d’un véhicule à cet arrêt, même appli fermée.
+587|Exemple : ligne 64, 5 min, Lun-Ven, de 07:00 à 09:00 → chaque matin de semaine, je te préviens 5 minutes avant le 64.
+588|Quelles lignes
+589|Combien de temps avant
+590|Quels jours
+591|Plage horaire
+592|Je ne te préviens que pour les véhicules qui passent dans cette plage horaire.
+593|Toutes les lignes
+594|Alertes automatiques activées pour cet arrêt.
+595|Alertes automatiques retirées pour cet arrêt.
+596|Tu as déjà trop d’alertes automatiques : retire-en une d’abord.
+597|Alertes automatiques plus claires : un récapitulatif montre ton choix, et l’heure saisie ne revient plus à l’ancienne.
+598|Nouveau logo : le Colisée dans le périphérique, aux couleurs des lignes.
+599|Favoris et réglages repris depuis l’ancienne adresse.

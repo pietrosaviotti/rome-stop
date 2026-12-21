@@ -582,3 +582,19 @@
 581|Scrie un e-mail
 582|Alerte fixe pentru stațiile favorite: alege liniile, zilele și orele și te anunț înainte să treacă vehiculul, chiar cu aplicația închisă.
 583|Buton nou „Raportează o problemă” în Setări.
+584|Alerte automate
+585|Alerte automate active
+586|Alege când vrei să fii anunțat: îți trimit o notificare înainte să treacă un vehicul prin această stație, chiar cu aplicația închisă.
+587|Exemplu: linia 64, 5 min, Lun-Vin, de la 07:00 la 09:00 → în fiecare dimineață lucrătoare te anunț cu 5 minute înainte de 64.
+588|Ce linii
+589|Cu cât timp înainte
+590|Ce zile
+591|Interval orar
+592|Te anunț doar pentru vehiculele care trec în acest interval orar.
+593|Toate liniile
+594|Alerte automate activate pentru această stație.
+595|Alerte automate eliminate pentru această stație.
+596|Ai deja prea multe alerte automate: elimină una mai întâi.
+597|Alerte automate mai clare: un rezumat arată ce ai ales, iar ora scrisă nu mai revine la cea de dinainte.
+598|Siglă nouă: Colosseumul în interiorul șoselei de centură, în culorile liniilor.
+599|Favoritele și setările au fost aduse de la adresa veche.

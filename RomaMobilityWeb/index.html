@@ -26,6 +26,33 @@
     <meta name="apple-mobile-web-app-title" content="Own Rome" />
     <meta id="theme-color" name="theme-color" content="#ffffff" />
     <script>
+      // Arrivo dal vecchio indirizzo (romamobility.netlify.app): la pagina di la' manda preferiti, impostazioni e
+      // luoghi salvati nell'indirizzo dopo "#importa=". Si scrivono solo se qui non c'e' gia' niente, e prima che
+      // il resto dell'app legga la memoria. Il frammento dopo "#" non viaggia verso nessun server.
+      (function () {
+        try {
+          var found = location.hash.match(/^#importa=([A-Za-z0-9_-]+)/);
+          if (!found) return;
+          history.replaceState(null, "", location.pathname + location.search);
+          var b64 = found[1].replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+          var data = JSON.parse(new TextDecoder().decode(bytes));
+          var allowed = { favorites: 1, settings: 1, "nav-saved": 1, lang: 1 };
+          var count = 0;
+          Object.keys(data).forEach(function (key) {
+            if (allowed[key] && typeof data[key] === "string" && localStorage.getItem("roma-mobility-web/" + key) === null) {
+              localStorage.setItem("roma-mobility-web/" + key, data[key]);
+              count += 1;
+            }
+          });
+          if (count) sessionStorage.setItem("own-rome-imported", "1");
+        } catch (error) {
+          // Dati rovinati: si parte da zero, senza errori.
+        }
+      })();
+    </script>
+    <script>
       // Prima che la pagina si disegni: tema salvato e colore della barra di sistema coerente.
       (function () {
         try {
@@ -533,17 +560,21 @@
           <div id="stop-watch" class="stop-watch" hidden>
             <button id="stop-watch-toggle" type="button" class="chip stop-watch-toggle" aria-expanded="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
-              <span id="stop-watch-label">Avvisi fissi</span>
+              <span id="stop-watch-label">Avvisi automatici</span>
             </button>
+            <p id="stop-watch-recap" class="stop-watch-recap" hidden></p>
             <div id="stop-watch-panel" class="stop-watch-panel" hidden>
-              <p class="card-sub">Ti avviso prima che passi un mezzo da questa fermata, nei giorni e negli orari che scegli.</p>
-              <div class="watch-row"><span class="watch-label">Linee</span><div id="watch-lines" class="options"></div></div>
-              <div class="watch-row"><span class="watch-label">Anticipo</span><div id="watch-lead" class="options"></div></div>
-              <div class="watch-row"><span class="watch-label">Giorni</span><div id="watch-days" class="options"></div></div>
+              <p class="card-sub">Scegli quando vuoi essere avvisato: ti mando una notifica prima che passi un mezzo da questa fermata, anche con l’app chiusa.</p>
+              <p class="card-note watch-example">Esempio: linea 64, 5 min, Lun-Ven, dalle 07:00 alle 09:00 → ogni mattina feriale ti avviso 5 minuti prima del 64.</p>
+              <div class="watch-row"><span class="watch-label">Quali linee</span><div id="watch-lines" class="options"></div></div>
+              <div class="watch-row"><span class="watch-label">Quanto prima</span><div id="watch-lead" class="options"></div></div>
+              <div class="watch-row"><span class="watch-label">Quali giorni</span><div id="watch-days" class="options"></div></div>
               <div class="watch-row watch-times">
-                <span class="watch-label">Dalle</span><input id="watch-from" class="watch-time" type="time" value="07:00" />
-                <span class="watch-label">alle</span><input id="watch-to" class="watch-time" type="time" value="09:00" />
+                <span class="watch-label">Fascia oraria</span>
+                <span class="watch-time-pair"><label class="watch-small" for="watch-from">Dalle</label><input id="watch-from" class="watch-time" type="time" value="07:00" /></span>
+                <span class="watch-time-pair"><label class="watch-small" for="watch-to">alle</label><input id="watch-to" class="watch-time" type="time" value="09:00" /></span>
               </div>
+              <p class="card-note">Ti avviso solo per i mezzi che passano in questa fascia oraria.</p>
               <div class="watch-actions">
                 <button id="watch-save" type="button" class="pill-button">Attiva gli avvisi</button>
                 <button id="watch-off" type="button" class="text-button" hidden>Disattiva</button>

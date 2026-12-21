@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Roma Mobility ora si chiama Own Rome</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="L'app Roma Mobility ha cambiato nome e indirizzo: ora è Own Rome." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root { --bg: #f4f6fa; --card: #ffffff; --ink: #13284f; --soft: #5b6680; --line: #dde3ee; --accent: #13284f; --on-accent: #ffffff; --soft-bg: #eaeef6; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0b1528; --card: #14233f; --ink: #eef2fa; --soft: #a9b4cb; --line: #25365a; --accent: #7fb2ff; --on-accent: #0b1528; --soft-bg: #1b2d4f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { width: min(100%, 460px); padding: 28px 22px 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); text-align: center; box-shadow: 0 8px 30px rgb(10 20 50 / 8%); }
+    .logo { width: 112px; height: 112px; padding: 6px; border-radius: 26px; background: #fff; box-shadow: 0 4px 14px rgb(10 20 50 / 14%); }
+    h1 { margin: 18px 0 6px; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; }
+    p { margin: 8px 0 0; color: var(--soft); }
+    .big { display: block; width: 100%; margin-top: 20px; padding: 16px 18px; border: 0; border-radius: 16px; background: var(--accent); color: var(--on-accent);
+      font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; text-decoration: none; cursor: pointer; }
+    .big:active { transform: scale(0.98); }
+    .row { display: flex; gap: 10px; margin-top: 12px; }
+    .small { flex: 1; padding: 13px 10px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink);
+      font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+    .steps { margin: 16px 0 0; padding: 14px 16px 14px 34px; border-radius: 14px; background: var(--soft-bg); color: var(--ink); text-align: left; font-size: 15px; }
+    .steps li + li { margin-top: 6px; }
+    .note { font-size: 14px; }
+    .ok { color: var(--ink); font-weight: 600; }
+    [hidden] { display: none !important; }
+    .en { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); text-align: left; font-size: 14px; }
+    .en strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="icons/mark.svg" alt="" width="112" height="112" />
+    <h1>Roma Mobility ora si chiama Own Rome</h1>
+    <p>L’app è stata rinnovata: nuovo nome, nuovo logo, mappa che si ruota con due dita e avvisi automatici sulle fermate preferite. Anche l’indirizzo è cambiato: da ora la trovi qui sotto.</p>
+    <p id="carry" class="note ok" hidden>I tuoi preferiti e le tue impostazioni vengono portati con te.</p>
+
+    <a id="main-link" class="big" href="https://ownrome.netlify.app/">Apri Own Rome</a>
+
+    <ol id="ios-steps" class="steps" hidden>
+      <li>Tocca il tasto verde qui sopra: si apre Own Rome.</li>
+      <li>In Safari tocca ••• e poi «Condividi».</li>
+      <li>Scegli «Aggiungi alla schermata Home» e tocca «Aggiungi».</li>
+    </ol>
+
+    <div class="row">
+      <button id="share" class="small" type="button">Condividi il nuovo link</button>
+      <button id="copy" class="small" type="button">Copia il link</button>
+    </div>
+    <p id="copied" class="note" hidden>Link copiato.</p>
+    <p class="note">Le notifiche vanno riattivate nella nuova app, in Impostazioni.</p>
+
+    <section class="en" lang="en">
+      <strong>Roma Mobility is now Own Rome.</strong> New name, new logo, a map you can rotate and automatic alerts for favourite stops. The address has changed too: use the buttons above to open or install the new app, or share the link with friends.
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var NEW = "https://ownrome.netlify.app/";
+      var agent = navigator.userAgent || "";
+      var ios = /iPad|iPhone|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var android = /Android/.test(agent);
+
+      // Preferiti, impostazioni e luoghi salvati di questo vecchio indirizzo: partono nell'indirizzo del sito nuovo
+      // (dopo il "#", che non viaggia verso nessun server) e li' vengono salvati, se non c'e' gia' niente.
+      function carry() {
+        var data = {};
+        var found = false;
+        ["favorites", "settings", "nav-saved", "lang"].forEach(function (key) {
+          try {
+            var raw = localStorage.getItem("roma-mobility-web/" + key);
+            if (raw === null) return;
+            if (key === "settings") {
+              var parsed = JSON.parse(raw);
+              delete parsed.locationAllowed; // il permesso della posizione va richiesto di nuovo sul sito nuovo
+              delete parsed.locationSkipped;
+              raw = JSON.stringify(parsed);
+            }
+            data[key] = raw;
+            found = true;
+          } catch (error) { /* una voce rovinata si salta */ }
+        });
+        if (!found) return "";
+        var bytes = new TextEncoder().encode(JSON.stringify(data));
+        var bin = "";
+        bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        var encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return encoded.length < 7000 ? "#importa=" + encoded : "";
+      }
+
+      var hash = carry();
+      if (hash) document.getElementById("carry").hidden = false;
+      var link = document.getElementById("main-link");
+      if (android) { link.href = NEW + "?installa=1" + hash; link.textContent = "Installa l’app con un tocco"; }
+      else if (ios) { link.href = NEW + "?installa=1" + hash; link.textContent = "Apri e aggiungi alla Home"; document.getElementById("ios-steps").hidden = false; }
+      else { link.href = NEW + hash; }
+
+      // Il link da condividere e' pulito (niente dati personali): chi lo riceve potra' installare l'app.
+      var shareUrl = NEW + "?installa=1";
+      document.getElementById("share").addEventListener("click", function () {
+        var text = "Roma Mobility ora si chiama Own Rome: orari di bus, tram, metro e treni a Roma e nel Lazio.";
+        if (navigator.share) navigator.share({ title: "Own Rome", text: text, url: shareUrl }).catch(function () {});
+        else copyLink();
+      });
+      document.getElementById("copy").addEventListener("click", copyLink);
+      function copyLink() {
+        var done = function () { var note = document.getElementById("copied"); note.hidden = false; setTimeout(function () { note.hidden = true; }, 2500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl).then(done, function () { window.prompt("Copia il link:", shareUrl); });
+        else window.prompt("Copia il link:", shareUrl);
+      }
+
+      // Chi aveva l'app vecchia ha un Service Worker che la tiene in memoria: qui lo si fa aggiornare, cosi' la prossima
+      // volta questa pagina compare subito (il nuovo sw.js si cancella da solo).
+      if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(function (list) { list.forEach(function (r) { r.update(); }); });
+    })();
+  </script>
+</body>
+</html>

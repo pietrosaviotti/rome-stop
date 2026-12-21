@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-2";
+const APP_VERSION = "2026.12.22-3";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-3",
+    items: [
+      "Nuovo logo: il Colosseo dentro il Raccordo, con i colori delle linee.",
+      "Avvisi automatici più chiari: un riepilogo dice cosa hai scelto e l’orario che scrivi non torna più a quello di prima.",
+    ],
+  },
   {
     version: "2026.12.22-2",
     items: [
@@ -2674,21 +2681,30 @@ async function boot() {
   wireEvents();
   wireNavigation();
   showView("map");
+  // Arrivo da "?installa=1" (dal vecchio indirizzo o da un link condiviso): si apre subito la scheda per mettere
+  // l'app sulla Home, e la presentazione resta per il primo avvio dell'app installata.
+  const wantInstall = new URLSearchParams(location.search).has("installa") && !isStandalone();
+  if (new URLSearchParams(location.search).has("installa")) history.replaceState(null, "", location.pathname);
+  if (sessionStorage.getItem("own-rome-imported")) {
+    sessionStorage.removeItem("own-rome-imported");
+    window.setTimeout(() => toast("Preferiti e impostazioni portati dal vecchio indirizzo."), 900);
+  }
   // Al primo avvio c'e' la presentazione: al suo posto niente novita', niente invito e niente richiesta di posizione.
   // Va deciso prima di announceNewVersion, che segna la versione come gia' vista.
-  const tourFrom = tourStartIndex();
-  if (tourFrom === null) announceNewVersion();
+  const tourFrom = wantInstall ? null : tourStartIndex();
+  if (wantInstall) window.setTimeout(openInstall, 700);
+  else if (tourFrom === null) announceNewVersion();
   else {
     writeStorage(STORAGE.seenVersion, APP_VERSION);
     openTour(tourFrom);
   }
   // Alla prima visita dal browser (non dall'icona sulla Home) si spiega come aggiungere l'app.
-  window.setTimeout(maybeAskInstall, 2500);
+  if (!wantInstall) window.setTimeout(maybeAskInstall, 2500);
 
   // A ogni apertura si cerca la posizione: se non e' ancora stata condivisa, e' qui che viene chiesta;
   // se e' gia' stata data, arriva senza domande. Chi nella presentazione ha detto di no non viene richiesto di
   // nuovo: c'e' il tasto sulla mappa.
-  if (tourFrom === null) {
+  if (tourFrom === null && !wantInstall) {
     if (state.settings.locationAllowed || !state.settings.locationSkipped) askPosition(GPS_ZOOM, true);
     else locationGranted().then((granted) => granted && askPosition(GPS_ZOOM, true));
   }
@@ -5793,6 +5809,17 @@ function transitousIdsForStop(stop) {
   });
 }
 
+// Riepilogo corto di una regola: ogni pezzo e' un testo a se', cosi' si traduce da solo.
+function watchRecapHtml(rule) {
+  const parts = [
+    rule.days === "tutti" ? "Ogni giorno" : "Lun-Ven",
+    rule.from + "-" + rule.to,
+    rule.lead + " min",
+    rule.lines && rule.lines.length ? "Linee: " + rule.lines.join(", ") : "Tutte le linee",
+  ];
+  return parts.map((part) => "<span>" + escapeHtml(part) + "</span>").join(" · ");
+}
+
 function renderStopWatch() {
   const box = $("#stop-watch");
   if (!box) return;
@@ -5809,8 +5836,12 @@ function renderStopWatch() {
     $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
   }
   $("#stop-watch-toggle").classList.toggle("is-on", Boolean(rule));
-  $("#stop-watch-label").textContent = rule ? "Avvisi attivi" : "Avvisi fissi";
-  if (!$("#stop-watch-panel").hidden) renderWatchPanel();
+  $("#stop-watch-label").textContent = rule ? "Avvisi automatici attivi" : "Avvisi automatici";
+  const recap = $("#stop-watch-recap");
+  recap.hidden = !rule || !$("#stop-watch-panel").hidden;
+  if (rule) recap.innerHTML = watchRecapHtml(rule);
+  // Con il pannello aperto si aggiornano solo le linee: le scelte e gli orari che stai scrivendo non si toccano.
+  if (!$("#stop-watch-panel").hidden) renderWatchLines();
 }
 
 function watchChips(group, items, isOn) {
@@ -5819,18 +5850,21 @@ function watchChips(group, items, isOn) {
     .join("");
 }
 
-function renderWatchPanel() {
-  const stop = state.openStop;
-  if (!stop) return;
+function renderWatchLines() {
   const seen = [...new Set(currentRows.map((row) => row.line).filter(Boolean))];
   watchDraft.lines.forEach((line) => { if (!seen.includes(line)) seen.push(line); });
   seen.sort((x, y) => String(x).localeCompare(String(y), "it", { numeric: true }));
   $("#watch-lines").innerHTML = watchChips("lines", [{ value: "", label: "Tutte" }].concat(seen.map((line) => ({ value: line, label: line }))),
     (value) => (value === "" ? watchDraft.lines.size === 0 : watchDraft.lines.has(value)));
+}
+
+// Disegna le scelte a pulsanti. Gli orari NON si riscrivono qui: li tengono i campi stessi (vedi openWatchPanel).
+function renderWatchPanel() {
+  const stop = state.openStop;
+  if (!stop) return;
+  renderWatchLines();
   $("#watch-lead").innerHTML = watchChips("lead", [2, 5, 10].map((n) => ({ value: n, label: n + " min" })), (value) => Number(value) === watchDraft.lead);
   $("#watch-days").innerHTML = watchChips("days", [{ value: "feriali", label: "Lun-Ven" }, { value: "tutti", label: "Ogni giorno" }], (value) => value === watchDraft.days);
-  $("#watch-from").value = watchDraft.from;
-  $("#watch-to").value = watchDraft.to;
   const on = Boolean(readStopRules()[stop.id]);
   $("#watch-save").textContent = on ? "Aggiorna gli avvisi" : "Attiva gli avvisi";
   $("#watch-off").hidden = !on;
@@ -5842,7 +5876,11 @@ function openWatchPanel() {
   const open = panel.hidden;
   panel.hidden = !open;
   $("#stop-watch-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-  if (!open || !stop) return;
+  if (!stop) return;
+  if (!open) {
+    renderStopWatch();
+    return;
+  }
   const rule = readStopRules()[stop.id];
   if (rule) {
     watchDraft.lines = new Set(rule.lines || []);
@@ -5850,14 +5888,17 @@ function openWatchPanel() {
   } else {
     Object.assign(watchDraft, { lines: new Set(), lead: 5, days: "feriali", from: "07:00", to: "09:00" });
   }
+  $("#watch-from").value = watchDraft.from;
+  $("#watch-to").value = watchDraft.to;
+  $("#stop-watch-recap").hidden = true;
   renderWatchPanel();
 }
 
 async function saveStopRule() {
   const stop = state.openStop;
   if (!stop) return;
-  watchDraft.from = $("#watch-from").value || "07:00";
-  watchDraft.to = $("#watch-to").value || "09:00";
+  watchDraft.from = $("#watch-from").value || watchDraft.from || "07:00";
+  watchDraft.to = $("#watch-to").value || watchDraft.to || "09:00";
   const button = $("#watch-save");
   button.disabled = true;
   try {
@@ -5890,11 +5931,11 @@ async function saveStopRule() {
     $("#stop-watch-panel").hidden = true;
     $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
     renderStopWatch();
-    toast("Avvisi attivati per questa fermata.");
+    toast("Avvisi automatici attivati per questa fermata.");
   } catch (error) {
     toast(/permesso/.test(error.message)
       ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
-      : /troppi/.test(error.message) ? "Hai già troppi avvisi fissi: toglierne uno prima." : "Non riesco ad attivarle adesso. Riprova fra poco.");
+      : /troppi/.test(error.message) ? "Hai già troppi avvisi automatici: toglierne uno prima." : "Non riesco ad attivarle adesso. Riprova fra poco.");
   } finally {
     button.disabled = false;
   }
@@ -5915,11 +5956,17 @@ async function removeStopRule() {
   $("#stop-watch-panel").hidden = true;
   $("#stop-watch-toggle").setAttribute("aria-expanded", "false");
   renderStopWatch();
-  toast("Avvisi tolti per questa fermata.");
+  toast("Avvisi automatici tolti per questa fermata.");
 }
 
 function wireStopWatch() {
   $("#stop-watch-toggle").addEventListener("click", openWatchPanel);
+  ["watch-from", "watch-to"].forEach((id) => {
+    const field = document.getElementById(id);
+    const keep = () => { watchDraft[id === "watch-from" ? "from" : "to"] = field.value || watchDraft[id === "watch-from" ? "from" : "to"]; };
+    field.addEventListener("input", keep);
+    field.addEventListener("change", keep);
+  });
   $("#watch-save").addEventListener("click", saveStopRule);
   $("#watch-off").addEventListener("click", removeStopRule);
   $("#stop-watch-panel").addEventListener("click", (event) => {
@@ -6088,6 +6135,9 @@ let installEvent = null; // Chrome su Android offre l'installazione con un tasto
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installEvent = event;
+  // Se la scheda di installazione e' gia' aperta (arrivo da "?installa=1") il tasto compare appena Chrome e' pronto.
+  const sheet = $("#install-sheet");
+  if (sheet && !sheet.hidden) $("#install-now").hidden = false;
 });
 
 window.addEventListener("appinstalled", () => {

@@ -583,3 +583,19 @@
 581|Write an email
 582|Fixed alerts for favourite stops: choose lines, days and times and I'll alert you before the vehicle arrives, even with the app closed.
 583|New “Report a problem” button in Settings.
+584|Automatic alerts
+585|Automatic alerts on
+586|Choose when you want to be alerted: I'll send a notification before a vehicle leaves this stop, even with the app closed.
+587|Example: line 64, 5 min, Mon-Fri, from 07:00 to 09:00 → every weekday morning I'll alert you 5 minutes before the 64.
+588|Which lines
+589|How early
+590|Which days
+591|Time window
+592|I only alert you for vehicles that pass within this time window.
+593|All lines
+594|Automatic alerts turned on for this stop.
+595|Automatic alerts removed for this stop.
+596|You already have too many automatic alerts: remove one first.
+597|Clearer automatic alerts: a summary shows what you chose, and the time you type no longer goes back to the previous one.
+598|New logo: the Colosseum inside the ring road, in the colours of the lines.
+599|Favourites and settings brought over from the old address.

@@ -2320,3 +2320,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .watch-times .watch-label { min-width: 0; }
 .watch-time { padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
 .watch-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+
+.stop-watch-recap { margin: 8px 2px 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.watch-example { margin: 8px 0 0; padding: 9px 11px; border-radius: 12px; background: var(--surface-2); color: var(--ink); }
+.watch-time-pair { display: inline-flex; align-items: center; gap: 8px; }
+.watch-small { color: var(--ink-soft); font-size: 13px; }
+.watch-times { margin-bottom: 2px; }
