@@ -759,7 +759,7 @@ function busoneTripUpdates() {
     promise: fetch(BUSONE_TRIP_UPDATES, {
       headers: {
         // BusOne chiede a chi usa i dati di presentarsi: app, contatto e tipo di uso.
-        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/roma-mobility)",
+        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/own-rome)",
         "X-BusOne-Use": "personal",
       },
     })
@@ -1327,7 +1327,7 @@ async function fetchVehicles() {
   const [response, routes] = await Promise.all([
     fetch(BUSONE_VEHICLES, {
       headers: {
-        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/roma-mobility)",
+        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/own-rome)",
         "X-BusOne-Use": "personal",
       },
     }),

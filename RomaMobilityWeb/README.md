@@ -281,7 +281,7 @@ Northstar) e le consegna Apple, con l'icona di Own Rome, anche ad app chiusa.
   e corsa: a meno di 15 minuti dall'ora, ogni 2 minuti il Worker rilegge il tempo reale su Transitous
   (`/api/v5/stoptimes`) e sposta l'avviso se il mezzo e' in ritardo o in anticipo.
 - Dati in KV (`roma-mobility-push`): chiavi VAPID create dal Worker (nessun segreto nel repository),
-  iscrizioni `sub:<token>`, coda `queue`. CORS solo per romamobility.netlify.app; al massimo 40 avvisi
+  iscrizioni `sub:<token>`, coda `queue`. CORS solo per ownrome.netlify.app; al massimo 40 avvisi
   in attesa per telefono, testi brevi, iscrizioni tolte se Apple risponde 404/410.
 - **Avvisami quando passa**: nella scheda di una fermata la campanella accanto a un mezzo programma un avviso
   2 minuti prima che passi. La partenza si collega alla corsa di Transitous cercando nelle `stoptimes` della
@@ -409,6 +409,6 @@ solo (riceve un 404) e passa alla chiamata diretta a Transitland.
 
 ## Codice aperto
 
-Il codice e' pubblicato su https://github.com/pietrosaviotti/roma-mobility con licenza MIT
+Il codice e' pubblicato su https://github.com/pietrosaviotti/own-rome con licenza MIT
 (file LICENSE): e' una delle condizioni di Transitous. A ogni pubblicazione su Netlify vanno caricati
 gli stessi file anche li'.

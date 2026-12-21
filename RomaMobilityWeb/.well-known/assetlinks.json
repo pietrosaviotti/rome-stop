@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "it.romamobility.app",
+      "package_name": "app.ownrome",
       "sha256_cert_fingerprints": [
         "D4:23:A0:D5:CB:FA:8E:8A:B3:BD:5F:0D:70:B0:F4:65:90:37:C4:AE:D0:63:7D:51:55:A5:64:01:9C:2C:C1:DF"
       ]

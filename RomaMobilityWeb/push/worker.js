@@ -1,6 +1,6 @@
 // Cloudflare Worker "roma-mobility-push" (il nome tecnico resta): notifiche vere (Web Push) per Own Rome.
 //
-// L'app (romamobility.netlify.app, aggiunta alla schermata Home) si iscrive e programma gli avvisi di un
+// L'app (ownrome.netlify.app, aggiunta alla schermata Home) si iscrive e programma gli avvisi di un
 // viaggio; ogni minuto un Cron Trigger spedisce quelli in scadenza. Le consegna Apple (o Google) anche a
 // schermo spento e ad app chiusa, con l'icona di Own Rome.
 // Mentre il telefono dorme, gli avvisi legati a un mezzo si aggiornano col tempo reale di Transitous:
@@ -18,8 +18,8 @@
 import { sendPush, vapidKeys, b64u } from "./webpush.js";
 import { parseOccupancy, parseAlerts } from "./gtfsrt.js";
 
-const ORIGIN = "https://romamobility.netlify.app";
-const SUBJECT = "https://github.com/pietrosaviotti/roma-mobility";
+const ORIGIN = "https://ownrome.netlify.app";
+const SUBJECT = "https://github.com/pietrosaviotti/own-rome";
 const TRANSITOUS = "https://api.transitous.org/api/v5/stoptimes";
 const MAX_PENDING = 40; // avvisi in attesa per dispositivo
 const MAX_TITLE = 80;

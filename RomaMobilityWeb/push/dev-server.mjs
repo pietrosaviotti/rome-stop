@@ -12,7 +12,7 @@ http.createServer(async (req, res) => {
   for await (const chunk of req) chunks.push(chunk);
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers)) if (typeof value === "string") headers.set(key, value);
-  headers.set("origin", "https://romamobility.netlify.app");
+  headers.set("origin", "https://ownrome.netlify.app");
   const body = ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks);
   const response = await worker.fetch(new Request("http://localhost:8787" + req.url, { method: req.method, headers, body }), env);
   const out = {};

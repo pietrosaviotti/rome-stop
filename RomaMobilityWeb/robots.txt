@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://romamobility.netlify.app/sitemap.xml
+Sitemap: https://ownrome.netlify.app/sitemap.xml
