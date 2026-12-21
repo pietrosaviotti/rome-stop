@@ -342,7 +342,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 Ogni volta che pubblichi:
 
 1. in `app.js` cambia `APP_VERSION` e aggiungi in cima ad `APP_CHANGES` la voce con l'elenco delle novita' (dopo l'aggiornamento si apre una scheda con quelle non ancora viste);
-2. in `sw.js` alza `CACHE_VERSION` (ora e' `v42`).
+2. in `sw.js` alza `CACHE_VERSION` (ora e' `v43`).
 
 **Unica eccezione:** il colore della barra dell'orologio iOS lo legge solo quando aggiungi il sito
 alla schermata Home. Con questa versione la barra e' cambiata, quindi l'icona va tolta e rimessa

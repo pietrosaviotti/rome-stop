@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Privacy — Roma Mobility</title>
+  <meta name="description" content="Informativa sulla privacy di Roma Mobility: quali dati usa l'app e perché." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://romamobility.netlify.app/privacy/" />
+  <style>
+    :root { color-scheme: light dark; --ink: #0e1a33; --soft: #55627b; --bg: #f7f8fb; --card: #ffffff; --line: #e3e8f0; --live: #1d5fe0; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #e8edf6; --soft: #a3b2cd; --bg: #0b1528; --card: #101c33; --line: #26344f; --live: #78b2ff; } }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 28px; letter-spacing: -0.02em; margin: 8px 0 4px; }
+    h2 { font-size: 19px; margin: 28px 0 8px; }
+    p, li { color: var(--ink); }
+    .soft { color: var(--soft); font-size: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 16px 0; }
+    .todo { background: #fff4d6; color: #5a3d00; border-radius: 8px; padding: 1px 6px; }
+    a { color: var(--live); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+  </style>
+</head>
+<body>
+<main>
+
+  <p class="soft"><a href="/">← Torna a Roma Mobility</a></p>
+
+  <!-- ============ ITALIANO ============ -->
+  <section lang="it">
+    <h1>Informativa sulla privacy</h1>
+    <p class="soft">Ultimo aggiornamento: 21 dicembre 2026. Bozza in attesa di revisione.</p>
+
+    <div class="card">
+      <p><strong>In breve:</strong> Roma Mobility è gratuita, non mostra pubblicità, non richiede un account e non usa strumenti di analisi. Le informazioni restano sul tuo telefono. Quando chiedi percorsi, orari o fermate, alcune informazioni (per esempio la posizione che indichi) vanno ai servizi pubblici che ci forniscono i dati, come spiegato sotto.</p>
+    </div>
+
+    <h2>1. Chi è il titolare</h2>
+    <p>Roma Mobility è un'app gratuita e open source (licenza MIT, codice su <a href="https://github.com/pietrosaviotti012-jpg/roma-mobility">GitHub</a>). Il titolare del trattamento è <span class="todo">[nome e cognome del genitore intestatario, da confermare]</span>.</p>
+    <p>Per domande o richieste sui tuoi dati: <span class="todo">[indirizzo email di contatto, da indicare]</span>.</p>
+
+    <h2>2. Dati che restano sul tuo telefono</h2>
+    <p>L'app salva nel browser, sul tuo telefono, queste informazioni: le fermate e i luoghi preferiti, le impostazioni (lingua, tema, percorsi senza gradini), l'ultima posizione conosciuta, i percorsi cercati di recente, le corse a cui hai attivato l'avviso, e un identificativo casuale usato solo per le segnalazioni anonime di affollamento. Questi dati non lasciano il telefono, tranne quando li usi per fare una richiesta (vedi sotto). Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.</p>
+
+    <h2>3. Posizione</h2>
+    <p>Se concedi la posizione, l'app la usa per mostrarti le fermate vicine e per calcolare i percorsi a partire da dove sei. La posizione non viene salvata su un nostro server. Quando chiedi un percorso o le partenze di una fermata, le coordinate interessate vengono inviate ai servizi che calcolano i dati (vedi punto 4). Puoi revocare il permesso in qualsiasi momento dalle impostazioni del browser o del telefono.</p>
+
+    <h2>4. Servizi di terze parti che ricevono richieste</h2>
+    <ul>
+      <li><strong>Transitous</strong> (api.transitous.org): calcola i percorsi, gli orari delle fermate e la ricerca degli indirizzi. Riceve le coordinate e i testi delle ricerche che fai.</li>
+      <li><strong>Transitland</strong>: fornisce orari di alcune linee (COTRAL, Metromare, Roma-Viterbo). Riceve gli identificativi delle fermate, non la tua posizione.</li>
+      <li><strong>BusOne</strong> (proxy.busone.app): fornisce il tempo reale dei bus COTRAL. Riceve richieste senza dati personali.</li>
+      <li><strong>OpenStreetMap</strong>: fornisce le tessere della mappa. Il tuo browser richiede le tessere dell'area che guardi, e quindi l'indirizzo IP arriva a OpenStreetMap.</li>
+    </ul>
+    <p>Questi servizi hanno le loro informative. Non vendiamo né condividiamo i tuoi dati con altri.</p>
+
+    <h2>5. Notifiche</h2>
+    <p>Se attivi le notifiche, il tuo browser o il sistema del telefono (Apple o Google) crea un'iscrizione. Il nostro servizio (un Cloudflare Worker) conserva l'iscrizione, gli orari degli avvisi e l'identificativo della corsa, per il tempo necessario a inviarli. Gli avvisi già inviati e le iscrizioni disattivate vengono cancellati. Puoi disattivare le notifiche in qualsiasi momento dalle impostazioni.</p>
+
+    <h2>6. Segnalazioni di affollamento</h2>
+    <p>Se segnali quanto è pieno un bus, inviamo il livello scelto e una versione pseudonima dell'identificativo del tuo browser (una sigla di 12 caratteri, non riconducibile al tuo nome). Le segnalazioni valgono 45 minuti e poi vengono eliminate. Non chiediamo nome, email o account.</p>
+
+    <h2>7. Hosting e log tecnici</h2>
+    <p>Il sito è ospitato da Netlify e le notifiche passano dal servizio di Cloudflare. Questi fornitori registrano per motivi tecnici e di sicurezza dati di base come l'indirizzo IP e l'orario delle richieste, secondo le loro informative.</p>
+
+    <h2>8. Pubblicità e analisi</h2>
+    <p>Roma Mobility non mostra pubblicità e non usa strumenti di analisi o di tracciamento. Non usa cookie di terze parti.</p>
+
+    <h2>9. Minori</h2>
+    <p>L'app è pensata per tutte le età e non chiede informazioni identificative. Chi è minorenne può usarla con l'accordo di chi esercita la responsabilità genitoriale.</p>
+
+    <h2>10. Base giuridica e conservazione</h2>
+    <p>Trattiamo i dati necessari al funzionamento dell'app sulla base del tuo consenso (posizione e notifiche, che puoi revocare) e del legittimo interesse a far funzionare un servizio che hai chiesto. Le informazioni sul telefono restano lì finché non le cancelli. Le altre sono conservate per il tempo indicato sopra.</p>
+
+    <h2>11. I tuoi diritti</h2>
+    <p>Puoi chiedere l'accesso, la correzione o la cancellazione dei dati che ci riguardano, e puoi opporti al trattamento, scrivendo al contatto indicato al punto 1. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Dove stanno i dati</h2>
+    <p>Netlify (sito), Cloudflare (notifiche e segnalazioni) e GitHub (codice) hanno sede o server anche fuori dell’Unione europea, come Stati Uniti. Per questi trasferimenti i fornitori usano le clausole contrattuali standard o le garanzie previste dal GDPR. Gli altri servizi del punto 4 sono in Europa o hanno le proprie garanzie.</p>
+
+    <h2>13. Sicurezza</h2>
+    <p>Il sito e le richieste viaggiano in HTTPS. Le notifiche usano un identificativo casuale per ogni dispositivo, e il servizio accetta richieste solo dal sito di Roma Mobility. Le chiavi di accesso ai servizi non sono nel codice pubblico. In caso di violazione dei dati che ci riguardano, valuteremo l’obbligo di comunicazione al Garante e alle persone interessate.</p>
+
+    <h2>14. Modifiche</h2>
+    <p>Se cambiamo questa informativa, aggiorniamo la data in cima alla pagina e, per modifiche importanti, lo segnaliamo nell'app.</p>
+  </section>
+
+  <hr />
+
+  <!-- ============ ENGLISH ============ -->
+  <section lang="en">
+    <h1>Privacy policy</h1>
+    <p class="soft">Last updated: 21 December 2026. Draft pending review.</p>
+
+    <div class="card">
+      <p><strong>In short:</strong> Roma Mobility is free, shows no ads, requires no account and uses no analytics tools. Your information stays on your phone. When you ask for routes, times or stops, some information (for example the location you share) goes to the public services that provide the data, as explained below.</p>
+    </div>
+
+    <h2>1. Data controller</h2>
+    <p>Roma Mobility is a free and open-source app (MIT licence, code on <a href="https://github.com/pietrosaviotti012-jpg/roma-mobility">GitHub</a>). The data controller is <span class="todo">[full name of the parent account holder, to be confirmed]</span>. Contact: <span class="todo">[contact email, to be provided]</span>.</p>
+
+    <h2>2. Data that stays on your phone</h2>
+    <p>The app stores in your browser: favourite stops and places, settings (language, theme, step-free routes), your last known location, recent route searches, the trips you set alerts for, and a random identifier used only for anonymous crowding reports. This data does not leave your phone, except when you use it in a request (see below). You can delete it at any time from your browser settings.</p>
+
+    <h2>3. Location</h2>
+    <p>If you allow location, the app uses it to show nearby stops and to calculate routes from where you are. Your location is not stored on our servers. When you request a route or a stop's departures, the coordinates involved are sent to the services that calculate the data (see point 4). You can revoke the permission at any time in your browser or phone settings.</p>
+
+    <h2>4. Third-party services that receive requests</h2>
+    <ul>
+      <li><strong>Transitous</strong> (api.transitous.org): calculates routes, stop times and address search. It receives the coordinates and the search text you enter.</li>
+      <li><strong>Transitland</strong>: provides timetables for some lines (COTRAL, Metromare, Roma–Viterbo). It receives stop identifiers, not your location.</li>
+      <li><strong>BusOne</strong> (proxy.busone.app): provides real-time COTRAL bus data. It receives requests without personal data.</li>
+      <li><strong>OpenStreetMap</strong>: provides the map tiles. Your browser requests the tiles of the area you are viewing, so your IP address reaches OpenStreetMap.</li>
+    </ul>
+    <p>These services have their own privacy policies. We do not sell or share your data with anyone else.</p>
+
+    <h2>5. Notifications</h2>
+    <p>If you turn on notifications, your browser or your phone system (Apple or Google) creates a subscription. Our service (a Cloudflare Worker) keeps the subscription, the alert times and the trip identifier for as long as needed to send them. Sent alerts and deactivated subscriptions are deleted. You can turn notifications off at any time in the settings.</p>
+
+    <h2>6. Crowding reports</h2>
+    <p>If you report how full a bus is, we store the level you chose and a pseudonymous version of your browser's identifier (a 12-character code that cannot be traced back to your name). Reports last 45 minutes and are then deleted. We do not ask for a name, email or account.</p>
+
+    <h2>7. Hosting and technical logs</h2>
+    <p>The website is hosted by Netlify, and notifications pass through Cloudflare. These providers record basic technical data such as IP address and request time for operation and security, according to their own policies.</p>
+
+    <h2>8. Advertising and analytics</h2>
+    <p>Roma Mobility shows no advertising and uses no analytics or tracking tools. It uses no third-party cookies.</p>
+
+    <h2>9. Children</h2>
+    <p>The app is for all ages and does not ask for identifying information. Minors may use it with the agreement of the person responsible for them.</p>
+
+    <h2>10. Legal basis and retention</h2>
+    <p>We process the data the app needs to work on the basis of your consent (location and notifications, which you can withdraw) and our legitimate interest in running the service you asked for. Information on your phone stays there until you delete it. Other data is kept for the periods stated above.</p>
+
+    <h2>11. Your rights</h2>
+    <p>You may ask for access to, correction or deletion of data we hold about you, and object to its processing, by writing to the contact in point 1. You also have the right to lodge a complaint with the Italian data protection authority, the Garante (<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>).</p>
+
+    <h2>12. Where the data is</h2>
+    <p>Netlify (website), Cloudflare (notifications and reports) and GitHub (code) have servers or offices outside the European Union, such as in the United States. For these transfers the providers use the standard contractual clauses or other safeguards provided by the GDPR. The other services in point 4 are in Europe or have their own safeguards.</p>
+
+    <h2>13. Security</h2>
+    <p>The website and requests travel over HTTPS. Notifications use a random identifier for each device, and the service accepts requests only from the Roma Mobility website. Access keys for the services are not in the public code. If a personal data breach affects you, we will assess the duty to notify the Garante and the people concerned.</p>
+
+    <h2>14. Changes</h2>
+    <p>If we change this policy, we update the date at the top and, for significant changes, we inform you in the app.</p>
+  </section>
+
+</main>
+</body>
+</html>

@@ -25,7 +25,6 @@ const TRAIN_FEED = "transitous";
 // Se la funzione non risponde (per esempio aprendo il sito in locale) si chiama Transitland
 // direttamente con questa chiave, che pero' a quel punto e' leggibile da chiunque apra la pagina.
 const PROXY_URL = "/api/departures";
-const FALLBACK_API_KEY = "CHIAVE-RIMOSSA";
 
 const ROME = { lat: 41.9028, lon: 12.4964 };
 const MARKER_MIN_ZOOM = 14; // sotto questo zoom niente pin: sarebbero migliaia
@@ -42,10 +41,16 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.07-2";
+const APP_VERSION = "2026.12.21-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.21-1",
+    items: [
+      "Nuova informativa sulla privacy: la trovi in Impostazioni › Privacy. L’app resta gratuita e senza pubblicità.",
+    ],
+  },
   {
     version: "2026.12.07-2",
     items: [
@@ -562,8 +567,8 @@ function departureParams(windowMinutes) {
 }
 
 
-// Chiede qualcosa a Transitland: prima dalla funzione Netlify (la chiave resta sul server),
-// se non c'e' (sito aperto in locale) direttamente, con la chiave di riserva.
+// Chiede qualcosa a Transitland: dalla funzione Netlify (la chiave sta sul server, mai nel codice).
+// Senza funzione (sito aperto in locale) prova direttamente; se Transitland rifiuta, l'app usa Transitous.
 async function requestTransitland(proxyQuery, directPath) {
   if (proxyAvailable !== false) {
     try {
@@ -582,9 +587,9 @@ async function requestTransitland(proxyQuery, directPath) {
   }
 
   const response = await fetch(TRANSITLAND_BASE + directPath, {
-    headers: { Accept: "application/json", apikey: FALLBACK_API_KEY },
+    headers: { Accept: "application/json" },
   });
-  if (response.status === 401 || response.status === 403) throw new Error("chiave Transitland rifiutata o scaduta");
+  if (response.status === 401 || response.status === 403) throw new Error("Transitland non risponde dal browser: si usa Transitous");
   if (!response.ok) throw new Error("Transitland ha risposto " + response.status);
   return response.json();
 }
