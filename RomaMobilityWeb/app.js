@@ -41,10 +41,14 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-5";
+const APP_VERSION = "2026.12.22-6";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-6",
+    items: ["La scheda Privacy nelle Impostazioni ora segue la lingua scelta."],
+  },
   {
     version: "2026.12.22-5",
     items: [

@@ -602,3 +602,8 @@
 601|Die Datenschutzerklärung gibt es jetzt in allen Sprachen der App.
 602|Fertig! Öffne Rome Stop über das Symbol auf dem Startbildschirm.
 603|Die App heißt jetzt Rome Stop und hat ihr endgültiges Logo.
+604|Datenschutz
+605|Welche Daten die App nutzt und warum.
+606|Datenschutzerklärung
+607|. Karte:
+608|Die Datenschutz-Karte in den Einstellungen folgt jetzt der gewählten Sprache.

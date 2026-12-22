@@ -1,7 +1,7 @@
 // Costruisce privacy/index.html con l'informativa in tutte le lingue dell'app.
 // Uso (dalla cartella del sito):  node strumenti/privacy.mjs
 // I testi stanno in strumenti/privacy-testi-1.mjs, -2.mjs e -3.mjs. La pagina mostra la lingua scelta nell'app
-// (stessa memoria del telefono), altrimenti quella del telefono, altrimenti l'italiano; in alto si puo' cambiare.
+// (stessa memoria del telefono), altrimenti quella del telefono, altrimenti l'italiano; si cambia dalle Impostazioni dell'app.
 import fs from "node:fs";
 import * as one from "./privacy-testi-1.mjs";
 import * as two from "./privacy-testi-2.mjs";
@@ -35,7 +35,6 @@ ${body}
 }).join("\n\n");
 
 const labels = JSON.stringify(Object.fromEntries(order.map((c) => [c, { back: all[c].back, title: all[c].docTitle, desc: all[c].desc }])));
-const buttons = order.map((c) => `<button type="button" data-pick="${c}">${all[c].name}</button>`).join("\n    ");
 
 const page = `<!doctype html>
 <html lang="it">
@@ -57,9 +56,6 @@ const page = `<!doctype html>
     .soft { color: var(--soft); font-size: 14px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 16px 0; }
     a { color: var(--live); }
-    .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
-    .langs button { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
-    .langs button[aria-pressed="true"] { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
     section + section { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 12px; }
   </style>
   <noscript><style>section[hidden] { display: block !important; }</style></noscript>
@@ -68,9 +64,6 @@ const page = `<!doctype html>
 <main>
 
   <p class="soft"><a id="back" href="/">${all.it.back}</a></p>
-  <div class="langs" role="group" aria-label="Language">
-    ${buttons}
-  </div>
 
 ${sections}
 
@@ -92,20 +85,16 @@ ${sections}
         var code = String(preferred[i] || "").slice(0, 2).toLowerCase();
         if (CODES.indexOf(code) !== -1) return code;
       }
-      return "it";
+      return preferred.some(Boolean) ? "en" : "it"; // come l'app (i18n.js)
     }
     function show(code) {
       document.querySelectorAll("section[data-lang]").forEach(function (s) { s.hidden = s.getAttribute("data-lang") !== code; });
-      document.querySelectorAll("[data-pick]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === code)); });
       document.documentElement.lang = code;
       document.title = LABELS[code].title;
       document.getElementById("back").textContent = LABELS[code].back;
       var meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute("content", LABELS[code].desc);
     }
-    document.querySelectorAll("[data-pick]").forEach(function (b) {
-      b.addEventListener("click", function () { show(b.getAttribute("data-pick")); window.scrollTo(0, 0); });
-    });
     show(pick());
   })();
 </script>

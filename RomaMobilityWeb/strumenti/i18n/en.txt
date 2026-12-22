@@ -603,3 +603,8 @@
 601|The privacy policy is now in all the app’s languages.
 602|Done! Open Rome Stop from the icon on your Home screen.
 603|The app is now called Rome Stop, with its final logo.
+604|Privacy
+605|What data the app uses and why.
+606|Privacy policy
+607|. Map:
+608|The Privacy card in Settings now follows your chosen language.

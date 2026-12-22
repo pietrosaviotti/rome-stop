@@ -602,3 +602,8 @@
 601|A política de privacidade está agora em todos os idiomas da app.
 602|Feito! Abre a Rome Stop pelo ícone no ecrã principal.
 603|A app chama-se agora Rome Stop, com o logótipo definitivo.
+604|Privacidade
+605|Que dados a app usa e porquê.
+606|Política de privacidade
+607|. Mapa:
+608|O cartão Privacidade nas Definições segue agora o idioma escolhido.

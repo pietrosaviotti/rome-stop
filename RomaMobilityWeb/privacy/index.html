@@ -18,9 +18,6 @@
     .soft { color: var(--soft); font-size: 14px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 16px 0; }
     a { color: var(--live); }
-    .langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
-    .langs button { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
-    .langs button[aria-pressed="true"] { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
     section + section { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 12px; }
   </style>
   <noscript><style>section[hidden] { display: block !important; }</style></noscript>
@@ -29,19 +26,6 @@
 <main>
 
   <p class="soft"><a id="back" href="/">← Torna a Rome Stop</a></p>
-  <div class="langs" role="group" aria-label="Language">
-    <button type="button" data-pick="it">Italiano</button>
-    <button type="button" data-pick="en">English</button>
-    <button type="button" data-pick="es">Español</button>
-    <button type="button" data-pick="fr">Français</button>
-    <button type="button" data-pick="de">Deutsch</button>
-    <button type="button" data-pick="pt">Português</button>
-    <button type="button" data-pick="ro">Română</button>
-    <button type="button" data-pick="ru">Русский</button>
-    <button type="button" data-pick="zh">中文</button>
-    <button type="button" data-pick="ja">日本語</button>
-    <button type="button" data-pick="hi">हिन्दी</button>
-  </div>
 
   <!-- ============ ITALIANO ============ -->
   <section lang="it" data-lang="it" hidden>
@@ -633,20 +617,16 @@
         var code = String(preferred[i] || "").slice(0, 2).toLowerCase();
         if (CODES.indexOf(code) !== -1) return code;
       }
-      return "it";
+      return preferred.some(Boolean) ? "en" : "it"; // come l'app (i18n.js)
     }
     function show(code) {
       document.querySelectorAll("section[data-lang]").forEach(function (s) { s.hidden = s.getAttribute("data-lang") !== code; });
-      document.querySelectorAll("[data-pick]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === code)); });
       document.documentElement.lang = code;
       document.title = LABELS[code].title;
       document.getElementById("back").textContent = LABELS[code].back;
       var meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute("content", LABELS[code].desc);
     }
-    document.querySelectorAll("[data-pick]").forEach(function (b) {
-      b.addEventListener("click", function () { show(b.getAttribute("data-pick")); window.scrollTo(0, 0); });
-    });
     show(pick());
   })();
 </script>

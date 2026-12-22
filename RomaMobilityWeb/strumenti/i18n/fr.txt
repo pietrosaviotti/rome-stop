@@ -602,3 +602,8 @@
 601|La politique de confidentialité est maintenant dans toutes les langues de l’appli.
 602|C’est fait ! Ouvre Rome Stop depuis l’icône de l’écran d’accueil.
 603|L’appli s’appelle désormais Rome Stop, avec son logo définitif.
+604|Confidentialité
+605|Quelles données l’appli utilise et pourquoi.
+606|Politique de confidentialité
+607|. Carte :
+608|La fiche Confidentialité des Réglages suit maintenant la langue choisie.

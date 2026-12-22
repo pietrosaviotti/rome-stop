@@ -602,3 +602,8 @@
 601|Politica de confidențialitate este acum în toate limbile aplicației.
 602|Gata! Deschide Rome Stop de la pictograma de pe ecranul principal.
 603|Aplicația se numește acum Rome Stop, cu sigla definitivă.
+604|Confidențialitate
+605|Ce date folosește aplicația și de ce.
+606|Politica de confidențialitate
+607|. Hartă:
+608|Cardul Confidențialitate din Setări urmează acum limba aleasă.
