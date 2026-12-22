@@ -1,5 +1,5 @@
 /*
- * Own Rome - adattatore della mappa.
+ * Rome Stop - adattatore della mappa.
  *
  * L'app era scritta per Leaflet. Per far ruotare la mappa (due dita, e un tasto per tornare a Nord) il motore
  * e' ora MapLibre GL JS, che disegna mappe vettoriali (OpenFreeMap, dati OpenStreetMap). Invece di riscrivere

@@ -1,5 +1,5 @@
 /*
- * Lingue di Own Rome.
+ * Lingue di Rome Stop.
  *
  * L'app e' scritta in italiano. Per le altre lingue questo file sostituisce sullo schermo i testi italiani con
  * quelli di un dizionario (data/i18n/<lingua>.json: { "testo italiano": "traduzione" }). Non tocca la logica:

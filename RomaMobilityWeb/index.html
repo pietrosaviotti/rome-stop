@@ -2,20 +2,20 @@
 <html lang="it">
   <head>
     <meta charset="utf-8" />
-    <title>Own Rome</title>
+    <title>Rome Stop</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
     <meta name="description" content="Orari in tempo reale di bus, tram, metro, COTRAL e treni regionali a Roma e nel Lazio: fermate vicine, percorsi e avvisi prima che passi il mezzo. Gratuita e senza pubblicità." />
-    <link rel="canonical" href="https://ownrome.netlify.app/" />
+    <link rel="canonical" href="https://romestop.netlify.app/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Own Rome" />
-    <meta property="og:title" content="Own Rome: orari in tempo reale a Roma e nel Lazio" />
+    <meta property="og:site_name" content="Rome Stop" />
+    <meta property="og:title" content="Rome Stop: orari in tempo reale a Roma e nel Lazio" />
     <meta property="og:description" content="Bus, tram, metro, COTRAL e treni regionali: fermate vicine, percorsi e avvisi prima che passi il mezzo." />
-    <meta property="og:url" content="https://ownrome.netlify.app/" />
-    <meta property="og:image" content="https://ownrome.netlify.app/icons/icon-512.png" />
+    <meta property="og:url" content="https://romestop.netlify.app/" />
+    <meta property="og:image" content="https://romestop.netlify.app/icons/icon-512.png" />
     <meta property="og:locale" content="it_IT" />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"Own Rome","url":"https://ownrome.netlify.app/","applicationCategory":"TravelApplication","operatingSystem":"Android, iOS, Web","inLanguage":["it","en","es","fr","de","pt","ro","ru","zh","ja","hi"],"areaServed":"Roma e Lazio","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Rome Stop","url":"https://romestop.netlify.app/","applicationCategory":"TravelApplication","operatingSystem":"Android, iOS, Web","inLanguage":["it","en","es","fr","de","pt","ro","ru","zh","ja","hi"],"areaServed":"Roma e Lazio","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
     </script>
 
     <!-- iPhone: aggiunto alla schermata Home si apre a schermo intero, come un'app.
@@ -23,7 +23,7 @@
          e il suo colore arriva da theme-color qui sotto, bianco o blu scuro secondo il tema. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Own Rome" />
+    <meta name="apple-mobile-web-app-title" content="Rome Stop" />
     <meta id="theme-color" name="theme-color" content="#ffffff" />
     <script>
       // Arrivo dal vecchio indirizzo (romamobility.netlify.app): la pagina di la' manda preferiti, impostazioni e
@@ -33,7 +33,9 @@
         try {
           var found = location.hash.match(/^#importa=([A-Za-z0-9_-]+)/);
           if (!found) return;
-          history.replaceState(null, "", location.pathname + location.search);
+          var iphone = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          var onHome = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+          if (!iphone || onHome) history.replaceState(null, "", location.pathname + location.search);
           var b64 = found[1].replace(/-/g, "+").replace(/_/g, "/");
           while (b64.length % 4) b64 += "=";
           var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
@@ -46,7 +48,7 @@
               count += 1;
             }
           });
-          if (count) sessionStorage.setItem("own-rome-imported", "1");
+          if (count) sessionStorage.setItem("rome-stop-imported", "1");
         } catch (error) {
           // Dati rovinati: si parte da zero, senza errori.
         }
@@ -79,13 +81,12 @@
   </head>
   <body>
     <div id="splash" class="splash">
-      <img id="splash-logo" src="icons/mark.svg" alt="" class="splash-logo" width="270" height="270" fetchpriority="high" />
-      <p class="splash-name">Own Rome</p>
+      <span class="brand-logo splash-logo"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
       <p class="splash-text">Preparo le fermate di Roma…</p>
       <p id="splash-error" class="splash-error" hidden></p>
     </div>
 
-    <h1 class="sr-only">Own Rome</h1>
+    <h1 class="sr-only">Rome Stop</h1>
 
     <main id="app" hidden>
       <!-- MAPPA -->
@@ -304,7 +305,7 @@
           <p class="card-note push-status" id="push-status"></p>
           <ol class="alerts-steps" id="push-help" hidden>
             <li>In Safari tocca <strong>Condividi</strong>, poi <strong>Aggiungi alla schermata Home</strong>.</li>
-            <li>Apri Own Rome dall’icona sulla schermata Home.</li>
+            <li>Apri Rome Stop dall’icona sulla schermata Home.</li>
             <li>Torna qui e tocca «Attiva le notifiche».</li>
           </ol>
           <button id="push-on" type="button" class="pill-button alerts-test">Attiva le notifiche</button>
@@ -393,7 +394,7 @@
         </section>
 
         <p class="credit">Fatto da Pietro Saviotti con i dati aperti di ATAC, COTRAL e Transitland.</p>
-        <p class="credit">Codice aperto (licenza MIT) e contatti: <a href="https://github.com/pietrosaviotti/own-rome" target="_blank" rel="noopener">github.com/pietrosaviotti/own-rome</a></p>
+        <p class="credit">Codice aperto (licenza MIT) e contatti: <a href="https://github.com/pietrosaviotti/rome-stop" target="_blank" rel="noopener">github.com/pietrosaviotti/rome-stop</a></p>
         <p class="credit" id="app-version"></p>
         </section>
       </section>
@@ -431,8 +432,8 @@
       <div class="tour-top"><button type="button" id="tour-skip" class="text-button">Salta</button></div>
       <div id="tour-track" class="tour-track">
         <section class="tour-slide" data-slide="lang">
-          <img class="tour-logo" src="icons/mark.svg" alt="" width="76" height="76" />
-          <h2 tabindex="-1">Benvenuto in Own Rome</h2>
+          <span class="brand-logo tour-logo is-big"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
+          <h2 tabindex="-1">Benvenuto in Rome Stop</h2>
           <p>Scegli la lingua dell’app. I nomi delle fermate restano quelli ufficiali.</p>
           <div class="options tour-options" id="tour-lang"></div>
         </section>
@@ -467,7 +468,7 @@
         </section>
 
         <section class="tour-slide" data-slide="home">
-          <img class="tour-logo" src="icons/mark.svg" alt="" width="64" height="64" />
+          <span class="brand-logo tour-logo"><img class="on-light" src="icons/logo-light.webp" alt="" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="" width="1024" height="1024" /></span>
           <h2 tabindex="-1">Aggiungi alla schermata Home</h2>
           <p>Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
           <ol id="tour-steps" class="install-steps"></ol>
@@ -499,12 +500,15 @@
         <div class="news-head">
           <img class="install-icon" src="icons/icon-192.png" alt="" width="52" height="52" />
           <div>
-            <h2 id="install-title">Metti Own Rome sulla Home</h2>
+            <h2 id="install-title">Metti Rome Stop sulla Home</h2>
             <p>Si apre a schermo intero, come un’app, e può mandarti gli avvisi.</p>
           </div>
         </div>
+        <span class="brand-logo install-brand"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
         <ol id="install-steps" class="install-steps"></ol>
-        <button id="install-now" type="button" class="primary" hidden>Installa</button>
+        <p id="install-done" class="install-done" hidden>Fatto! Apri Rome Stop dall’icona sulla Home.</p>
+        <span id="install-arrow" class="install-arrow" aria-hidden="true" hidden></span>
+        <button id="install-now" type="button" class="primary" hidden>Aggiungi alla schermata Home</button>
         <button id="install-later" type="button" class="text-button install-later" data-install-close>Ho capito</button>
       </div>
     </div>

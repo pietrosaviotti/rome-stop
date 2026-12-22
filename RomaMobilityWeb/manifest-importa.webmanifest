@@ -1,0 +1,35 @@
+{
+  "name": "Rome Stop",
+  "short_name": "Rome Stop",
+  "description": "Orari in tempo reale di bus, tram, metro, COTRAL e treni regionali a Roma e nel Lazio.",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101c33",
+  "theme_color": "#ffffff",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "categories": [
+    "travel",
+    "navigation"
+  ],
+  "dir": "ltr"
+}

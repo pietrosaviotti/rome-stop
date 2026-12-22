@@ -5,7 +5,7 @@ import { b64u, hkdf, concat, enc } from "./webpush.js";
 
 const store = new Map();
 const env = { DATA: { get: async (k) => store.get(k) ?? null, put: async (k, v) => store.set(k, v), delete: async (k) => store.delete(k) } };
-const ORIGIN = "https://ownrome.netlify.app";
+const ORIGIN = "https://romestop.netlify.app";
 const ok = (cond, label) => { console.log((cond ? "ok   " : "NO   ") + label); if (!cond) process.exitCode = 1; };
 
 const ua = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);

@@ -1,4 +1,4 @@
-# Own Rome - versione web
+# Rome Stop - versione web
 
 Sito statico: una pagina sola, mappa vettoriale MapLibre GL con OpenFreeMap (dati OpenStreetMap), rotazione a due dita, le fermate dentro
 due file GTFS `.txt` e gli orari chiesti a Transitland con lo `stop_id` della fermata.
@@ -270,7 +270,7 @@ Lo schermo resta acceso (Wake Lock). Se iOS chiude l'app, riaprendola il viaggio
 
 **Notifiche vere (Web Push).** Su iPhone una pagina web a schermo spento e' congelata e non puo'
 mandare notifiche da sola: le spedisce il Cloudflare Worker `push/worker.js` (gratis, sull'account di
-Northstar) e le consegna Apple, con l'icona di Own Rome, anche ad app chiusa.
+Northstar) e le consegna Apple, con l'icona di Rome Stop, anche ad app chiusa.
 
 - In Impostazioni › Notifiche «Attiva le notifiche» chiede il permesso, iscrive il telefono
   (`POST /subscribe` restituisce un token casuale) e salva il token. Su iPhone funziona solo con l'app
@@ -282,7 +282,7 @@ Northstar) e le consegna Apple, con l'icona di Own Rome, anche ad app chiusa.
   e corsa: a meno di 15 minuti dall'ora, ogni 2 minuti il Worker rilegge il tempo reale su Transitous
   (`/api/v5/stoptimes`) e sposta l'avviso se il mezzo e' in ritardo o in anticipo.
 - Dati in KV (`roma-mobility-push`): chiavi VAPID create dal Worker (nessun segreto nel repository),
-  iscrizioni `sub:<token>`, coda `queue`. CORS solo per ownrome.netlify.app; al massimo 40 avvisi
+  iscrizioni `sub:<token>`, coda `queue`. CORS solo per romestop.netlify.app; al massimo 40 avvisi
   in attesa per telefono, testi brevi, iscrizioni tolte se Apple risponde 404/410.
 - **Avvisami quando passa**: nella scheda di una fermata la campanella accanto a un mezzo programma un avviso
   2 minuti prima che passi. La partenza si collega alla corsa di Transitous cercando nelle `stoptimes` della
@@ -337,7 +337,7 @@ ogni volta che riapri l'app e ogni mezz'ora mentre e' aperta.
 
 - se l'app e' aperta quando arriva l'aggiornamento compare **"C'e' una versione nuova"** con il
   tasto **Aggiorna**;
-- alla prima apertura dopo l'aggiornamento compare **"Own Rome e' stata aggiornata"** con una
+- alla prima apertura dopo l'aggiornamento compare **"Rome Stop e' stata aggiornata"** con una
   riga su cosa e' cambiato.
 
 Ogni volta che pubblichi:
@@ -413,6 +413,6 @@ solo (riceve un 404) e passa alla chiamata diretta a Transitland.
 
 ## Codice aperto
 
-Il codice e' pubblicato su https://github.com/pietrosaviotti/own-rome con licenza MIT
+Il codice e' pubblicato su https://github.com/pietrosaviotti/rome-stop con licenza MIT
 (file LICENSE): e' una delle condizioni di Transitous. A ogni pubblicazione su Netlify vanno caricati
 gli stessi file anche li'.

@@ -1,8 +1,8 @@
-// Cloudflare Worker "roma-mobility-push" (il nome tecnico resta): notifiche vere (Web Push) per Own Rome.
+// Cloudflare Worker "roma-mobility-push" (il nome tecnico resta): notifiche vere (Web Push) per Rome Stop.
 //
-// L'app (ownrome.netlify.app, aggiunta alla schermata Home) si iscrive e programma gli avvisi di un
+// L'app (romestop.netlify.app, aggiunta alla schermata Home) si iscrive e programma gli avvisi di un
 // viaggio; ogni minuto un Cron Trigger spedisce quelli in scadenza. Le consegna Apple (o Google) anche a
-// schermo spento e ad app chiusa, con l'icona di Own Rome.
+// schermo spento e ad app chiusa, con l'icona di Rome Stop.
 // Mentre il telefono dorme, gli avvisi legati a un mezzo si aggiornano col tempo reale di Transitous:
 // se il bus e' in ritardo, anche "passa tra 3 minuti" arriva piu' tardi.
 //
@@ -20,8 +20,8 @@
 import { sendPush, vapidKeys, b64u } from "./webpush.js";
 import { parseOccupancy, parseAlerts } from "./gtfsrt.js";
 
-const ORIGIN = "https://ownrome.netlify.app";
-const SUBJECT = "https://github.com/pietrosaviotti/own-rome";
+const ORIGIN = "https://romestop.netlify.app";
+const SUBJECT = "https://github.com/pietrosaviotti/rome-stop";
 const TRANSITOUS = "https://api.transitous.org/api/v5/stoptimes";
 const MAX_PENDING = 40; // avvisi in attesa per dispositivo
 const MAX_TITLE = 80;
@@ -180,7 +180,7 @@ async function evaluateRules(env, now) {
   await Promise.all(jobs.map(async ({ rule, stopId }) => {
     try {
       const params = new URLSearchParams({ stopId, time: new Date(now).toISOString(), n: "14" });
-      const response = await fetch(TRANSITOUS + "?" + params, { headers: { "User-Agent": "OwnRome push (" + SUBJECT + ")" } });
+      const response = await fetch(TRANSITOUS + "?" + params, { headers: { "User-Agent": "RomeStop push (" + SUBJECT + ")" } });
       if (!response.ok) return;
       const data = await response.json();
       for (const stopTime of data.stopTimes || []) {
@@ -254,7 +254,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
-    // Scrivono solo le pagine di Own Rome (e gli strumenti di prova che lo dichiarano).
+    // Scrivono solo le pagine di Rome Stop (e gli strumenti di prova che lo dichiarano).
     if (request.method !== "GET" && request.headers.get("Origin") !== ORIGIN) return json(request, { error: "origine non ammessa" }, 403);
 
     if (url.pathname === "/key" && request.method === "GET") {
@@ -401,7 +401,7 @@ export default {
     if (url.pathname === "/test" && request.method === "POST") {
       const sub = await subscription(env, body.token);
       if (!sub) return json(request, { error: "dispositivo sconosciuto" }, 404);
-      const status = await sendPush(env.DATA, sub, { title: "Prova riuscita", body: "Le notifiche di Own Rome arrivano su questo telefono.", url: "/", tag: "prova" }, SUBJECT);
+      const status = await sendPush(env.DATA, sub, { title: "Prova riuscita", body: "Le notifiche di Rome Stop arrivano su questo telefono.", url: "/", tag: "prova" }, SUBJECT);
       if (status === 404 || status === 410) await env.DATA.delete("sub:" + body.token);
       return json(request, { status });
     }

@@ -1,5 +1,5 @@
 /*
- * Own Rome - versione web.
+ * Rome Stop - versione web.
  *
  * Stessa logica dell'app Expo, portata su una pagina sola:
  *  - le fermate arrivano dai due file GTFS in data/ (stops.txt e cotral_stops.txt, formato CSV);
@@ -41,10 +41,16 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-4";
+const APP_VERSION = "2026.12.22-5";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-5",
+    items: [
+      "L’app ora si chiama Rome Stop, con il suo logo definitivo.",
+    ],
+  },
   {
     version: "2026.12.22-4",
     items: [
@@ -55,7 +61,6 @@ const APP_CHANGES = [
   {
     version: "2026.12.22-3",
     items: [
-      "Nuovo logo: il Colosseo dentro il Raccordo, con i colori delle linee.",
       "Avvisi automatici più chiari: un riepilogo dice cosa hai scelto e l’orario che scrivi non torna più a quello di prima.",
     ],
   },
@@ -75,7 +80,7 @@ const APP_CHANGES = [
   {
     version: "2026.12.21-3",
     items: [
-      "L’app ora si chiama Own Rome, con un nuovo logo.",
+      "L’app ora si chiama Rome Stop, con un nuovo logo.",
       "Sulla mappa, da vicino, ogni fermata mostra il mezzo che ci passa: autobus, tram, metro o treno.",
     ],
   },
@@ -149,7 +154,7 @@ const APP_CHANGES = [
   {
     version: "2026.10.18-1",
     items: [
-      "Notifiche vere di Own Rome: arrivano anche a schermo spento e ad app chiusa, senza altre app. Attivale in Impostazioni › Notifiche.",
+      "Notifiche vere di Rome Stop: arrivano anche a schermo spento e ad app chiusa, senza altre app. Attivale in Impostazioni › Notifiche.",
       "Durante il viaggio gli avvisi seguono il tempo reale: se il bus è in ritardo, «passa tra 3 minuti» arriva più tardi.",
       "Non serve più ntfy: puoi disinstallarla.",
     ],
@@ -786,7 +791,7 @@ function busoneTripUpdates() {
     promise: fetch(BUSONE_TRIP_UPDATES, {
       headers: {
         // BusOne chiede a chi usa i dati di presentarsi: app, contatto e tipo di uso.
-        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/own-rome)",
+        "X-BusOne-Client": "Rome Stop (https://github.com/pietrosaviotti/rome-stop)",
         "X-BusOne-Use": "personal",
       },
     })
@@ -1354,7 +1359,7 @@ async function fetchVehicles() {
   const [response, routes] = await Promise.all([
     fetch(BUSONE_VEHICLES, {
       headers: {
-        "X-BusOne-Client": "Own Rome (https://github.com/pietrosaviotti/own-rome)",
+        "X-BusOne-Client": "Rome Stop (https://github.com/pietrosaviotti/rome-stop)",
         "X-BusOne-Use": "personal",
       },
     }),
@@ -2874,15 +2879,20 @@ async function boot() {
   // Arrivo da "?installa=1" (dal vecchio indirizzo o da un link condiviso): si apre subito la scheda per mettere
   // l'app sulla Home, e la presentazione resta per il primo avvio dell'app installata.
   const wantInstall = new URLSearchParams(location.search).has("installa") && !isStandalone();
-  if (new URLSearchParams(location.search).has("installa")) history.replaceState(null, "", location.pathname);
-  if (sessionStorage.getItem("own-rome-imported")) {
-    sessionStorage.removeItem("own-rome-imported");
+  if (new URLSearchParams(location.search).has("installa")) history.replaceState(null, "", location.pathname + location.hash);
+  // iPhone con dati da portare: un manifest senza indirizzo di partenza fa salvare sull'icona l'indirizzo di adesso.
+  if (location.hash.startsWith("#importa=") && !isStandalone()) {
+    const manifest = document.querySelector('link[rel="manifest"]');
+    if (manifest) manifest.href = "manifest-importa.webmanifest";
+  }
+  if (sessionStorage.getItem("rome-stop-imported")) {
+    sessionStorage.removeItem("rome-stop-imported");
     window.setTimeout(() => toast("Preferiti e impostazioni portati dal vecchio indirizzo."), 900);
   }
   // Al primo avvio c'e' la presentazione: al suo posto niente novita', niente invito e niente richiesta di posizione.
   // Va deciso prima di announceNewVersion, che segna la versione come gia' vista.
   const tourFrom = wantInstall ? null : tourStartIndex();
-  if (wantInstall) window.setTimeout(openInstall, 700);
+  if (wantInstall) window.setTimeout(() => openInstall(true), 500);
   else if (tourFrom === null) announceNewVersion();
   else {
     writeStorage(STORAGE.seenVersion, APP_VERSION);
@@ -5217,7 +5227,7 @@ function renderAlertsCard() {
   $("#push-status").textContent = settings.on
     ? "Attive su questo telefono."
     : needsHome
-      ? "Per riceverle, apri Own Rome dall’icona sulla schermata Home."
+      ? "Per riceverle, apri Rome Stop dall’icona sulla schermata Home."
       : supported ? "Spente." : "Questo browser non le supporta.";
   $("#push-on").hidden = settings.on;
   $("#push-on").disabled = !supported || needsHome;
@@ -5295,7 +5305,7 @@ function wireLive() {
       toast("Notifiche attive: durante i viaggi ti avviso anche a schermo spento.");
     } catch (error) {
       toast(/permesso/.test(error.message)
-        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Rome Stop."
         : "Non riesco ad attivarle adesso. Riprova fra poco.");
     } finally {
       button.disabled = false;
@@ -6214,7 +6224,7 @@ async function saveStopRule() {
     const settings = readAlertSettings();
     if (!settings.on || !settings.token) {
       if (!pushSupported() || (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
-        toast("Per gli avvisi apri Own Rome dalla schermata Home e attiva le notifiche in Impostazioni.");
+        toast("Per gli avvisi apri Rome Stop dalla schermata Home e attiva le notifiche in Impostazioni.");
         return;
       }
       await enablePush();
@@ -6243,7 +6253,7 @@ async function saveStopRule() {
     toast("Avvisi automatici attivati per questa fermata.");
   } catch (error) {
     toast(/permesso/.test(error.message)
-      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
+      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Rome Stop."
       : /troppi/.test(error.message) ? "Hai già troppi avvisi automatici: toglierne uno prima." : "Non riesco ad attivarle adesso. Riprova fra poco.");
   } finally {
     button.disabled = false;
@@ -6300,7 +6310,7 @@ function wireReportProblem() {
   const link = $("#report-problem");
   if (!link) return;
   const body = "Cosa non funziona?\n\n\n---\nVersione: " + APP_VERSION + "\nTelefono: " + navigator.userAgent;
-  link.href = "mailto:saviottipietr" + "o@gmail.com?subject=" + encodeURIComponent("Own Rome: segnalazione") + "&body=" + encodeURIComponent(body);
+  link.href = "mailto:saviottipietr" + "o@gmail.com?subject=" + encodeURIComponent("Rome Stop: segnalazione") + "&body=" + encodeURIComponent(body);
 }
 
 /* ------------------------------------------------------------------ *
@@ -6384,7 +6394,7 @@ async function toggleWatch(row, button) {
     // Notifiche non ancora attive: si chiede il permesso adesso (serve il tocco dell'utente).
     if (!settings.on || !settings.token) {
       if (!pushSupported() || (!isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
-        toast("Per gli avvisi apri Own Rome dalla schermata Home e attiva le notifiche in Impostazioni.");
+        toast("Per gli avvisi apri Rome Stop dalla schermata Home e attiva le notifiche in Impostazioni.");
         return;
       }
       await enablePush();
@@ -6412,7 +6422,7 @@ async function toggleWatch(row, button) {
     toast("Ti avviso 2 minuti prima che passi" + (live ? ", anche se è in ritardo." : "."));
   } catch (error) {
     toast(/permesso/.test(error.message)
-      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
+      ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Rome Stop."
       : "Non riesco a programmare l’avviso adesso. Riprova fra poco.");
   } finally {
     button.disabled = false;
@@ -6446,13 +6456,18 @@ window.addEventListener("beforeinstallprompt", (event) => {
   installEvent = event;
   // Se la scheda di installazione e' gia' aperta (arrivo da "?installa=1") il tasto compare appena Chrome e' pronto.
   const sheet = $("#install-sheet");
-  if (sheet && !sheet.hidden) $("#install-now").hidden = false;
+  if (sheet && !sheet.hidden) updateInstall();
 });
 
 window.addEventListener("appinstalled", () => {
   installEvent = null;
   writeStorage(INSTALL_KEY, Date.now());
-  closeInstall();
+  // Arrivo dal tasto "aggiungi": resta la conferma. Altrimenti la scheda si chiude.
+  if ($("#install-sheet").classList.contains("is-landing")) {
+    $("#install-now").hidden = true;
+    $("#install-steps").hidden = true;
+    $("#install-done").hidden = false;
+  } else closeInstall();
 });
 
 function installKind() {
@@ -6474,24 +6489,24 @@ const INSTALL_STEPS = {
     "In Safari tocca ••• accanto alla barra degli indirizzi, poi «Condividi» (sui telefoni più vecchi è il quadrato con la freccia, in basso).",
     "Scorri e tocca «Aggiungi alla schermata Home».",
     "Lascia acceso «Apri come app web» e tocca «Aggiungi».",
-    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Rome Stop dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "ios-other": [
     "Tocca ••• o «Condividi» nel menu del tuo browser, poi «Aggiungi alla schermata Home».",
     "Se non trovi l’opzione, apri questa pagina in Safari e segui gli stessi passaggi.",
-    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Rome Stop dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "ios-app": [
-    "Questo browser dentro un’altra app non può aggiungere Own Rome alla Home.",
+    "Questo browser dentro un’altra app non può aggiungere Rome Stop alla Home.",
     "Apri questa pagina in Safari (di solito: ••• › «Apri in Safari»), poi segui i passaggi.",
   ],
   android: [
     "Tocca ⋮ in alto a destra nel browser.",
     "Scegli «Installa app» oppure «Aggiungi a schermata Home».",
-    "Apri Own Rome dall’icona sulla Home: da lì arrivano anche le notifiche.",
+    "Apri Rome Stop dall’icona sulla Home: da lì arrivano anche le notifiche.",
   ],
   "android-app": [
-    "Questo browser dentro un’altra app non può aggiungere Own Rome alla Home.",
+    "Questo browser dentro un’altra app non può aggiungere Rome Stop alla Home.",
     "Apri questa pagina in Chrome (di solito: ⋮ › «Apri nel browser»), poi segui i passaggi.",
   ],
   desktop: [
@@ -6500,12 +6515,36 @@ const INSTALL_STEPS = {
   ],
 };
 
-function openInstall() {
+// "landing" = si arriva da un tasto "Aggiungi alla schermata Home": logo grande, un solo tasto (Android) o i passaggi (iPhone).
+let installStepsTimer = 0;
+
+function updateInstall() {
+  const sheet = $("#install-sheet");
+  const landing = sheet.classList.contains("is-landing");
   const kind = installKind();
-  $("#install-steps").innerHTML = INSTALL_STEPS[kind].map((step) => "<li>" + escapeHtml(step) + "</li>").join("");
   $("#install-now").hidden = !installEvent;
-  $("#install-sheet").hidden = false;
-  $("#install-later").focus({ preventScroll: true });
+  // Nella scheda "landing" con il tasto pronto i passaggi a parole non servono.
+  if (landing && installEvent) $("#install-steps").hidden = true;
+  $("#install-arrow").hidden = !(landing && kind === "ios-safari");
+}
+
+function openInstall(landing) {
+  const kind = installKind();
+  const sheet = $("#install-sheet");
+  const isLanding = landing === true;
+  sheet.classList.toggle("is-landing", isLanding);
+  $("#install-steps").innerHTML = INSTALL_STEPS[kind].map((step) => "<li>" + escapeHtml(step) + "</li>").join("");
+  $("#install-steps").hidden = false;
+  $("#install-done").hidden = true;
+  sheet.hidden = false;
+  window.clearTimeout(installStepsTimer);
+  // Su Android Chrome offre il tasto dopo un attimo: i passaggi compaiono solo se non arriva.
+  if (isLanding && kind === "android" && !installEvent) {
+    $("#install-steps").hidden = true;
+    installStepsTimer = window.setTimeout(() => { if (!installEvent) $("#install-steps").hidden = false; }, 3000);
+  }
+  updateInstall();
+  if (!isLanding) $("#install-later").focus({ preventScroll: true });
 }
 
 function closeInstall() {
@@ -6532,7 +6571,8 @@ function wireInstall() {
       // Annullato: resta la scheda con i passaggi.
     }
     installEvent = null;
-    closeInstall();
+    if (!$("#install-sheet").classList.contains("is-landing")) closeInstall();
+    else updateInstall();
   });
 }
 
@@ -6969,7 +7009,7 @@ function wireTour() {
       $("#tour-push-status").textContent = "Attive su questo telefono.";
     } catch (error) {
       $("#tour-push-status").textContent = /permesso/.test(error.message)
-        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Own Rome."
+        ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Rome Stop."
         : "Non riesco ad attivarle adesso. Riprova fra poco.";
     }
     button.disabled = false;

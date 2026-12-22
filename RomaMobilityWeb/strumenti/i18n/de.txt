@@ -48,8 +48,8 @@
 47|Ferienwohnung
 48|Öffne diese Seite in Chrome (meist: ⋮ › „Im Browser öffnen“) und folge den Schritten.
 49|Öffne diese Seite in Safari (meist: ••• › „In Safari öffnen“) und folge den Schritten.
-50|Öffne Own Rome über das Symbol auf dem Home-Bildschirm: Von dort kommen auch die Mitteilungen.
-51|Öffne Own Rome über das Symbol auf dem Home-Bildschirm.
+50|Öffne Rome Stop über das Symbol auf dem Home-Bildschirm: Von dort kommen auch die Mitteilungen.
+51|Öffne Rome Stop über das Symbol auf dem Home-Bildschirm.
 52|Nationales Archiv ANNCSU
 53|Hundeauslauf
 54|Möbel
@@ -247,7 +247,7 @@
 246|Häufige Ziele
 247|Metromare und Roma–Viterbo: Fahrzeiten mit Fahrtziel, auch von Zügen, die an der Endhaltestelle ankommen, und die Glocke für Benachrichtigungen.
 248|U-Bahn, Linie
-249|Lege Own Rome auf deinen Home-Bildschirm
+249|Lege Rome Stop auf deinen Home-Bildschirm
 250|Fahrzeuge in Echtzeit
 251|Fahrzeug
 252|Minimarkt
@@ -297,9 +297,9 @@
 296|Ich finde diese Haltestelle nicht im Verlauf der Fahrt.
 297|Mitteilungen
 298|Mitteilungen aktiv: Während der Fahrten benachrichtige ich dich auch bei ausgeschaltetem Bildschirm.
-299|Mitteilungen nicht erlaubt: Du kannst sie in Einstellungen › Mitteilungen › Own Rome aktivieren.
+299|Mitteilungen nicht erlaubt: Du kannst sie in Einstellungen › Mitteilungen › Rome Stop aktivieren.
 300|Mitteilungen aus.
-301|Echte Mitteilungen von Own Rome: Sie kommen auch bei ausgeschaltetem Bildschirm und geschlossener App, ohne weitere App. Aktiviere sie in Einstellungen › Mitteilungen.
+301|Echte Mitteilungen von Rome Stop: Sie kommen auch bei ausgeschaltetem Bildschirm und geschlossener App, ohne weitere App. Aktiviere sie in Einstellungen › Mitteilungen.
 302|Neuigkeiten
 303|Hausnummern von Rom aus dem
 304|Neues Aussehen: Systemschriften, ruhigere Farben, eine weniger überladene Karte und eine Haltestellenkarte mit zwei Höhen, damit die Karte sichtbar bleibt.
@@ -340,9 +340,9 @@
 339|Schritt
 340|Konditorei
 341|Fahre mit dem Rad bis
-342|Für Benachrichtigungen öffne Own Rome vom Home-Bildschirm und aktiviere die Mitteilungen in den Einstellungen.
+342|Für Benachrichtigungen öffne Rome Stop vom Home-Bildschirm und aktiviere die Mitteilungen in den Einstellungen.
 343|Für diese Fahrt sind die nächsten Haltestellen nicht verfügbar.
-344|Um sie zu erhalten, öffne Own Rome über das Symbol auf dem Home-Bildschirm.
+344|Um sie zu erhalten, öffne Rome Stop über das Symbol auf dem Home-Bildschirm.
 345|Routen
 346|Routen berechnet mit
 347|Stufenfreie Route zu Fuß, soweit OpenStreetMap es weiß. Die Fahrpläne sagen nicht, welche Fahrzeuge und Aufzüge funktionieren: Frage vor der Abfahrt bei ATAC nach.
@@ -379,7 +379,7 @@
 378|Das ist die letzte Haltestelle der Fahrt.
 379|diese Haltestelle
 380|Diese Version
-381|Dieser Browser in einer anderen App kann Own Rome nicht zum Home-Bildschirm hinzufügen.
+381|Dieser Browser in einer anderen App kann Rome Stop nicht zum Home-Bildschirm hinzufügen.
 382|Dieser Browser unterstützt sie nicht.
 383|Dieser Browser kann mir nicht sagen, wo du bist.
 384|Dieser Zug endet hier.
@@ -526,7 +526,7 @@
 525|1 aktive Meldung
 526|Einführung
 527|Überspringen
-528|Willkommen bei Own Rome
+528|Willkommen bei Rome Stop
 529|So funktioniert’s
 530|Suche dein Ziel
 531|Tippe auf der Karte oben auf die Leiste: Ich schlage Bus, U-Bahn, Züge, zu Fuß und Rad vor.
@@ -556,7 +556,7 @@
 555|Infos und Datenquellen
 556|Wie die App funktioniert, Datenschutz und woher die Daten stammen.
 557|Datenquellen
-558|Die App heißt jetzt Own Rome und hat ein neues Logo.
+558|Die App heißt jetzt Rome Stop und hat ein neues Logo.
 559|Auf der Karte zeigt jede Haltestelle aus der Nähe das Fahrzeug, das dort hält: Bus, Tram, U-Bahn oder Zug.
 560|Norden nach oben
 561|Neue, schärfere Vektorkarte: Mit zwei Fingern drehen, mit dem Kompass geht Norden wieder nach oben.
@@ -600,3 +600,5 @@
 599|Favoriten und Einstellungen von der alten Adresse übernommen.
 600|Die Karten lassen sich auf jede Höhe ziehen und bleiben dort, wo du sie loslässt; darunter ist die Karte nicht mehr zu sehen.
 601|Die Datenschutzerklärung gibt es jetzt in allen Sprachen der App.
+602|Fertig! Öffne Rome Stop über das Symbol auf dem Startbildschirm.
+603|Die App heißt jetzt Rome Stop und hat ihr endgültiges Logo.

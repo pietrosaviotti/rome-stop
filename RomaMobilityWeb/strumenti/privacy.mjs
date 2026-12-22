@@ -9,7 +9,7 @@ import * as three from "./privacy-testi-3.mjs";
 
 const order = ["it", "en", "es", "fr", "de", "pt", "ro", "ru", "zh", "ja", "hi"];
 const all = { ...one, ...two, ...three };
-const GH = '<a href="https://github.com/pietrosaviotti/own-rome">GitHub</a>';
+const GH = '<a href="https://github.com/pietrosaviotti/rome-stop">GitHub</a>';
 const MAIL = '<a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>';
 const GARANTE = '<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>';
 const fill = (html) => html.split("{{GH}}").join(GH).split("{{MAIL}}").join(MAIL).split("{{GARANTE}}").join(GARANTE);
@@ -42,10 +42,10 @@ const page = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Privacy — Own Rome</title>
+  <title>Privacy — Rome Stop</title>
   <meta name="description" content="${all.it.desc}" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://ownrome.netlify.app/privacy/" />
+  <link rel="canonical" href="https://romestop.netlify.app/privacy/" />
   <style>
     :root { color-scheme: light dark; --ink: #0e1a33; --soft: #55627b; --bg: #f7f8fb; --card: #ffffff; --line: #e3e8f0; --live: #1d5fe0; --on-live: #ffffff; }
     @media (prefers-color-scheme: dark) { :root { --ink: #e8edf6; --soft: #a3b2cd; --bg: #0b1528; --card: #101c33; --line: #26344f; --live: #78b2ff; --on-live: #0b1528; } }

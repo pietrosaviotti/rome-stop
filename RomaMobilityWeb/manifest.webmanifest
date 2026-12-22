@@ -1,12 +1,12 @@
 {
-  "name": "Own Rome",
-  "short_name": "Own Rome",
+  "name": "Rome Stop",
+  "short_name": "Rome Stop",
   "description": "Orari in tempo reale di bus, tram, metro, COTRAL e treni regionali a Roma e nel Lazio.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
+  "background_color": "#101c33",
   "theme_color": "#ffffff",
   "lang": "it",
   "icons": [

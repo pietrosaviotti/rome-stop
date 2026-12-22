@@ -48,8 +48,8 @@
 47|apartamento
 48|Abre esta página en Chrome (normalmente: ⋮ › “Abrir en el navegador”) y sigue los pasos.
 49|Abre esta página en Safari (normalmente: ••• › “Abrir en Safari”) y sigue los pasos.
-50|Abre Own Rome desde el icono de la pantalla de inicio: desde ahí también llegan las notificaciones.
-51|Abre Own Rome desde el icono de la pantalla de inicio.
+50|Abre Rome Stop desde el icono de la pantalla de inicio: desde ahí también llegan las notificaciones.
+51|Abre Rome Stop desde el icono de la pantalla de inicio.
 52|archivo nacional ANNCSU
 53|zona para perros
 54|muebles
@@ -247,7 +247,7 @@
 246|Destinos frecuentes
 247|Metromare y Roma–Viterbo: horarios con el destino, también de los trenes que llegan a la última parada, y la campana para que te avisen.
 248|Metro, línea
-249|Pon Own Rome en tu pantalla de inicio
+249|Pon Rome Stop en tu pantalla de inicio
 250|Vehículos en tiempo real
 251|Vehículo
 252|minimercado
@@ -297,9 +297,9 @@
 296|No encuentro esta parada en el recorrido del viaje.
 297|Notificaciones
 298|Notificaciones activas: durante los viajes te aviso también con la pantalla apagada.
-299|Notificaciones no permitidas: puedes activarlas en Ajustes › Notificaciones › Own Rome.
+299|Notificaciones no permitidas: puedes activarlas en Ajustes › Notificaciones › Rome Stop.
 300|Notificaciones desactivadas.
-301|Notificaciones de verdad de Own Rome: llegan también con la pantalla apagada y la app cerrada, sin otras apps. Actívalas en Ajustes › Notificaciones.
+301|Notificaciones de verdad de Rome Stop: llegan también con la pantalla apagada y la app cerrada, sin otras apps. Actívalas en Ajustes › Notificaciones.
 302|Novedades
 303|Números de calle de Roma del
 304|Nuevo diseño: tipografía del sistema, colores más calmados, mapa menos cargado y tarjeta de la parada con dos alturas, para que el mapa siga visible.
@@ -340,9 +340,9 @@
 339|Paso
 340|pastelería
 341|Pedalea hasta
-342|Para los avisos abre Own Rome desde la pantalla de inicio y activa las notificaciones en Ajustes.
+342|Para los avisos abre Rome Stop desde la pantalla de inicio y activa las notificaciones en Ajustes.
 343|Para este viaje las paradas siguientes no están disponibles.
-344|Para recibirlas, abre Own Rome desde el icono de la pantalla de inicio.
+344|Para recibirlas, abre Rome Stop desde el icono de la pantalla de inicio.
 345|Trayectos
 346|Trayectos calculados con
 347|Trayecto a pie sin escalones, donde OpenStreetMap lo sabe. Los horarios no dicen qué vehículos y qué ascensores funcionan: consulta con ATAC antes de salir.
@@ -379,7 +379,7 @@
 378|Esta es la última parada del viaje.
 379|esta parada
 380|Esta versión
-381|Este navegador dentro de otra app no puede añadir Own Rome a la pantalla de inicio.
+381|Este navegador dentro de otra app no puede añadir Rome Stop a la pantalla de inicio.
 382|Este navegador no las admite.
 383|Este navegador no sabe decirme dónde estás.
 384|Este tren termina aquí.
@@ -526,7 +526,7 @@
 525|1 aviso activo
 526|Presentación
 527|Omitir
-528|Te damos la bienvenida a Own Rome
+528|Te damos la bienvenida a Rome Stop
 529|Cómo funciona
 530|Busca adónde ir
 531|En el mapa, toca la barra de arriba: te propongo autobús, metro, trenes, a pie y en bici.
@@ -556,7 +556,7 @@
 555|Información y fuentes de datos
 556|Cómo funciona la app, la privacidad y de dónde vienen los datos.
 557|Fuentes de datos
-558|La app ahora se llama Own Rome, con un logotipo nuevo.
+558|La app ahora se llama Rome Stop, con un logotipo nuevo.
 559|En el mapa, de cerca, cada parada muestra el vehículo que pasa por ella: autobús, tranvía, metro o tren.
 560|Poner el norte arriba
 561|Nuevo mapa vectorial, más nítido: gíralo con dos dedos y toca la brújula para volver a poner el norte arriba.
@@ -600,3 +600,5 @@
 599|Favoritos y ajustes traídos desde la dirección antigua.
 600|Las hojas se abren a cualquier altura: arrástralas y se quedan donde las sueltas, y debajo ya no se ve el mapa.
 601|La política de privacidad ya está en todos los idiomas de la app.
+602|¡Listo! Abre Rome Stop desde el icono de la pantalla de inicio.
+603|La app ahora se llama Rome Stop, con su logotipo definitivo.

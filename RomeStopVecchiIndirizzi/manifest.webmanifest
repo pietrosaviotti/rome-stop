@@ -1,9 +1,9 @@
 {
-  "name": "Own Rome (nuovo indirizzo)",
-  "short_name": "Own Rome",
+  "name": "Rome Stop (nuovo indirizzo)",
+  "short_name": "Rome Stop",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#101c33",
   "theme_color": "#ffffff",
   "icons": [
     {

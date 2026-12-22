@@ -1,5 +1,5 @@
 /*
- * Own Rome - foglio di stile unico.
+ * Rome Stop - foglio di stile unico.
  *
  * I colori vengono dal logo e dalle linee vere: il blu scuro del segnaposto fa da inchiostro,
  * arancio, blu e verde sono le metro A, B e C. Il blu acceso e' riservato a una cosa sola:
@@ -163,8 +163,7 @@ button { font-family: inherit; color: inherit; }
   background: #ffffff;
 }
 
-.splash-logo { width: min(56vw, 240px); height: auto; }
-.splash-name { margin: -6px 0 0; color: #13284f; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.splash-logo { width: min(72vw, 300px); }
 .splash-text { margin: 0; color: #5b6680; font-size: 15px; }
 .splash-error { margin: 0; max-width: 34ch; color: #c02a2a; font-weight: 500; }
 
@@ -2226,7 +2225,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .tour-slide h3 { margin: 22px 0 0; font-size: 15px; font-weight: 700; }
 .tour-slide p { margin: 0 0 6px; color: var(--ink-soft); font-size: 16px; line-height: 1.45; }
 .tour-slide p.tour-small { margin-top: 10px; font-size: 13.5px; }
-.tour-slide img.tour-logo { width: auto; height: auto; max-width: 76px; border-radius: 18px; box-shadow: var(--shadow-card); }
+
 .tour-slide .tour-hero { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
 .tour-hero svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tour-options { justify-content: center; }
@@ -2295,8 +2294,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .stop-pin.is-quiet { opacity: 0.45; }
 
 /* Il logo e' vettoriale con trasparenza: su sfondo scuro sta dentro un quadrato bianco, come l'icona dell'app. */
-.install-icon, .tour-slide img.tour-logo { background: #ffffff; padding: 5px; box-sizing: border-box; }
-.tour-slide img.tour-logo { width: 76px; height: 76px; max-width: none; }
+
 
 /* ---------- Bussola: compare quando la mappa e' ruotata, un tocco riporta il Nord in alto ---------- */
 
@@ -2367,3 +2365,32 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .route-sheet-head { touch-action: none; }
 .route-sheet.is-dragging, .route-sheet.is-dragging * { user-select: none; -webkit-user-select: none; }
 @media (prefers-reduced-motion: reduce) { .news-body, .time-body, .route-sheet { transition: none; } }
+
+/* ---------- Logo di Rome Stop: stesso disegno, fondo e scritta si invertono con il tema ---------- */
+
+.brand-logo { display: block; flex: 0 0 auto; }
+.brand-logo img { display: block; width: 100%; height: auto; }
+.brand-logo img.on-dark { display: none; }
+:root[data-theme="dark"] .brand-logo img.on-light { display: none; }
+:root[data-theme="dark"] .brand-logo img.on-dark { display: block; }
+:root[data-theme="dark"] .splash { background: #101c33; }
+:root[data-theme="dark"] .splash-text { color: #a9b4cb; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo img.on-light { display: none; }
+  :root:not([data-theme="light"]) .brand-logo img.on-dark { display: block; }
+  :root:not([data-theme="light"]) .splash { background: #101c33; }
+  :root:not([data-theme="light"]) .splash-text { color: #a9b4cb; }
+}
+.tour-logo { width: 116px; margin: 0 auto; }
+.tour-logo.is-big { width: min(52vw, 190px); }
+
+/* Scheda "Aggiungi alla schermata Home" aperta da un tasto: logo grande e un solo tasto */
+.install-brand { display: none; width: min(50vw, 190px); margin: 6px auto 0; }
+.is-landing .install-brand { display: block; }
+.is-landing .install-icon, .is-landing #install-later { display: none; }
+.is-landing .news-head { justify-content: center; text-align: center; }
+.is-landing #install-now { margin: 16px 0 6px; }
+.install-done { margin: 16px 0 6px; text-align: center; font-weight: 700; }
+.install-arrow { position: fixed; right: 22px; bottom: 4px; z-index: 1400; width: 18px; height: 18px; border-right: 4px solid var(--live); border-bottom: 4px solid var(--live); transform: rotate(45deg); animation: point-down 0.9s ease-in-out infinite alternate; }
+@keyframes point-down { to { translate: 0 -12px; } }
+@media (prefers-reduced-motion: reduce) { .install-arrow { animation: none; } }

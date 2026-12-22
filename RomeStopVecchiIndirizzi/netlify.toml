@@ -1,11 +1,11 @@
-# Vecchio indirizzo di Own Rome: una sola pagina che spiega il cambio.
+# Vecchio indirizzo di Rome Stop: una sola pagina che spiega il cambio.
 [build]
   publish = "."
 
 # Qualunque vecchio percorso (per esempio /privacy/ o un segnalibro) mostra la pagina del cambio.
 [[redirects]]
   from = "/privacy/*"
-  to = "https://ownrome.netlify.app/privacy/"
+  to = "https://romestop.netlify.app/privacy/"
   status = 301
 
 [[redirects]]
