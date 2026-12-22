@@ -57,7 +57,7 @@ async function cached(name, ttl, build) {
 }
 
 async function mobilita(file) {
-  const response = await fetch(MOBILITA + file, { headers: { "User-Agent": "RomaMobility (" + SUBJECT + ")" } });
+  const response = await fetch(MOBILITA + file, { headers: { "User-Agent": "RomeStop (" + SUBJECT + ")" } });
   if (!response.ok) throw new Error("Roma Mobilita' " + response.status);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -104,7 +104,7 @@ async function refreshLive(queue, now) {
     item.live.checked = now;
     try {
       const params = new URLSearchParams({ stopId: item.live.stopId, time: new Date(item.live.eventAt - 10 * 60000).toISOString(), n: "80", both: "true" });
-      const response = await fetch(TRANSITOUS + "?" + params, { headers: { "User-Agent": "RomaMobility push (" + SUBJECT + ")" } });
+      const response = await fetch(TRANSITOUS + "?" + params, { headers: { "User-Agent": "RomeStop push (" + SUBJECT + ")" } });
       if (!response.ok) return;
       const data = await response.json();
       const hit = (data.stopTimes || []).find((st) => st.tripId === item.live.tripId);

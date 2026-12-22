@@ -1,5 +1,5 @@
 // Verifica della cifratura con l'esempio dell'RFC 8291 (sezione 5 e appendice A).
-// Uso: node push/test-rfc8291.mjs   (dalla cartella RomaMobilityWeb)
+// Uso: node push/test-rfc8291.mjs   (dalla cartella RomeStopWeb)
 import { encryptPayload, unb64u, b64u, enc, concat } from "./webpush.js";
 
 const asPublic = "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8";

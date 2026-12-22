@@ -1,5 +1,5 @@
 // Prova del Worker in locale: KV finto in memoria, servizio push e Transitous simulati.
-// Uso: node push/test-worker.mjs   (dalla cartella RomaMobilityWeb)
+// Uso: node push/test-worker.mjs   (dalla cartella RomeStopWeb)
 import worker from "./worker.js";
 import { unb64u, b64u, hkdf, concat, enc } from "./webpush.js";
 

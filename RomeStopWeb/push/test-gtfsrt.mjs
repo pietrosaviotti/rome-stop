@@ -1,5 +1,5 @@
 // Prova del lettore GTFS-Realtime sui feed veri di Roma Mobilita'.
-// Uso: node push/test-gtfsrt.mjs   (dalla cartella RomaMobilityWeb)
+// Uso: node push/test-gtfsrt.mjs   (dalla cartella RomeStopWeb)
 // Se c'e' la libreria ufficiale (BINDINGS_DIR=cartella con node_modules/gtfs-realtime-bindings) confronta i due lettori.
 import { createRequire } from "node:module";
 import { parseOccupancy, parseAlerts } from "./gtfsrt.js";

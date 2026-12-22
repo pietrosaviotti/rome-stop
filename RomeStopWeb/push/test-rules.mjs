@@ -1,5 +1,5 @@
 // Prova degli avvisi fissi sulle fermate preferite: KV finto in memoria, servizio push e Transitous simulati.
-// Uso: node push/test-rules.mjs   (dalla cartella RomaMobilityWeb)
+// Uso: node push/test-rules.mjs   (dalla cartella RomeStopWeb)
 import worker, { evaluateRules, ruleApplies, cleanRule } from "./worker.js";
 import { b64u, hkdf, concat, enc } from "./webpush.js";
 
