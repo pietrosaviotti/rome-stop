@@ -607,3 +607,4 @@
 606|Politica de confidențialitate
 607|. Hartă:
 608|Cardul Confidențialitate din Setări urmează acum limba aleasă.
+609|Butonul „Adaugă pe ecranul principal” de pe site-ul vechi deschide doar pagina care explică cum adaugi aplicația.

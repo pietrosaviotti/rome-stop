@@ -41,10 +41,14 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-6";
+const APP_VERSION = "2026.12.22-7";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.22-7",
+    items: ["Il tasto «Aggiungi alla schermata Home» del vecchio sito apre solo la pagina che spiega come aggiungere l’app."],
+  },
   {
     version: "2026.12.22-6",
     items: ["La scheda Privacy nelle Impostazioni ora segue la lingua scelta."],
@@ -2883,20 +2887,19 @@ async function boot() {
   // Arrivo da "?installa=1" (dal vecchio indirizzo o da un link condiviso): si apre subito la scheda per mettere
   // l'app sulla Home, e la presentazione resta per il primo avvio dell'app installata.
   const wantInstall = new URLSearchParams(location.search).has("installa") && !isStandalone();
-  if (new URLSearchParams(location.search).has("installa")) history.replaceState(null, "", location.pathname + location.hash);
   // iPhone con dati da portare: un manifest senza indirizzo di partenza fa salvare sull'icona l'indirizzo di adesso.
   if (location.hash.startsWith("#importa=") && !isStandalone()) {
     const manifest = document.querySelector('link[rel="manifest"]');
     if (manifest) manifest.href = "manifest-importa.webmanifest";
   }
-  if (sessionStorage.getItem("rome-stop-imported")) {
+  if (!wantInstall && sessionStorage.getItem("rome-stop-imported")) {
     sessionStorage.removeItem("rome-stop-imported");
     window.setTimeout(() => toast("Preferiti e impostazioni portati dal vecchio indirizzo."), 900);
   }
   // Al primo avvio c'e' la presentazione: al suo posto niente novita', niente invito e niente richiesta di posizione.
   // Va deciso prima di announceNewVersion, che segna la versione come gia' vista.
   const tourFrom = wantInstall ? null : tourStartIndex();
-  if (wantInstall) window.setTimeout(() => openInstall(true), 500);
+  if (wantInstall) openInstall(true); // solo la pagina che spiega come aggiungere l'app: non si chiude e non si salta
   else if (tourFrom === null) announceNewVersion();
   else {
     writeStorage(STORAGE.seenVersion, APP_VERSION);
@@ -5785,6 +5788,7 @@ function wireModalSheet(sheet, close) {
   };
   const reset = () => { body.style.transform = ""; if (backdrop) backdrop.style.opacity = ""; };
   body.addEventListener("pointerdown", (event) => {
+    if (sheet.classList.contains("is-landing")) return; // pagina intera: non si trascina via
     if (event.button > 0 || event.target.closest("button, a, input, select, textarea, [role=spinbutton]")) return;
     // Solo dalla maniglia e dalla fascia alta: nel resto della scheda il dito serve a scorrere e a scegliere.
     if (event.clientY - body.getBoundingClientRect().top > 72) return;
@@ -6552,6 +6556,7 @@ function openInstall(landing) {
 }
 
 function closeInstall() {
+  if ($("#install-sheet").classList.contains("is-landing")) return; // la pagina di installazione non si chiude
   $("#install-sheet").hidden = true;
 }
 

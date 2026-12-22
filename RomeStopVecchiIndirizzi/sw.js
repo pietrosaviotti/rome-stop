@@ -1,5 +1,5 @@
 /*
- * Vecchio indirizzo di Rome Stop (ex Roma Mobility e Own Rome).
+ * Vecchio indirizzo di Rome Stop (ex Roma Mobility).
  *
  * Chi aveva aperto l'app da qui ha un Service Worker che serve la vecchia pagina dalla memoria del telefono.
  * Questo file lo sostituisce: appena si attiva svuota la memoria, si cancella e ricarica le pagine aperte,

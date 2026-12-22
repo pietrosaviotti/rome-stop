@@ -2394,3 +2394,17 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .install-arrow { position: fixed; right: 22px; bottom: 4px; z-index: 1400; width: 18px; height: 18px; border-right: 4px solid var(--live); border-bottom: 4px solid var(--live); transform: rotate(45deg); animation: point-down 0.9s ease-in-out infinite alternate; }
 @keyframes point-down { to { translate: 0 -12px; } }
 @media (prefers-reduced-motion: reduce) { .install-arrow { animation: none; } }
+
+/* Arrivo dal tasto "Aggiungi alla schermata Home": solo la spiegazione, a tutto schermo. Niente si chiude o si salta. */
+#install-sheet.is-landing { z-index: 3000; }
+#install-sheet.is-landing .sheet-backdrop { background: var(--surface); }
+#install-sheet.is-landing .sheet-body {
+  position: absolute; inset: 0; width: auto; max-width: none; height: auto; max-height: none;
+  margin: 0 auto; overflow-y: auto; border-radius: 0; box-shadow: none; animation: none; transform: none;
+  display: flex; flex-direction: column; justify-content: safe center; touch-action: pan-y;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 56px);
+}
+#install-sheet.is-landing .sheet-body > * { flex: 0 0 auto; width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
+#install-sheet.is-landing .install-brand { width: min(62vw, 230px); margin-bottom: 8px; }
+#install-sheet.is-landing .sheet-grab, #install-sheet.is-landing .sheet-body::after { display: none; }
+#install-sheet.is-landing #install-now[hidden], #install-sheet.is-landing .install-steps[hidden] { display: none; }

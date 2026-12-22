@@ -607,3 +607,4 @@
 606|Datenschutzerklärung
 607|. Karte:
 608|Die Datenschutz-Karte in den Einstellungen folgt jetzt der gewählten Sprache.
+609|Die Schaltfläche „Zum Startbildschirm“ der alten Seite öffnet nur noch die Anleitung zum Hinzufügen der App.

@@ -607,3 +607,4 @@
 606|Política de privacidade
 607|. Mapa:
 608|O cartão Privacidade nas Definições segue agora o idioma escolhido.
+609|O botão «Adicionar ao ecrã principal» do site antigo abre apenas a página que explica como adicionar a app.

@@ -607,3 +607,4 @@
 606|Política de privacidad
 607|. Mapa:
 608|La ficha de Privacidad en Ajustes ahora sigue el idioma elegido.
+609|El botón «Añadir a pantalla de inicio» del sitio antiguo abre solo la página que explica cómo añadir la app.

@@ -45,7 +45,7 @@
       <source srcset="icons/logo-dark.webp" media="(prefers-color-scheme: dark)" />
       <img src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" />
     </picture>
-    <h1 id="title">L’app ora si chiama Rome Stop</h1>
+    <h1 id="title">Roma Mobility ora si chiama Rome Stop</h1>
     <p>Nuovo nome e nuovo indirizzo: aggiungila alla schermata Home.</p>
     <p id="carry" class="note ok" hidden>I tuoi preferiti e le tue impostazioni vengono portati con te.</p>
 
@@ -97,9 +97,7 @@
       var link = document.getElementById("main-link");
       if (android || ios) link.href = NEW + "?installa=1" + hash;
       else { link.href = NEW + hash; link.textContent = "Apri Rome Stop"; }
-      // Chi arriva dal primo o dal secondo vecchio indirizzo legge il nome che conosceva.
-      var oldName = location.hostname.indexOf("ownrome") === 0 ? "Own Rome" : "Roma Mobility";
-      document.getElementById("title").textContent = oldName + " ora si chiama Rome Stop";
+
 
       // Chi aveva l'app vecchia ha un Service Worker che la tiene in memoria: qui lo si fa aggiornare, cosi' la prossima
       // volta questa pagina compare subito (il nuovo sw.js si cancella da solo).

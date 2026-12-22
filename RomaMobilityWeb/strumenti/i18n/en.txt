@@ -608,3 +608,4 @@
 606|Privacy policy
 607|. Map:
 608|The Privacy card in Settings now follows your chosen language.
+609|The “Add to Home Screen” button on the old site now opens only the page explaining how to add the app.

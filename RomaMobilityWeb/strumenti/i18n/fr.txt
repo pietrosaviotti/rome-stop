@@ -607,3 +607,4 @@
 606|Politique de confidentialité
 607|. Carte :
 608|La fiche Confidentialité des Réglages suit maintenant la langue choisie.
+609|Le bouton « Ajouter à l’écran d’accueil » de l’ancien site n’ouvre que la page qui explique comment ajouter l’appli.
