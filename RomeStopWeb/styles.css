@@ -473,6 +473,16 @@ main {
 .card-note { margin: 12px 0 0; color: var(--ink-soft); font-size: 13px; max-width: 48ch; }
 .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 
+/* Interruttore: tutta la riga si tocca. */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.switch i { position: relative; flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--ink-soft); transition: background-color 200ms ease; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1); }
+.switch[aria-checked="true"] i { background: var(--live); }
+.switch[aria-checked="true"] i::after { transform: translateX(20px); }
+.switch:disabled { opacity: 0.5; cursor: default; }
+.stop-widget { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .switch i, .switch i::after { transition: none; } }
+
 .legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
 
 .legend li {
@@ -2370,14 +2380,9 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 
 .brand-logo { display: block; flex: 0 0 auto; }
 .brand-logo img { display: block; width: 100%; height: auto; }
-.brand-logo img.on-dark { display: none; }
-:root[data-theme="dark"] .brand-logo img.on-light { display: none; }
-:root[data-theme="dark"] .brand-logo img.on-dark { display: block; }
 :root[data-theme="dark"] .splash { background: #101c33; }
 :root[data-theme="dark"] .splash-text { color: #a9b4cb; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .brand-logo img.on-light { display: none; }
-  :root:not([data-theme="light"]) .brand-logo img.on-dark { display: block; }
   :root:not([data-theme="light"]) .splash { background: #101c33; }
   :root:not([data-theme="light"]) .splash-text { color: #a9b4cb; }
 }

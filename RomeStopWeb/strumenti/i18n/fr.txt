@@ -608,3 +608,13 @@
 607|. Carte :
 608|La fiche Confidentialité des Réglages suit maintenant la langue choisie.
 609|Le bouton « Ajouter à l’écran d’accueil » de l’ancien site n’ouvre que la page qui explique comment ajouter l’appli.
+610|Vibration
+611|Une petite impulsion quand vous touchez les commandes.
+612|Vibrer au toucher
+613|Notifications sur ce téléphone
+614|Revenez ici et activez les notifications.
+615|Ajouter au widget
+616|Vibration au toucher, avec un interrupteur dans les Réglages (sur Android).
+617|Les notifications s’activent et se désactivent avec un interrupteur.
+618|Dans l’appli Android, vous pouvez placer un arrêt dans un widget d’écran d’accueil.
+619|Nouveau logo et carte plus claire en mode sombre.

@@ -4,7 +4,7 @@ export const de = {
   code: "de", name: "Deutsch",
   back: "← Zurück zu Rome Stop", title: "Datenschutzerklärung", docTitle: "Datenschutz — Rome Stop",
   desc: "Datenschutzerklärung von Rome Stop: welche Daten die App nutzt und warum.",
-  updated: "Zuletzt aktualisiert: 22. Dezember 2026. Entwurf, wird noch geprüft.",
+  updated: "Zuletzt aktualisiert: 22. Dezember 2026.",
   brief: "<strong>Kurz gesagt:</strong> Rome Stop ist kostenlos, zeigt keine Werbung, braucht kein Konto und nutzt keine Analysewerkzeuge. Deine Informationen bleiben auf deinem Telefon. Wenn du Routen, Abfahrtszeiten oder Haltestellen abfragst, gehen einige Informationen (zum Beispiel der Standort, den du angibst) an die öffentlichen Dienste, die uns die Daten liefern, wie unten erklärt.",
   s: [
     ["1. Verantwortlicher", "<p>Rome Stop ist eine kostenlose Open-Source-App (MIT-Lizenz, Code auf {{GH}}). Verantwortlicher ist Alessandro Saviotti (Elternteil von Pietro Saviotti, der die App entwickelt).</p><p>Für Fragen oder Anfragen zu deinen Daten: {{MAIL}}. Wenn du in den Einstellungen „Problem melden“ nutzt, öffnet sich deine E-Mail-App mit einer Nachricht, die die App-Version und den Telefontyp enthält: Sie wird nur gesendet, wenn du sie abschickst.</p>"],
@@ -28,7 +28,7 @@ export const pt = {
   code: "pt", name: "Português",
   back: "← Voltar à Rome Stop", title: "Política de privacidade", docTitle: "Privacidade — Rome Stop",
   desc: "Política de privacidade da Rome Stop: que dados a app usa e porquê.",
-  updated: "Última atualização: 22 de dezembro de 2026. Rascunho a aguardar revisão.",
+  updated: "Última atualização: 22 de dezembro de 2026.",
   brief: "<strong>Em resumo:</strong> a Rome Stop é gratuita, não mostra publicidade, não pede conta e não usa ferramentas de análise. As tuas informações ficam no teu telemóvel. Quando pedes rotas, horários ou paragens, algumas informações (por exemplo a localização que indicas) vão para os serviços públicos que nos fornecem os dados, como explicado abaixo.",
   s: [
     ["1. Responsável pelo tratamento", "<p>A Rome Stop é uma app gratuita e de código aberto (licença MIT, código no {{GH}}). O responsável pelo tratamento é Alessandro Saviotti (progenitor de Pietro Saviotti, que desenvolve a app).</p><p>Para perguntas ou pedidos sobre os teus dados: {{MAIL}}. Se usares «Comunicar um problema» nas definições, abre-se a tua app de e-mail com uma mensagem que contém a versão da app e o tipo de telemóvel: só é enviada se a enviares tu.</p>"],
@@ -52,7 +52,7 @@ export const ro = {
   code: "ro", name: "Română",
   back: "← Înapoi la Rome Stop", title: "Politica de confidențialitate", docTitle: "Confidențialitate — Rome Stop",
   desc: "Politica de confidențialitate Rome Stop: ce date folosește aplicația și de ce.",
-  updated: "Ultima actualizare: 22 decembrie 2026. Ciornă în așteptarea verificării.",
+  updated: "Ultima actualizare: 22 decembrie 2026.",
   brief: "<strong>Pe scurt:</strong> Rome Stop este gratuită, nu afișează reclame, nu cere cont și nu folosește instrumente de analiză. Informațiile tale rămân pe telefon. Când ceri trasee, orare sau stații, unele informații (de exemplu locația indicată de tine) ajung la serviciile publice care ne dau datele, așa cum se explică mai jos.",
   s: [
     ["1. Operatorul datelor", "<p>Rome Stop este o aplicație gratuită și open source (licență MIT, cod pe {{GH}}). Operatorul datelor este Alessandro Saviotti (părintele lui Pietro Saviotti, care dezvoltă aplicația).</p><p>Pentru întrebări sau cereri despre datele tale: {{MAIL}}. Dacă folosești „Raportează o problemă” din setări, se deschide aplicația ta de e-mail cu un mesaj care conține versiunea aplicației și tipul de telefon: se trimite doar dacă îl trimiți tu.</p>"],

@@ -81,7 +81,7 @@
   </head>
   <body>
     <div id="splash" class="splash">
-      <span class="brand-logo splash-logo"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
+      <span class="brand-logo splash-logo"><img src="icons/logo.webp" alt="Rome Stop" width="900" height="665" /></span>
       <p class="splash-text">Preparo le fermate di Roma…</p>
       <p id="splash-error" class="splash-error" hidden></p>
     </div>
@@ -306,11 +306,16 @@
           <ol class="alerts-steps" id="push-help" hidden>
             <li>In Safari tocca <strong>Condividi</strong>, poi <strong>Aggiungi alla schermata Home</strong>.</li>
             <li>Apri Rome Stop dall’icona sulla schermata Home.</li>
-            <li>Torna qui e tocca «Attiva le notifiche».</li>
+            <li>Torna qui e accendi le notifiche.</li>
           </ol>
-          <button id="push-on" type="button" class="pill-button alerts-test">Attiva le notifiche</button>
+          <button id="push-switch" type="button" class="switch" role="switch" aria-checked="false"><span>Notifiche su questo telefono</span><i aria-hidden="true"></i></button>
           <button id="alerts-test" type="button" class="pill-button alerts-test" hidden>Manda una prova</button>
-          <button id="push-off" type="button" class="text-button" hidden>Disattiva</button>
+        </section>
+
+        <section class="card" id="card-haptics" hidden>
+          <h3>Vibrazione</h3>
+          <p class="card-sub">Un colpetto quando tocchi i comandi.</p>
+          <button id="haptics-switch" type="button" class="switch" role="switch" aria-checked="true"><span>Vibrazione al tocco</span><i aria-hidden="true"></i></button>
         </section>
 
         <section class="card">
@@ -432,7 +437,7 @@
       <div class="tour-top"><button type="button" id="tour-skip" class="text-button">Salta</button></div>
       <div id="tour-track" class="tour-track">
         <section class="tour-slide" data-slide="lang">
-          <span class="brand-logo tour-logo is-big"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
+          <span class="brand-logo tour-logo is-big"><img src="icons/logo.webp" alt="Rome Stop" width="900" height="665" /></span>
           <h2 tabindex="-1">Benvenuto in Rome Stop</h2>
           <p>Scegli la lingua dell’app. I nomi delle fermate restano quelli ufficiali.</p>
           <div class="options tour-options" id="tour-lang"></div>
@@ -468,7 +473,7 @@
         </section>
 
         <section class="tour-slide" data-slide="home">
-          <span class="brand-logo tour-logo"><img class="on-light" src="icons/logo-light.webp" alt="" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="" width="1024" height="1024" /></span>
+          <span class="brand-logo tour-logo"><img src="icons/logo.webp" alt="" width="900" height="665" /></span>
           <h2 tabindex="-1">Aggiungi alla schermata Home</h2>
           <p>Si apre a schermo intero come un’app e può mandarti le notifiche.</p>
           <ol id="tour-steps" class="install-steps"></ol>
@@ -504,7 +509,7 @@
             <p>Si apre a schermo intero, come un’app, e può mandarti gli avvisi.</p>
           </div>
         </div>
-        <span class="brand-logo install-brand"><img class="on-light" src="icons/logo-light.webp" alt="Rome Stop" width="1024" height="1024" /><img class="on-dark" src="icons/logo-dark.webp" alt="Rome Stop" width="1024" height="1024" /></span>
+        <span class="brand-logo install-brand"><img src="icons/logo.webp" alt="Rome Stop" width="900" height="665" /></span>
         <ol id="install-steps" class="install-steps"></ol>
         <p id="install-done" class="install-done" hidden>Fatto! Apri Rome Stop dall’icona sulla Home.</p>
         <span id="install-arrow" class="install-arrow" aria-hidden="true" hidden></span>
@@ -560,6 +565,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-6 4-8 9-8h5" /><polyline points="15 7 19 11 15 15" /></svg>
             Ottieni indicazioni
           </button>
+          <button id="stop-widget" type="button" class="chip stop-widget" hidden>Metti nel widget</button>
           <div id="sheet-directions" class="chips" hidden></div>
           <div id="sheet-alerts" class="alerts" hidden></div>
           <div id="stop-watch" class="stop-watch" hidden>

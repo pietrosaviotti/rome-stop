@@ -5,7 +5,7 @@ export const it = {
   code: "it", name: "Italiano",
   back: "← Torna a Rome Stop", title: "Informativa sulla privacy", docTitle: "Privacy — Rome Stop",
   desc: "Informativa sulla privacy di Rome Stop: quali dati usa l'app e perché.",
-  updated: "Ultimo aggiornamento: 22 dicembre 2026. Bozza in attesa di revisione.",
+  updated: "Ultimo aggiornamento: 22 dicembre 2026.",
   brief: "<strong>In breve:</strong> Rome Stop è gratuita, non mostra pubblicità, non richiede un account e non usa strumenti di analisi. Le informazioni restano sul tuo telefono. Quando chiedi percorsi, orari o fermate, alcune informazioni (per esempio la posizione che indichi) vanno ai servizi pubblici che ci forniscono i dati, come spiegato sotto.",
   s: [
     ["1. Chi è il titolare", "<p>Rome Stop è un'app gratuita e open source (licenza MIT, codice su {{GH}}). Il titolare del trattamento è Alessandro Saviotti (genitore di Pietro Saviotti, che sviluppa l’app).</p><p>Per domande o richieste sui tuoi dati: {{MAIL}}. Se usi «Segnala un problema» nelle impostazioni, si apre la tua app di posta con un messaggio che contiene la versione dell’app e il tipo di telefono: viene inviato solo se lo invii tu.</p>"],
@@ -29,7 +29,7 @@ export const en = {
   code: "en", name: "English",
   back: "← Back to Rome Stop", title: "Privacy policy", docTitle: "Privacy — Rome Stop",
   desc: "Rome Stop privacy policy: what data the app uses and why.",
-  updated: "Last updated: 22 December 2026. Draft pending review.",
+  updated: "Last updated: 22 December 2026.",
   brief: "<strong>In short:</strong> Rome Stop is free, shows no ads, requires no account and uses no analytics tools. Your information stays on your phone. When you ask for routes, times or stops, some information (for example the location you share) goes to the public services that provide the data, as explained below.",
   s: [
     ["1. Data controller", "<p>Rome Stop is a free and open-source app (MIT licence, code on {{GH}}). The data controller is Alessandro Saviotti (parent of Pietro Saviotti, who develops the app).</p><p>For questions or requests about your data: {{MAIL}}. If you use “Report a problem” in the settings, your email app opens with a message that contains the app version and the phone type: it is sent only if you send it.</p>"],
@@ -53,7 +53,7 @@ export const es = {
   code: "es", name: "Español",
   back: "← Volver a Rome Stop", title: "Política de privacidad", docTitle: "Privacidad — Rome Stop",
   desc: "Política de privacidad de Rome Stop: qué datos usa la app y por qué.",
-  updated: "Última actualización: 22 de diciembre de 2026. Borrador pendiente de revisión.",
+  updated: "Última actualización: 22 de diciembre de 2026.",
   brief: "<strong>En breve:</strong> Rome Stop es gratuita, no muestra publicidad, no pide cuenta y no usa herramientas de análisis. Tu información se queda en tu teléfono. Cuando pides rutas, horarios o paradas, parte de la información (por ejemplo la ubicación que indicas) va a los servicios públicos que nos proporcionan los datos, como se explica abajo.",
   s: [
     ["1. Responsable del tratamiento", "<p>Rome Stop es una app gratuita y de código abierto (licencia MIT, código en {{GH}}). El responsable del tratamiento es Alessandro Saviotti (progenitor de Pietro Saviotti, que desarrolla la app).</p><p>Para preguntas o solicitudes sobre tus datos: {{MAIL}}. Si usas «Informar de un problema» en los ajustes, se abre tu app de correo con un mensaje que contiene la versión de la app y el tipo de teléfono: solo se envía si lo envías tú.</p>"],
@@ -77,7 +77,7 @@ export const fr = {
   code: "fr", name: "Français",
   back: "← Retour à Rome Stop", title: "Politique de confidentialité", docTitle: "Confidentialité — Rome Stop",
   desc: "Politique de confidentialité d’Rome Stop : quelles données l’appli utilise et pourquoi.",
-  updated: "Dernière mise à jour : 22 décembre 2026. Brouillon en attente de relecture.",
+  updated: "Dernière mise à jour : 22 décembre 2026.",
   brief: "<strong>En bref :</strong> Rome Stop est gratuite, n’affiche aucune publicité, ne demande aucun compte et n’utilise aucun outil d’analyse. Tes informations restent sur ton téléphone. Quand tu demandes des itinéraires, des horaires ou des arrêts, certaines informations (par exemple la position que tu indiques) vont aux services publics qui nous fournissent les données, comme expliqué ci-dessous.",
   s: [
     ["1. Responsable du traitement", "<p>Rome Stop est une appli gratuite et open source (licence MIT, code sur {{GH}}). Le responsable du traitement est Alessandro Saviotti (parent de Pietro Saviotti, qui développe l’appli).</p><p>Pour toute question ou demande sur tes données : {{MAIL}}. Si tu utilises « Signaler un problème » dans les réglages, ton appli de messagerie s’ouvre avec un message qui contient la version de l’appli et le type de téléphone : il n’est envoyé que si tu l’envoies.</p>"],

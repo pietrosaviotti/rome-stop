@@ -2,6 +2,43 @@
   publish = "."
   functions = "netlify/functions"
 
+# Gli attrezzi di sviluppo stanno nel repository ma il sito non li serve.
+[[redirects]]
+  from = "/data/cotral_stops.txt"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/push/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/strumenti/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404"
+  status = 404
+  force = true
+
 # Il sito chiama /api/departures: qui viene girato alla funzione che tiene la chiave sul server.
 [[redirects]]
   from = "/api/*"

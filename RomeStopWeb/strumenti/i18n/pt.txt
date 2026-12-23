@@ -608,3 +608,13 @@
 607|. Mapa:
 608|O cartão Privacidade nas Definições segue agora o idioma escolhido.
 609|O botão «Adicionar ao ecrã principal» do site antigo abre apenas a página que explica como adicionar a app.
+610|Vibração
+611|Um pequeno toque quando usa os controlos.
+612|Vibrar ao tocar
+613|Notificações neste telefone
+614|Volte aqui e ative as notificações.
+615|Adicionar ao widget
+616|Vibração ao tocar, com um interruptor nas Definições (no Android).
+617|As notificações ligam-se e desligam-se com um interruptor.
+618|Na app Android pode colocar uma paragem num widget do ecrã principal.
+619|Novo logótipo e mapa mais claro no modo escuro.

@@ -609,3 +609,13 @@
 607|. Map:
 608|The Privacy card in Settings now follows your chosen language.
 609|The “Add to Home Screen” button on the old site now opens only the page explaining how to add the app.
+610|Vibration
+611|A small tap when you touch the controls.
+612|Vibrate on touch
+613|Notifications on this phone
+614|Come back here and turn notifications on.
+615|Add to widget
+616|Vibration on touch, with a switch in Settings (on Android).
+617|Notifications are turned on and off with a switch.
+618|In the Android app you can put a stop in a home screen widget.
+619|New logo and a lighter map in dark mode.

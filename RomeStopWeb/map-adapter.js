@@ -25,6 +25,44 @@
   const Z = 1;
   let counter = 0;
 
+  /* Tema scuro: si ridipinge la base (sfondo, acqua, strade, nomi). Fermate, linee e mezzi restano dei loro colori. */
+  function darkPaint(layer) {
+    const id = layer.id;
+    if (layer.type === "background") return { "background-color": "#2b3449" };
+    if (layer.source !== "openmaptiles" && layer.source !== "ne2_shaded") return null;
+    if (layer.type === "symbol") return { "text-color": "#d3dbea", "text-halo-color": "#1d2436" };
+    if (layer.type === "raster") return { "raster-brightness-max": 0.35 };
+    if (layer.type === "fill") {
+      if (/water/.test(id)) return { "fill-color": "#1b2c4a" };
+      if (/park|wood/.test(id)) return { "fill-color": "#2c4340" };
+      if (id === "building") return { "fill-color": "#374158", "fill-outline-color": "#414c65" };
+      return { "fill-color": "#303a50" };
+    }
+    if (layer.type === "line") {
+      if (/waterway/.test(id)) return { "line-color": "#1b2c4a" };
+      if (/railway|boundary/.test(id)) return { "line-color": /dashline/.test(id) ? "#2b3449" : "#626f8b" };
+      if (/casing/.test(id)) return { "line-color": "#222a3c" };
+      if (/motorway/.test(id)) return { "line-color": "#6a7b9d" };
+      if (/path|minor|pier|taxiway/.test(id)) return { "line-color": "#46526c" };
+      return { "line-color": "#566481" };
+    }
+    return null;
+  }
+
+  function paintBase(map) {
+    if (!map._styleOk) return;
+    const ml_ = map._ml;
+    ml_.getStyle().layers.forEach((layer) => {
+      const paint = darkPaint(layer);
+      if (!paint) return;
+      Object.keys(paint).forEach((name) => {
+        const key = layer.id + " " + name;
+        if (!(key in map._lightPaint)) map._lightPaint[key] = ml_.getPaintProperty(layer.id, name);
+        ml_.setPaintProperty(layer.id, name, map._dark ? paint[name] : map._lightPaint[key]);
+      });
+    });
+  }
+
   const toLngLat = (point) => (Array.isArray(point) ? [point[1], point[0]] : [point.lng !== undefined ? point.lng : point.lon, point.lat]);
 
   class Bounds {
@@ -334,6 +372,8 @@
       };
       this._ml.on("style.load", () => {
         this._styleOk = true;
+        this._lightPaint = {};
+        if (this._dark) paintBase(this);
         const queue = this._styleQueue.splice(0);
         queue.forEach((fn) => fn());
       });
@@ -417,6 +457,12 @@
       if (zoom !== undefined && zoom !== null) target.zoom = zoom - Z;
       if (options && options.animate) this._ml.easeTo(Object.assign(target, { duration: 450 }));
       else this._ml.jumpTo(target);
+      return this;
+    }
+    setDark(dark) {
+      if (Boolean(this._dark) === dark) return this;
+      this._dark = dark;
+      paintBase(this);
       return this;
     }
     setZoom(zoom) { this._ml.setZoom(zoom - Z); return this; }

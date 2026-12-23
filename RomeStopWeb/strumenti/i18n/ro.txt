@@ -608,3 +608,13 @@
 607|. Hartă:
 608|Cardul Confidențialitate din Setări urmează acum limba aleasă.
 609|Butonul „Adaugă pe ecranul principal” de pe site-ul vechi deschide doar pagina care explică cum adaugi aplicația.
+610|Vibrație
+611|O mică vibrație când atingi comenzile.
+612|Vibrație la atingere
+613|Notificări pe acest telefon
+614|Revino aici și activează notificările.
+615|Adaugă în widget
+616|Vibrație la atingere, cu un comutator în Setări (pe Android).
+617|Notificările se pornesc și se opresc cu un comutator.
+618|În aplicația Android poți pune o stație într-un widget pe ecranul principal.
+619|Siglă nouă și hartă mai deschisă în modul întunecat.

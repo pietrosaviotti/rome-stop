@@ -608,3 +608,13 @@
 607|. Mapa:
 608|La ficha de Privacidad en Ajustes ahora sigue el idioma elegido.
 609|El botón «Añadir a pantalla de inicio» del sitio antiguo abre solo la página que explica cómo añadir la app.
+610|Vibración
+611|Un pequeño toque al usar los controles.
+612|Vibrar al tocar
+613|Notificaciones en este teléfono
+614|Vuelve aquí y activa las notificaciones.
+615|Añadir al widget
+616|Vibración al tocar, con un interruptor en Ajustes (en Android).
+617|Las notificaciones se activan y desactivan con un interruptor.
+618|En la app de Android puedes poner una parada en un widget de la pantalla de inicio.
+619|Nuevo logotipo y mapa más claro en modo oscuro.

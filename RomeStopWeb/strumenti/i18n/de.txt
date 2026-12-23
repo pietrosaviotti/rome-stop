@@ -608,3 +608,13 @@
 607|. Karte:
 608|Die Datenschutz-Karte in den Einstellungen folgt jetzt der gewählten Sprache.
 609|Die Schaltfläche „Zum Startbildschirm“ der alten Seite öffnet nur noch die Anleitung zum Hinzufügen der App.
+610|Vibration
+611|Ein kurzes Tippen, wenn du Bedienelemente berührst.
+612|Bei Berührung vibrieren
+613|Mitteilungen auf diesem Telefon
+614|Komm hierher zurück und schalte die Mitteilungen ein.
+615|Zum Widget
+616|Vibration bei Berührung, mit Schalter in den Einstellungen (auf Android).
+617|Mitteilungen werden mit einem Schalter ein- und ausgeschaltet.
+618|In der Android-App kannst du eine Haltestelle in ein Startbildschirm-Widget legen.
+619|Neues Logo und hellere Karte im dunklen Design.

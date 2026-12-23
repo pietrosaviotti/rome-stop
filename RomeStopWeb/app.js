@@ -41,10 +41,19 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.22-7";
+const APP_VERSION = "2026.12.23-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.23-1",
+    items: [
+      "Vibrazione al tocco, con un interruttore nelle Impostazioni (su Android).",
+      "Le notifiche si accendono e si spengono con un interruttore.",
+      "Nell’app Android puoi mettere una fermata in un widget sulla schermata Home.",
+      "Nuovo logo e mappa più chiara con il tema scuro.",
+    ],
+  },
   {
     version: "2026.12.22-7",
     items: ["Il tasto «Aggiungi alla schermata Home» del vecchio sito apre solo la pagina che spiega come aggiungere l’app."],
@@ -1112,7 +1121,7 @@ const state = {
   byId: new Map(),
   favorites: readStorage(STORAGE.favorites, {}),
   settings: Object.assign(
-    { windowMinutes: 60, refreshSeconds: 30, theme: "auto", locationAllowed: false },
+    { windowMinutes: 60, refreshSeconds: 30, theme: "auto", locationAllowed: false, haptics: true },
     readStorage(STORAGE.settings, {}),
   ),
   position: null,
@@ -1193,15 +1202,10 @@ let meMarker = null;
 const grid = new Map(); // indice a celle: con 21.000 fermate scorrerle tutte a ogni spostamento e' troppo
 const CELL = 0.01;
 
-// Le tessere restano quelle libere di OpenStreetMap; il tema cambia solo come vengono rese,
-// smorzate sul chiaro e scurite sullo scuro, cosi' i pallini colorati delle fermate risaltano.
 // Mappa calma: colori spenti, cosi' fermate, linee e percorsi sono le cose che si vedono.
-const LIGHT_TILES = "none";
-const DARK_TILES = "invert(1) hue-rotate(188deg) saturate(0.55) brightness(0.8) contrast(0.92)";
-
+// Sul tema scuro la base si ridipinge in map-adapter.js.
 function applyTiles() {
-  const canvas = map && map._ml ? map._ml.getCanvas() : null;
-  if (canvas) canvas.style.filter = darkNow() ? DARK_TILES : LIGHT_TILES;
+  if (map) map.setDark(darkNow());
 }
 
 function cellKey(lat, lon) {
@@ -1526,10 +1530,67 @@ function toast(message) {
   const box = $("#toast");
   box.textContent = message;
   box.hidden = false;
+  if (/^(Non|Notifiche non|L’iscrizione|Il servizio)/.test(message)) haptic("error");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     box.hidden = true;
   }, 4200);
+}
+
+/* ------------------------------------------------------------------ *
+ * Vibrazione: un colpetto su ogni comando, piu' marcato quando qualcosa riesce o non va.
+ * Funziona su Android (anche nell'app del Play Store); iPhone non la permette alle app web.
+ * ------------------------------------------------------------------ */
+
+const HAPTIC = { tick: 6, tap: 12, toggle: 20, snap: 9, hold: 28, success: [14, 60, 22], error: [35, 55, 35] };
+const HAPTIC_TARGETS = 'button, a[href], summary, label, input[type="checkbox"], [role="button"], [role="switch"], [role="tab"], [data-step], .wheel-item, .stop-pin';
+let lastHaptic = 0;
+
+const canVibrate = () => typeof navigator.vibrate === "function";
+
+function haptic(kind) {
+  if (state.settings.haptics === false || !canVibrate()) return;
+  const strong = kind === "success" || kind === "error";
+  // Due colpi ravvicinati si sentono come un ronzio: vince il primo, salvo gli esiti.
+  if (!strong && performance.now() - lastHaptic < 60) return;
+  lastHaptic = performance.now();
+  try {
+    navigator.vibrate(HAPTIC[kind] || HAPTIC.tap);
+  } catch (error) {
+    // Vibrazione negata dal telefono: l'app funziona lo stesso.
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const el = event.target.closest && event.target.closest(HAPTIC_TARGETS);
+  if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+  haptic(el.matches('[role="switch"], [aria-pressed], input[type="checkbox"]') ? "toggle" : "tap");
+}, true);
+
+/* ------------------------------------------------------------------ *
+ * Widget: solo dentro l'app Android si puo' mettere una fermata sulla schermata Home del telefono.
+ * ------------------------------------------------------------------ */
+
+const APP_FLAG = "roma-mobility-web/android-app";
+if (document.referrer.startsWith("android-app://app.romestop")) writeStorage(APP_FLAG, true);
+
+function widgetStopIds(stop) {
+  if (stop.feed === TRAIN_FEED) return [stop.stopId];
+  if (stop.feed === FERRO_FEED) return ["it-Lazio-Cotral-Ferrovie_" + stop.stopId];
+  if (isCotral(stop) || stop.noService) return []; // i bus COTRAL non hanno orari su Transitous
+  const targets = stop.mode === "MetroStation" && stop.children?.length ? stop.children : [stop];
+  return targets.map((target) => "it-Lazio-Rome_" + target.stopId).slice(0, 6);
+}
+
+function renderWidgetButton(stop) {
+  $("#stop-widget").hidden = !(readStorage(APP_FLAG, false) && widgetStopIds(stop).length);
+}
+
+function addToWidget() {
+  const stop = state.openStop;
+  if (!stop) return;
+  const query = new URLSearchParams({ ids: widgetStopIds(stop).join(","), name: stop.name, lang: I18N.lang });
+  window.location.href = "intent://fermata?" + query.toString() + "#Intent;scheme=romestopwidget;package=app.romestop;end";
 }
 
 /* ------------------------------------------------------------------ *
@@ -1919,6 +1980,7 @@ function openStop(stop, options = {}) {
   $("#sheet-directions").hidden = true;
   $("#sheet-directions").innerHTML = "";
   setFavoriteButton(isFavorite(stop));
+  renderWidgetButton(stop);
   // La scheda copre la meta' bassa della mappa: la fermata si porta nella parte alta, ancora visibile.
   if (options.center) centerAbove(stop.lat, stop.lon, 17);
   else revealStop(stop);
@@ -2088,6 +2150,7 @@ function wireSheetDrag() {
     let target = Math.min(max, Math.max(min, projected));
     // Molto vicino al massimo: va al massimo. Altrimenti resta dove l'ha lasciata l'utente.
     if (target > max - Math.max(40, (max - min) * 0.1)) target = max;
+    if (target === max && d.v0 < max - 1) haptic("snap");
     sheetSpring(target, velocity, null, Math.abs(velocity) > 600 ? 0.86 : 1, 0.34);
   };
 
@@ -2619,6 +2682,7 @@ function commitWheel() {
   if (total !== state.settings.windowMinutes) {
     state.settings.windowMinutes = total;
     saveSettings();
+    haptic("tick");
   }
 }
 
@@ -5236,10 +5300,14 @@ function renderAlertsCard() {
     : needsHome
       ? "Per riceverle, apri Rome Stop dall’icona sulla schermata Home."
       : supported ? "Spente." : "Questo browser non le supporta.";
-  $("#push-on").hidden = settings.on;
-  $("#push-on").disabled = !supported || needsHome;
+  $("#push-switch").setAttribute("aria-checked", String(Boolean(settings.on)));
+  $("#push-switch").disabled = !settings.on && (!supported || needsHome);
   $("#alerts-test").hidden = !settings.on;
-  $("#push-off").hidden = !settings.on;
+}
+
+function renderHapticsCard() {
+  $("#card-haptics").hidden = !canVibrate();
+  $("#haptics-switch").setAttribute("aria-checked", String(state.settings.haptics !== false));
 }
 
 /* ---------------- collegamenti ---------------- */
@@ -5304,11 +5372,26 @@ function wireLive() {
     focusStep();
   });
 
-  $("#push-on").addEventListener("click", async () => {
-    const button = $("#push-on");
+  $("#haptics-switch").addEventListener("click", () => {
+    state.settings.haptics = state.settings.haptics === false;
+    saveSettings();
+    renderHapticsCard();
+    haptic("success");
+  });
+  $("#stop-widget").addEventListener("click", addToWidget);
+  renderHapticsCard();
+
+  $("#push-switch").addEventListener("click", async () => {
+    const button = $("#push-switch");
     button.disabled = true;
     try {
+      if (readAlertSettings().on) {
+        await disablePush();
+        toast("Notifiche spente.");
+        return;
+      }
       await enablePush();
+      haptic("success");
       toast("Notifiche attive: durante i viaggi ti avviso anche a schermo spento.");
     } catch (error) {
       toast(/permesso/.test(error.message)
@@ -5318,11 +5401,6 @@ function wireLive() {
       button.disabled = false;
       renderAlertsCard();
     }
-  });
-  $("#push-off").addEventListener("click", async () => {
-    await disablePush();
-    renderAlertsCard();
-    toast("Notifiche spente.");
   });
   $("#alerts-test").addEventListener("click", async () => {
     const button = $("#alerts-test");
@@ -5941,6 +6019,7 @@ function wirePoint() {
   // Pressione lunga (su iPhone Leaflet la trasforma in "contextmenu"), clic destro sul computer.
   map.on("contextmenu", (event) => {
     if (point.picking || nav.shown || live.on || fleet.on) return;
+    haptic("hold");
     openPointCard(event.latlng.lat, event.latlng.lng);
   });
   // Un tocco altrove sulla mappa chiude la scheda.
