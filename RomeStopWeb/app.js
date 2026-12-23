@@ -41,10 +41,14 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.23-1";
+const APP_VERSION = "2026.12.23-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.23-2",
+    items: ["Nuovo indirizzo email di contatto."],
+  },
   {
     version: "2026.12.23-1",
     items: [
@@ -6397,7 +6401,7 @@ function wireReportProblem() {
   const link = $("#report-problem");
   if (!link) return;
   const body = "Cosa non funziona?\n\n\n---\nVersione: " + APP_VERSION + "\nTelefono: " + navigator.userAgent;
-  link.href = "mailto:saviottipietr" + "o@gmail.com?subject=" + encodeURIComponent("Rome Stop: segnalazione") + "&body=" + encodeURIComponent(body);
+  link.href = "mailto:saviottistudi" + "os@gmail.com?subject=" + encodeURIComponent("Rome Stop: segnalazione") + "&body=" + encodeURIComponent(body);
 }
 
 /* ------------------------------------------------------------------ *

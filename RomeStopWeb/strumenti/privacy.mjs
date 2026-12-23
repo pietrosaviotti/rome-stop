@@ -10,7 +10,7 @@ import * as three from "./privacy-testi-3.mjs";
 const order = ["it", "en", "es", "fr", "de", "pt", "ro", "ru", "zh", "ja", "hi"];
 const all = { ...one, ...two, ...three };
 const GH = '<a href="https://github.com/pietrosaviotti/rome-stop">GitHub</a>';
-const MAIL = '<a href="mailto:saviottipietro@gmail.com">saviottipietro@gmail.com</a>';
+const MAIL = '<a href="mailto:saviottistudios@gmail.com">saviottistudios@gmail.com</a>';
 const GARANTE = '<a href="https://www.garanteprivacy.it">garanteprivacy.it</a>';
 const fill = (html) => html.split("{{GH}}").join(GH).split("{{MAIL}}").join(MAIL).split("{{GARANTE}}").join(GARANTE);
 

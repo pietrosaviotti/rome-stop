@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "app.romestop",
       "sha256_cert_fingerprints": [
-        "D4:23:A0:D5:CB:FA:8E:8A:B3:BD:5F:0D:70:B0:F4:65:90:37:C4:AE:D0:63:7D:51:55:A5:64:01:9C:2C:C1:DF"
+        "D4:23:A0:D5:CB:FA:8E:8A:B3:BD:5F:0D:70:B0:F4:65:90:37:C4:AE:D0:63:7D:51:55:A5:64:01:9C:2C:C1:DF",
+        "0B:11:82:DF:A3:58:71:C9:98:49:9F:7F:02:35:67:E1:A4:BA:47:75:E0:4B:89:71:27:3F:BE:5C:F8:4A:27:57"
       ]
     }
   }

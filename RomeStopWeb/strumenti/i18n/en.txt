@@ -619,3 +619,4 @@
 617|Notifications are turned on and off with a switch.
 618|In the Android app you can put a stop in a home screen widget.
 619|New logo and a lighter map in dark mode.
+620|New contact email address.

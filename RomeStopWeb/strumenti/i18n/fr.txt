@@ -618,3 +618,4 @@
 617|Les notifications s’activent et se désactivent avec un interrupteur.
 618|Dans l’appli Android, vous pouvez placer un arrêt dans un widget d’écran d’accueil.
 619|Nouveau logo et carte plus claire en mode sombre.
+620|Nouvelle adresse e-mail de contact.

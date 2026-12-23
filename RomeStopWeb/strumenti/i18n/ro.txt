@@ -618,3 +618,4 @@
 617|Notificările se pornesc și se opresc cu un comutator.
 618|În aplicația Android poți pune o stație într-un widget pe ecranul principal.
 619|Siglă nouă și hartă mai deschisă în modul întunecat.
+620|Adresă de e-mail de contact nouă.

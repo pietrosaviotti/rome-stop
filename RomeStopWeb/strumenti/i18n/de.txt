@@ -618,3 +618,4 @@
 617|Mitteilungen werden mit einem Schalter ein- und ausgeschaltet.
 618|In der Android-App kannst du eine Haltestelle in ein Startbildschirm-Widget legen.
 619|Neues Logo und hellere Karte im dunklen Design.
+620|Neue Kontakt-E-Mail-Adresse.
