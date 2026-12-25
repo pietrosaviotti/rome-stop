@@ -639,5 +639,4 @@
 638|The microphone stops by itself, restarts every time and vibrates when it is listening (on Android).
 639|Tap the microphone again to speak.
 640|One moment…
-641|A new fix for the microphone on iPhone.
-642|I didn’t hear anything. If it happens again, use the microphone on the keyboard.
+641|On Apple devices the microphone in the search bars has been removed: use the one on the keyboard.

@@ -639,5 +639,4 @@
 638|El micrófono se detiene solo, vuelve a funcionar siempre y vibra cuando te escucha (en Android).
 639|Toca otra vez el micrófono para hablar.
 640|Un momento…
-641|Nueva corrección para el micrófono en iPhone.
-642|No he oído nada. Si vuelve a pasar, usa el micrófono del teclado.
+641|En los dispositivos Apple se ha quitado el micrófono de las barras de búsqueda: usa el del teclado.

@@ -639,5 +639,4 @@
 638|Das Mikrofon stoppt von selbst, startet jedes Mal wieder und vibriert, wenn es zuhört (auf Android).
 639|Tippe noch einmal auf das Mikrofon, um zu sprechen.
 640|Einen Moment…
-641|Neue Korrektur für das Mikrofon auf dem iPhone.
-642|Ich habe nichts gehört. Falls das wieder passiert, nutze das Mikrofon der Tastatur.
+641|Auf Apple-Geräten gibt es das Mikrofon in den Suchleisten nicht mehr: nutze das der Tastatur.

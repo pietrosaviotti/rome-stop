@@ -639,5 +639,4 @@
 638|Microfonul se oprește singur, repornește de fiecare dată și vibrează când te ascultă (pe Android).
 639|Atinge din nou microfonul ca să vorbești.
 640|Un moment…
-641|O nouă corecție pentru microfon pe iPhone.
-642|Nu am auzit nimic. Dacă se repetă, folosește microfonul de pe tastatură.
+641|Pe dispozitivele Apple, microfonul din barele de căutare a fost eliminat: folosește-l pe cel de pe tastatură.
