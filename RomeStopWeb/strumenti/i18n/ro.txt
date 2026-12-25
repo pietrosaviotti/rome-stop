@@ -628,3 +628,11 @@
 627|Vibrație mai puternică.
 628|Notificări active.
 629|Test trimis.
+630|Caută cu vocea
+631|Oprește microfonul
+632|Te ascult…
+633|Nu pot folosi microfonul: permite-l din setările telefonului.
+634|Nu am auzit nimic. Încearcă din nou.
+635|Nu pot asculta acum. Poți scrie.
+636|Vorbește în loc să scrii: atinge microfonul din barele de căutare.
+637|Mult mai multe locuri, magazine și localuri în căutare.

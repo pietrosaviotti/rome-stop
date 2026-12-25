@@ -41,10 +41,17 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.24-1";
+const APP_VERSION = "2026.12.25-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.25-1",
+    items: [
+      "Parla invece di scrivere: tocca il microfono nelle barre di ricerca.",
+      "Molti più luoghi, negozi e locali nella ricerca.",
+    ],
+  },
   {
     version: "2026.12.24-1",
     items: [
@@ -4809,7 +4816,92 @@ function setTimeMode(mode) {
   }
 }
 
+/* ---------------- dettato nelle barre di ricerca ---------------- */
+
+// Il riconoscimento della voce e' quello del telefono o del browser (su Chrome lo fa Google, su iPhone Apple):
+// l'app riceve solo il testo. Dove non esiste, il microfono non compare.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>';
+let listening = null;
+
+function stopListening() {
+  if (listening) listening.abort();
+}
+
+function startListening(input, button) {
+  const recognition = new Recognition();
+  const before = input.placeholder;
+  const spoken = () => {
+    button.classList.remove("is-listening");
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", "Cerca con la voce");
+    input.placeholder = before;
+    if (listening === recognition) listening = null;
+  };
+  recognition.lang = I18N.locale;
+  recognition.interimResults = true;
+  recognition.onresult = (event) => {
+    // Intanto la schermata e' stata chiusa: quello che si sente non interessa piu'.
+    if (!input.offsetParent) {
+      recognition.abort();
+      return;
+    }
+    // Chrome e Safari a volte chiudono la frase con un punto, che nella ricerca disturba.
+    input.value = Array.from(event.results).map((result) => result[0].transcript).join("").trim().replace(/[.。।]+$/, "");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  recognition.onerror = (event) => {
+    if (event.error === "aborted") return;
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") toast("Non posso usare il microfono: consentilo nelle impostazioni del telefono.");
+    else if (event.error === "no-speech") toast("Non ho sentito niente. Riprova.");
+    else toast("Non riesco ad ascoltare adesso. Puoi scrivere.");
+  };
+  recognition.onend = spoken;
+  try {
+    recognition.start();
+  } catch (error) {
+    toast("Non riesco ad ascoltare adesso. Puoi scrivere.");
+    return;
+  }
+  listening = recognition;
+  input.blur();
+  input.value = "";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.placeholder = "Ti ascolto…";
+  button.classList.add("is-listening");
+  button.setAttribute("aria-pressed", "true");
+  button.setAttribute("aria-label", "Ferma il microfono");
+}
+
+function wireVoiceSearch() {
+  if (!Recognition) return;
+  ["#search", "#nav-search-input", "#alerts-search"].forEach((selector) => {
+    const input = $(selector);
+    const field = input.closest(".search");
+    // Il tasto sta fuori dalla <label>, che puo' contenere solo il suo campo.
+    const wrap = document.createElement("div");
+    wrap.className = "search-wrap";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mic";
+    button.innerHTML = MIC_ICON;
+    button.setAttribute("aria-label", "Cerca con la voce");
+    button.setAttribute("aria-pressed", "false");
+    field.replaceWith(wrap);
+    wrap.append(field, button);
+    button.addEventListener("click", () => {
+      const again = button.classList.contains("is-listening");
+      stopListening();
+      if (!again) startListening(input, button);
+    });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopListening();
+  });
+}
+
 function wireNavigation() {
+  wireVoiceSearch();
   // La barra sulla mappa riparte sempre da una ricerca vuota; l'ultimo percorso resta fra i recenti.
   $("#nav-open").addEventListener("click", () => startSearch("to", null));
   $("#nav-search-input").addEventListener("input", onSearchInput);
@@ -6254,11 +6346,11 @@ function wirePoint() {
 }
 
 /* ------------------------------------------------------------------ *
- * Luoghi di Roma e dintorni, dal file OpenStreetMap preparato con strumenti/luoghi.py:
- * 75.000 negozi, locali, scuole, monumenti, parchi, quartieri e le vie dei comuni intorno
+ * Luoghi di Roma e dintorni, da OpenStreetMap (strumenti/luoghi.py) e Overture Maps (strumenti/luoghi-overture.mjs):
+ * 215.000 negozi, locali, scuole, monumenti, parchi, quartieri e le vie dei comuni intorno
  * (quelle di Roma arrivano dai civici ANNCSU). data/luoghi/luoghi-<xy>.json contiene i luoghi con una
  * parola che comincia per "xy": per una ricerca si scarica un solo file piccolo, poi resta in copia.
- * Righe: [nome, tipo in italiano, lat*1e5, lon*1e5, indirizzo, comune]. (c) OpenStreetMap, ODbL.
+ * Righe: [nome, tipo in italiano, lat*1e5, lon*1e5, indirizzo, comune]. (c) OpenStreetMap (ODbL); Overture Maps.
  * ------------------------------------------------------------------ */
 
 const LUOGHI_URL = "data/luoghi/";
@@ -6281,11 +6373,11 @@ function loadLuoghi(key) {
   if (!luoghiFiles.has(key)) {
     luoghiFiles.set(key, fetch(LUOGHI_URL + "luoghi-" + key + ".json")
       .then((response) => (response.ok ? response.json() : []))
-      .then((rows) => rows.map(([name, cat, lat, lon, address, town]) => ({
+      .then((rows) => rows.map(([name, cat, lat, lon, address, town, alias]) => ({
         name, cat, address, town, lat: lat / 1e5, lon: lon / 1e5,
         n: normalizeText(name),
         // Si cerca anche per tipo ("farmacia") e per comune ("tivoli villa d este").
-        h: normalizeText(name + " " + (cat === "via" ? "" : cat) + " " + (town || "")),
+        h: normalizeText(name + " " + (alias || "") + " " + (cat === "via" ? "" : cat) + " " + (town || "")),
       })))
       .catch((error) => {
         luoghiFiles.delete(key);
@@ -6317,9 +6409,14 @@ async function searchLuoghi(text) {
 
 function scoreLuoghi(rows, words, phrase, near, found) {
   rows.forEach((row) => {
-    if (!matchesWords(row.h, words)) return;
     const nameWords = row.n.split(" ");
     let score = 0;
+    if (!matchesWords(row.h, words)) {
+      // "poste piazza bologna": parte nel nome e il resto nell'indirizzo. Vale meno di una corrispondenza piena.
+      if (!row.address || words.length < 2 || !words.some((word) => !LUOGHI_STOP.has(word) && nameWords.some((candidate) => candidate.startsWith(word)))) return;
+      if (!matchesWords(row.h + " " + normalizeText(row.address), words)) return;
+      score -= 2;
+    }
     if (row.n === phrase) score += 6;
     else if (row.n.startsWith(phrase)) score += 4;
     score += words.filter((word) => nameWords.includes(word)).length * 1.5;

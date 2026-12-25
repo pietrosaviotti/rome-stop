@@ -628,3 +628,11 @@
 627|Stärkere Vibration.
 628|Mitteilungen an.
 629|Test gesendet.
+630|Per Sprache suchen
+631|Mikrofon stoppen
+632|Ich höre zu…
+633|Ich kann das Mikrofon nicht nutzen: erlaube es in den Einstellungen des Telefons.
+634|Ich habe nichts gehört. Versuch es noch einmal.
+635|Ich kann gerade nicht zuhören. Du kannst tippen.
+636|Sprechen statt tippen: tippe auf das Mikrofon in den Suchleisten.
+637|Viel mehr Orte, Geschäfte und Lokale in der Suche.

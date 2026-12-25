@@ -628,3 +628,11 @@
 627|Vibração mais forte.
 628|Notificações ativas.
 629|Teste enviado.
+630|Buscar por voz
+631|Parar o microfone
+632|Estou ouvindo…
+633|Não posso usar o microfone: permita nas configurações do telefone.
+634|Não ouvi nada. Tente de novo.
+635|Não consigo ouvir agora. Você pode digitar.
+636|Fale em vez de digitar: toque no microfone nas barras de busca.
+637|Muito mais lugares, lojas e estabelecimentos na busca.

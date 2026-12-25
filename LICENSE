@@ -27,4 +27,7 @@ I dati non sono coperti da questa licenza e restano dei loro titolari, con le lo
 - data/stops.txt: GTFS di Roma Servizi per la Mobilità (ATAC e Roma TPL);
 - data/cotral_stops.txt: GTFS di COTRAL S.p.A.;
 - mappe: © OpenStreetMap contributors (ODbL);
-- orari e percorsi: Transitland e Transitous (https://transitous.org/sources/).
+- orari e percorsi: Transitland e Transitous (https://transitous.org/sources/);
+- data/civici: ANNCSU, Agenzia delle Entrate e Istat (CC BY 4.0);
+- data/luoghi: OpenStreetMap (ODbL) e Overture Maps Foundation, overturemaps.org (Meta, Microsoft e altri:
+  CDLA Permissive 2.0; Foursquare: Apache 2.0, Copyright 2024 Foursquare Labs, Inc.; AllThePlaces: CC0).

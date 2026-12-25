@@ -1959,6 +1959,29 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .search input { height: 50px; border: 0; border-radius: 16px; box-shadow: var(--shadow-card); font-size: 17px; }
 .search input:focus { outline: 2px solid var(--live); box-shadow: none; }
 
+/* Microfono dentro la barra di ricerca (c'e' solo dove il telefono sa ascoltare). */
+.search-wrap { position: relative; min-width: 0; }
+.nav-search-head .search-wrap { flex: 1; }
+.search-wrap .search input { padding-right: 50px; }
+.mic {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.mic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mic:active { transform: translateY(-50%) scale(0.94); }
+.mic:focus-visible { outline: 2px solid var(--live); }
+.mic.is-listening { background: var(--live); color: var(--surface); }
+
 .chip {
   padding: 8px 15px;
   border: 0;
