@@ -162,6 +162,18 @@
           <p id="fleet-note" class="fleet-note" aria-live="polite"></p>
         </div>
 
+        <!-- Vista linea: di che mezzo si tratta; sotto ci sono la mappa col percorso e la scheda con le fermate -->
+        <div id="line-card" class="line-card" hidden>
+          <button id="line-back" type="button" class="round-button" aria-label="Partenze">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
+          </button>
+          <span id="line-badge" class="line"></span>
+          <div class="line-card-text">
+            <h2 id="line-destination"></h2>
+            <p id="line-from"></p>
+          </div>
+        </div>
+
         <!-- Percorso scelto: foglio sopra la mappa, la mappa resta usabile -->
         <section id="route-sheet" class="route-sheet" aria-labelledby="route-title" hidden>
           <div class="route-grab" role="separator" aria-label="Alza o abbassa la scheda"></div>
@@ -575,8 +587,7 @@
             </button>
             <p id="stop-watch-recap" class="stop-watch-recap" hidden></p>
             <div id="stop-watch-panel" class="stop-watch-panel" hidden>
-              <p class="card-sub">Scegli quando vuoi essere avvisato: ti mando una notifica prima che passi un mezzo da questa fermata, anche con l’app chiusa.</p>
-              <p class="card-note watch-example">Esempio: linea 64, 5 min, Lun-Ven, dalle 07:00 alle 09:00 → ogni mattina feriale ti avviso 5 minuti prima del 64.</p>
+              <p class="card-sub">Ti avviso prima che passi un mezzo da questa fermata, nei giorni e negli orari che scegli.</p>
               <div class="watch-row"><span class="watch-label">Quali linee</span><div id="watch-lines" class="options"></div></div>
               <div class="watch-row"><span class="watch-label">Quanto prima</span><div id="watch-lead" class="options"></div></div>
               <div class="watch-row"><span class="watch-label">Quali giorni</span><div id="watch-days" class="options"></div></div>
@@ -585,7 +596,6 @@
                 <span class="watch-time-pair"><label class="watch-small" for="watch-from">Dalle</label><input id="watch-from" class="watch-time" type="time" value="07:00" /></span>
                 <span class="watch-time-pair"><label class="watch-small" for="watch-to">alle</label><input id="watch-to" class="watch-time" type="time" value="09:00" /></span>
               </div>
-              <p class="card-note">Ti avviso solo per i mezzi che passano in questa fascia oraria.</p>
               <div class="watch-actions">
                 <button id="watch-save" type="button" class="pill-button">Attiva gli avvisi</button>
                 <button id="watch-off" type="button" class="text-button" hidden>Disattiva</button>
@@ -618,6 +628,13 @@
               <h2 id="trip-destination"></h2>
               <p id="trip-sub"></p>
             </div>
+          </div>
+          <div id="trip-departure" class="trip-departure">
+            <div class="departure-text">
+              <p id="departure-label" class="departure-label"></p>
+              <p id="departure-note" class="departure-note"></p>
+            </div>
+            <p class="departure-count"><strong id="departure-value"></strong> <span id="departure-unit"></span></p>
           </div>
           <div id="trip-crowd" class="trip-crowd" hidden></div>
           <p id="trip-status" class="sheet-status" aria-live="polite"></p>

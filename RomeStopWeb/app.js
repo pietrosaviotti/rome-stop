@@ -41,10 +41,19 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.23-2";
+const APP_VERSION = "2026.12.24-1";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.24-1",
+    items: [
+      "Toccando una linea vedi il percorso del mezzo sulla mappa, con tutte le fermate.",
+      "Il conto alla rovescia della partenza è più chiaro.",
+      "Testi più corti: il colore dice se l’orario è in tempo reale.",
+      "Vibrazione più decisa.",
+    ],
+  },
   {
     version: "2026.12.23-2",
     items: ["Nuovo indirizzo email di contatto."],
@@ -1291,7 +1300,7 @@ function refreshMarkers() {
   markerLayer.clearLayers();
   // Con un percorso aperto sulla mappa si vede solo quello, senza i pallini di tutte le fermate;
   // nella schermata dei mezzi in tempo reale contano solo i mezzi.
-  if (nav.shown || fleet.on) return;
+  if (nav.shown || fleet.on || lineView.on) return;
   const hint = $("#map-hint");
   const far = map.getZoom() < MARKER_MIN_ZOOM;
   // Con un percorso sulla mappa l'avviso non serve.
@@ -1409,7 +1418,7 @@ function vehiclePopup(vehicle) {
 
 async function refreshVehicles() {
   if (!map || !vehicleLayer) return;
-  const show = !$("#view-map").hidden && document.visibilityState === "visible" && map.getZoom() >= VEHICLE_MIN_ZOOM && !nav.shown &&
+  const show = !$("#view-map").hidden && document.visibilityState === "visible" && map.getZoom() >= VEHICLE_MIN_ZOOM && !nav.shown && !lineView.on &&
     (!fleet.on || fleet.filter === "tutti" || fleet.filter === "cotral");
   if (!show) {
     vehicleLayer.clearLayers();
@@ -1421,6 +1430,7 @@ async function refreshVehicles() {
   } catch (error) {
     return;
   }
+  if (lineView.on) return vehicleLayer.clearLayers(); // aperta mentre si scaricavano le posizioni
   const bounds = map.getBounds().pad(0.1);
   vehicleLayer.clearLayers();
   list.filter((vehicle) => bounds.contains([vehicle.lat, vehicle.lon])).forEach((vehicle) => {
@@ -1546,7 +1556,8 @@ function toast(message) {
  * Funziona su Android (anche nell'app del Play Store); iPhone non la permette alle app web.
  * ------------------------------------------------------------------ */
 
-const HAPTIC = { tick: 6, tap: 12, toggle: 20, snap: 9, hold: 28, success: [14, 60, 22], error: [35, 55, 35] };
+// Colpi sotto i 25-30 ms su molti telefoni economici non si sentono: il motorino non fa in tempo a partire.
+const HAPTIC = { tick: 30, tap: 40, toggle: 55, snap: 35, hold: 70, success: [45, 70, 70], error: [80, 70, 80] };
 const HAPTIC_TARGETS = 'button, a[href], summary, label, input[type="checkbox"], [role="button"], [role="switch"], [role="tab"], [data-step], .wheel-item, .stop-pin';
 let lastHaptic = 0;
 
@@ -1976,6 +1987,7 @@ function openStop(stop, options = {}) {
   currentRows = [];
   tripToken += 1;
 
+  exitLineView();
   sheetShow();
   $("#panel-departures").hidden = false;
   $("#panel-trip").hidden = true;
@@ -2025,7 +2037,8 @@ const projectMomentum = (velocity, rate = 0.998) => ((velocity / 1000) * rate) /
 function sheetMetrics() {
   const body = $("#sheet-stop .sheet-body");
   const max = body.offsetHeight || Math.min(window.innerHeight * 0.93, 800);
-  const half = Math.min(Math.min(window.innerHeight * 0.64, 580), max);
+  // Nella vista linea la scheda resta piu' bassa: sopra si deve vedere il percorso.
+  const half = Math.min(Math.min(window.innerHeight * (lineView.on ? 0.48 : 0.64), 580), max);
   const min = Math.min(half, Math.max(200, window.innerHeight * 0.3));
   return { max, half, min };
 }
@@ -2090,6 +2103,7 @@ function sheetShow() {
 }
 
 function closeSheet() {
+  exitLineView();
   state.openStop = null;
   tripToken += 1;
   stopAutoRefresh();
@@ -2111,7 +2125,7 @@ function wireSheetDrag() {
   const body = sheet.querySelector(".sheet-body");
   const grab = $("#sheet-grab");
   // Maniglia, testata e titolo della corsa: da qui si trascina sempre, anche a scheda piena.
-  const chrome = (el) => Boolean(el.closest("#sheet-grab, .sheet-head, .trip-title"));
+  const chrome = (el) => Boolean(el.closest("#sheet-grab, .sheet-head, .trip-title, .trip-departure"));
   const scroller = () => body.querySelector(".panel:not([hidden]) .departures, .panel:not([hidden]) .trip-stops");
 
   const begin = (id, x, y, options) => {
@@ -2280,16 +2294,14 @@ async function refreshDepartures() {
     if (stop.noService) {
       $("#sheet-status").textContent = "Nel calendario COTRAL di oggi questa stazione non c’è. Le stazioni più vicine con i treni: " + nearestServedStations(stop) + ".";
     } else if (stop.mode === "Train") {
-      $("#sheet-status").textContent = rows.length
-        ? "Aggiornato alle " + formatClock(new Date()) + "." + (stop.feed === TRAIN_FEED ? " Orari e binari Trenitalia via Transitous." : " Orari COTRAL via Transitous, senza tempo reale per i treni.") + " Tocca un treno per le fermate."
-        : "Nessun treno nella prossima ora.";
+      $("#sheet-status").textContent = rows.length ? "Aggiornato alle " + formatClock(new Date()) : "Nessun treno nella prossima ora.";
     } else if (isCotral(stop)) {
       $("#sheet-status").textContent = rows.length
-        ? "Aggiornato alle " + formatClock(new Date()) + ". Tempo reale COTRAL da BusOne. Tocca una corsa per le fermate successive."
+        ? "Aggiornato alle " + formatClock(new Date())
         : "Nessuna corsa COTRAL entro " + timeWindowLabel(Math.max(state.settings.windowMinutes, COTRAL_WINDOW_MINUTES)) + ".";
     } else {
       $("#sheet-status").textContent = rows.length
-        ? "Aggiornato alle " + formatClock(new Date()) + ". Tocca una corsa per le fermate successive."
+        ? "Aggiornato alle " + formatClock(new Date())
         : "Nessun mezzo in arrivo entro " + timeWindowLabel(state.settings.windowMinutes) + ".";
     }
   } catch (error) {
@@ -2472,6 +2484,7 @@ function tripStopName(stopTime, feed) {
 
 async function openTrip(row) {
   const token = ++tripToken;
+  enterLineView(row);
   renderCrowdBox(row, token);
   $("#panel-departures").hidden = true;
   $("#panel-trip").hidden = false;
@@ -2531,8 +2544,21 @@ function renderTrainTrip(trip, row) {
   }
   const stops = [leg.from].concat(leg.intermediateStops || [], [leg.to]);
   const base = String(row.fromStopId).replace(/:station$/, "");
-  let origin = stops.findIndex((item) => String(item.stopId || "").replace(/:station$/, "") === base || String(item.parentId || "").replace(/:station$/, "") === base);
-  if (origin < 0) origin = 0;
+  // Certe corse passano due volte dalla stessa stazione (andata e ritorno): vale il passaggio con l'orario di partenza scelto.
+  let origin = 0;
+  let closest = Infinity;
+  stops.forEach((item, index) => {
+    if (String(item.stopId || "").replace(/:station$/, "") !== base && String(item.parentId || "").replace(/:station$/, "") !== base) return;
+    const gap = Math.abs(new Date(item.departure || item.arrival || 0) - row.date);
+    if (gap < closest) {
+      closest = gap;
+      origin = index;
+    }
+  });
+  // Alcune corse tornano anche indietro: ci si ferma alla destinazione scritta sul treno.
+  const headed = String(row.destination || "").toLowerCase();
+  const terminus = stops.findIndex((item, index) => index > origin && String(item.name || "").replace(/\s+LL$/, "").toLowerCase() === headed);
+  if (terminus > 0) stops.length = terminus + 1;
   const remaining = stops.slice(origin);
   const now = new Date();
   list.innerHTML = remaining.map((item, index) => {
@@ -2541,17 +2567,22 @@ function renderTrainTrip(trip, row) {
     const local = state.byId.get("treno:" + item.parentId) || state.byId.get("treno:" + item.stopId);
     if (index === 0) {
       return '<li class="trip-stop is-origin"><span class="trip-dot"></span><span class="trip-name">' + name +
-        "<small>Parte alle " + escapeHtml(formatClock(row.date)) + (row.track ? ", binario " + escapeHtml(row.track) : "") + "</small></span>" +
-        '<span class="trip-time">' + etaHtml(etaText(row.date, now), row) + "<small>alla partenza</small></span></li>";
+        "<small>Parte alle " + escapeHtml(formatClock(row.date)) + (row.track ? ", binario " + escapeHtml(row.track) : "") + "</small></span><span></span></li>";
     }
     const minutes = Math.max(0, Math.round((when - row.date) / 60000));
     const data = local ? ' data-open="' + escapeHtml(local.id) + '" role="button" tabindex="0"' : "";
     return '<li class="trip-stop"' + data + '><span class="trip-dot"></span><span class="trip-name">' + name + "</span>" +
       '<span class="trip-time">' + etaHtml(durationText(minutes), row) + "<small>arrivo " + escapeHtml(formatClock(when)) + "</small></span></li>";
   }).join("");
+  const geometry = leg.legGeometry;
+  showLine(
+    geometry && geometry.points ? decodePolyline(geometry.points, geometry.precision || 6) : [],
+    stops.map((item) => ({ lat: item.lat, lon: item.lon, stop: state.byId.get("treno:" + item.parentId) || state.byId.get("treno:" + item.stopId) || null })),
+    origin
+  );
   const count = remaining.length - 1;
-  $("#trip-status").textContent = (row.trainNumber ? "Treno " + row.trainNumber + ". " : "") +
-    (count ? count + (count === 1 ? " fermata" : " fermate") + " fino a " + prettyName(leg.to.name || "") + "." : "Questo treno finisce qui.");
+  $("#trip-status").textContent = (row.trainNumber ? "Treno " + row.trainNumber + " · " : "") +
+    (count ? count + (count === 1 ? " fermata" : " fermate") : "Questo treno finisce qui.");
   list.querySelectorAll("[data-open]").forEach((item) => {
     item.addEventListener("click", () => {
       const stop = state.byId.get(item.dataset.open);
@@ -2587,11 +2618,9 @@ function renderTrip(trip, row) {
       const local = localStopFor(stopTime.stop?.stop_id, row.fromFeed);
 
       if (index === 0) {
-        const leave = etaText(row.date, now);
         return (
           '<li class="trip-stop is-origin"><span class="trip-dot"></span>' +
-          '<span class="trip-name">' + name + "<small>Parti da qui alle " + escapeHtml(formatClock(row.date)) + "</small></span>" +
-          '<span class="trip-time">' + etaHtml(leave, row) + "<small>alla partenza</small></span></li>"
+          '<span class="trip-name">' + name + "<small>Parti da qui alle " + escapeHtml(formatClock(row.date)) + "</small></span><span></span></li>"
         );
       }
 
@@ -2608,13 +2637,18 @@ function renderTrip(trip, row) {
     })
     .join("");
 
+  const coordinates = (stopTime) => stopTime.stop?.geometry?.coordinates || [];
+  showLine(
+    (trip.shape?.geometry?.coordinates || []).map((point) => [point[1], point[0]]),
+    stopTimes.map((stopTime) => ({ lat: coordinates(stopTime)[1], lon: coordinates(stopTime)[0], stop: localStopFor(stopTime.stop?.stop_id, row.fromFeed) })),
+    origin
+  );
+
   const count = remaining.length - 1;
   const last = remaining[remaining.length - 1];
   const total = originSeconds !== null ? clockToSeconds(last.arrival_time || last.departure_time) - originSeconds : null;
   $("#trip-status").textContent = count
-    ? count + (count === 1 ? " fermata" : " fermate") + " fino al capolinea" +
-      (total !== null && total > 0 ? ", " + Math.round(total / 60) + " minuti di viaggio." : ".") +
-      (row.isRealtime ? " Tempi calcolati sulla posizione attuale del mezzo." : "")
+    ? count + (count === 1 ? " fermata" : " fermate") + (total !== null && total > 0 ? " · " + Math.round(total / 60) + " min" : "")
     : "Questa è l’ultima fermata della corsa.";
 
   // Toccando una fermata della lista se ne aprono le partenze.
@@ -2631,6 +2665,141 @@ function renderTrip(trip, row) {
       }
     });
   });
+}
+
+/* ------------------------------------------------------------------ *
+ * Vista linea: scheda in alto, percorso del mezzo sulla mappa, fermate nella scheda in basso
+ * ------------------------------------------------------------------ */
+
+const lineView = { on: false, row: null, layer: null, timer: null };
+
+function enterLineView(row) {
+  lineView.on = true;
+  lineView.row = row;
+  clearLine();
+  $("#view-map").classList.add("is-line");
+  $("#sheet-stop").classList.add("is-line");
+  $("#line-card").hidden = false;
+  $("#line-badge").className = "line " + lineTone(row);
+  $("#line-badge").textContent = row.line;
+  $("#line-destination").textContent = "Verso " + row.destination;
+  $("#line-from").innerHTML = "<span>Da</span> " + escapeHtml(state.openStop ? state.openStop.name : "questa fermata");
+  $("#trip-departure").className = "trip-departure " + lineTone(row);
+  renderDepartureBox();
+  window.clearInterval(lineView.timer);
+  lineView.timer = window.setInterval(renderDepartureBox, 15000);
+  showView("map");
+  // La bussola sta sotto la scheda, che cambia altezza col nome della destinazione.
+  $("#view-map").style.setProperty("--line-card-bottom", $("#line-card").offsetTop + $("#line-card").offsetHeight + "px");
+  refreshMarkers();
+  if (vehicleLayer) vehicleLayer.clearLayers();
+  sheetUi.max = sheetMetrics().max;
+  sheetSpring(sheetMetrics().half, 0);
+}
+
+function exitLineView() {
+  if (!lineView.on) return;
+  lineView.on = false;
+  window.clearInterval(lineView.timer);
+  clearLine();
+  $("#view-map").classList.remove("is-line");
+  $("#sheet-stop").classList.remove("is-line");
+  $("#line-card").hidden = true;
+  refreshMarkers();
+  refreshVehicles();
+}
+
+function clearLine() {
+  if (lineView.layer) lineView.layer.remove();
+  lineView.layer = null;
+}
+
+// Il conto alla rovescia della partenza da questa fermata: un riquadro a se', diverso dagli orari delle fermate dopo.
+function renderDepartureBox() {
+  const row = lineView.row;
+  if (!row) return;
+  const eta = etaText(row.date, new Date());
+  const now = eta.value === "ora";
+  $("#departure-label").textContent = now ? "In partenza" : "Parte tra";
+  $("#departure-note").textContent = "alle " + formatClock(row.date);
+  $("#departure-value").textContent = eta.value;
+  $("#departure-unit").textContent = eta.unit;
+  $("#trip-departure").classList.toggle("is-live", Boolean(row.isRealtime));
+}
+
+// shape: punti [lat, lon] del tracciato sulla strada; stops: tutte le fermate della corsa; origin: quella da cui parti.
+function showLine(shape, stops, origin) {
+  if (!lineView.on || !map) return;
+  clearLine();
+  const places = stops.map((item, index) => ({ ...item, index })).filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+  if (places.length < 2) return;
+  // Certi tracciati hanno pochi punti: se ne aggiunge uno ogni 25 metri, cosi' il taglio cade alla fermata.
+  const raw = shape.length > 1 ? shape : places.map((item) => [item.lat, item.lon]);
+  const path = [raw[0]];
+  for (let i = 1; i < raw.length; i++) {
+    const [aLat, aLon] = raw[i - 1];
+    const [bLat, bLon] = raw[i];
+    const steps = Math.ceil(haversineMeters({ lat: aLat, lon: aLon }, { lat: bLat, lon: bLon }) / 25);
+    for (let step = 1; step < steps; step++) path.push([aLat + ((bLat - aLat) * step) / steps, aLon + ((bLon - aLon) * step) / steps]);
+    path.push(raw[i]);
+  }
+  const start = places.find((item) => item.index >= origin) || places[0];
+
+  // Dove si taglia il tracciato. Le fermate si cercano in ordine, ognuna dopo la precedente: cosi' nelle linee
+  // che ripassano nella stessa strada non si prende il passaggio di ritorno.
+  let cut = 0;
+  let from = 0;
+  for (const place of places) {
+    let best = Infinity;
+    let at = cut;
+    for (let i = cut; i < path.length; i++) {
+      const distance = haversineMeters({ lat: path[i][0], lon: path[i][1] }, place);
+      if (distance < best) {
+        best = distance;
+        at = i;
+      } else if (best < 60 && distance > best + 150) break; // passata la fermata
+    }
+    cut = at;
+    if (place === start) from = at;
+  }
+
+  const color = getComputedStyle($("#trip-stops")).getPropertyValue("--dot").trim() || "#1b2e4f";
+  const ring = darkNow() ? BAR_DARK : "#ffffff";
+  const layer = L.layerGroup();
+  const before = path.slice(0, from + 1);
+  const ahead = path.slice(from, cut + 1); // fino all'ultima fermata della corsa
+  if (before.length > 1) L.polyline(before, { color, weight: 4, opacity: 0.32 }).addTo(layer);
+  if (ahead.length > 1) {
+    L.polyline(ahead, { color: ring, weight: 11, opacity: 1 }).addTo(layer);
+    L.polyline(ahead, { color, weight: 6, opacity: 1 }).addTo(layer);
+  }
+  // In cima la fermata di partenza, poi il capolinea, poi le prossime; sotto quelle gia' passate.
+  const rank = (item) => (item.index === origin ? 3 : item.index === stops.length - 1 ? 2 : item.index > origin ? 1 : 0);
+  [...places].sort((x, y) => rank(x) - rank(y)).forEach((item) => {
+    const passed = item.index < origin;
+    const here = item.index === origin;
+    const end = item.index === stops.length - 1;
+    const dot = L.circleMarker([item.lat, item.lon], {
+      radius: here ? 9 : end ? 7 : passed ? 3 : 4.5,
+      color: here ? ring : color,
+      weight: here ? 4 : passed ? 1.5 : 2.5,
+      fillColor: here || end ? color : ring,
+      fillOpacity: passed ? 0.7 : 1,
+    });
+    if (item.stop) dot.on("click", () => openStop(item.stop, { center: true }));
+    dot.addTo(layer);
+  });
+  layer.addTo(map);
+  lineView.layer = layer;
+  fitLine(ahead.length > 1 ? ahead : path);
+}
+
+// Il tratto che resta da fare, inquadrato nello spazio libero fra le due schede.
+function fitLine(points) {
+  const view = $("#view-map").getBoundingClientRect();
+  const top = $("#line-card").getBoundingClientRect().bottom - view.top + 18;
+  const bottom = sheetMetrics().half - (window.innerHeight - view.bottom) + 18;
+  map.fitBounds(points, { paddingTopLeft: [34, Math.max(24, top)], paddingBottomRight: [34, Math.max(24, bottom)], maxZoom: 16 });
 }
 
 /* ------------------------------------------------------------------ *
@@ -2872,12 +3041,16 @@ function wireEvents() {
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => showView(tab.dataset.view)));
   $$("[data-close]").forEach((element) => element.addEventListener("click", closeSheet));
   $("#btn-gps").addEventListener("click", () => askPosition(GPS_ZOOM));
-  $("#trip-back").addEventListener("click", () => {
+  const backToDepartures = () => {
     tripToken += 1;
+    exitLineView();
     $("#panel-trip").hidden = true;
     $("#panel-departures").hidden = false;
     renderDepartures();
-  });
+    sheetSpring(sheetMetrics().half, 0);
+  };
+  $("#trip-back").addEventListener("click", backToDepartures);
+  $("#line-back").addEventListener("click", backToDepartures);
   $("#sheet-refresh").addEventListener("click", () => {
     showSkeleton();
     refreshDepartures();
@@ -4241,7 +4414,7 @@ function groupLegsHtml(group) {
   group.best.legs.forEach((leg) => {
     if (isTransit(leg)) {
       const set = sets[k++] || [{ line: legLine(leg), leg }];
-      parts.push('<span class="leg-chip ' + legTone(leg) + '">' + ICON[legKind(leg)] + escapeHtml(set.map((item) => item.line).join(" / ")) + "</span>");
+      parts.push('<span class="leg-chip ' + legTone(leg) + '">' + ICON[legKind(leg)] + escapeHtml(set.slice(0, 3).map((item) => item.line).join(" / ") + (set.length > 3 ? " +" + (set.length - 3) : "")) + "</span>");
     } else if (leg.mode === "WALK" && leg.duration >= 60) parts.push('<span class="leg-walk" title="A piedi">' + ICON.walk + "</span>");
   });
   return '<div class="legs">' + parts.join(ICON.sep) + "</div>";
@@ -4791,6 +4964,17 @@ function lineArticle(leg) {
   return "il bus " + line;
 }
 
+// Nella guida basta il numero ("il 64", "l’87"): che sia un bus lo dicono icona ed etichetta.
+function shortLine(leg) {
+  if (legKind(leg) !== "bus") return lineArticle(leg);
+  const line = legLine(leg);
+  if (I18N.lang !== "it") return line; // nelle altre lingue l'articolo non serve
+  return (/^(8|11(?!\d)|H$)/.test(line) ? "l’" : "il ") + line;
+}
+
+// "San Giovanni (MA - MC)" -> "San Giovanni".
+const shortHeadsign = (name) => String(name).replace(/\s*\([^)]*\)/g, "").trim();
+
 /* ---------------- passi del viaggio ---------------- */
 
 function buildLiveSteps(itinerary, destName) {
@@ -4813,7 +4997,7 @@ function buildLiveSteps(itinerary, destName) {
         tone: "var(--scheduled)",
         title: (bike ? "Pedala fino a " : "Cammina fino a ") + toName,
         detail: durationLabel(Math.max(1, Math.round((leg.duration || 0) / 60))) + (leg.distance ? " · " + metersLabel(leg.distance) : "") +
-          (next && isTransit(next) ? " · poi " + lineArticle(next) : ""),
+          (next && isTransit(next) ? " · poi " + shortLine(next) : ""),
         start,
         end,
         target: { lat: leg.to.lat, lon: leg.to.lon },
@@ -4822,16 +5006,16 @@ function buildLiveSteps(itinerary, destName) {
       return;
     }
 
-    const line = lineArticle(leg);
+    const line = shortLine(leg);
     const fromName = placeLabel(leg.from, "la fermata");
     const toName = placeLabel(leg.to, "la fermata");
-    const headsign = prettyName(leg.headsign || "");
+    const headsign = shortHeadsign(prettyName(leg.headsign || ""));
     const before = steps.length ? steps[steps.length - 1].end : start;
     const k = legs.slice(0, index).filter(isTransit).length;
     const others = lineChoices(itinerary, k).filter((list) => legLine(list[0]) !== legLine(leg));
     steps.push({
       kind: "wait",
-      others: others.map((list) => ({ line: lineArticle(list[0]), start: Date.parse(list[0].startTime) })),
+      others: others.slice(0, 1).map((list) => ({ line: legLine(list[0]), start: Date.parse(list[0].startTime) })),
       icon: ICON[legKind(leg)],
       tone: legColor(leg),
       chip: legChip(leg),
@@ -4910,13 +5094,13 @@ function remainingStops(step, now) {
 
 function liveDetail(step, now) {
   if (step.kind === "wait") {
-    return step.chip + " <span>A " + escapeHtml(step.fromName) + (step.headsign ? " · direzione " + escapeHtml(step.headsign) : "") +
+    return "<span>A " + escapeHtml(step.fromName) + (step.headsign ? " · direzione " + escapeHtml(step.headsign) : "") +
       " · parte alle " + clockOf(step.end) +
       (step.others && step.others.length ? " · oppure " + escapeHtml(step.others.map((o) => o.line + " alle " + clockOf(o.start)).join(", ")) : "") + "</span>";
   }
   if (step.kind === "ride") {
     const left = remainingStops(step, now);
-    const text = left === 0 ? "Scendi adesso" : left === 1 ? "Scendi alla prossima fermata" : "Direzione " + step.headsign + " · arrivo alle " + clockOf(step.end);
+    const text = left === 0 ? "Scendi adesso" : left === 1 ? "Scendi alla prossima fermata" : step.headsign + " · arrivo alle " + clockOf(step.end);
     return step.chip + " <span>" + escapeHtml(text) + "</span>";
   }
   return escapeHtml(step.detail);
@@ -5396,7 +5580,7 @@ function wireLive() {
       }
       await enablePush();
       haptic("success");
-      toast("Notifiche attive: durante i viaggi ti avviso anche a schermo spento.");
+      toast("Notifiche attive.");
     } catch (error) {
       toast(/permesso/.test(error.message)
         ? "Notifiche non consentite: puoi attivarle in Impostazioni › Notifiche › Rome Stop."
@@ -5414,7 +5598,7 @@ function wireLive() {
       if (status === 404 || status === 410) {
         writeStorage(ALERTS_KEY, { on: false, token: "" });
         toast("L’iscrizione non è più valida: riattiva le notifiche.");
-      } else toast("Prova mandata: dovrebbe arrivare fra pochi secondi.");
+      } else toast("Prova mandata.");
     } catch (error) {
       toast("Il servizio delle notifiche non risponde adesso. Riprova fra poco.");
     } finally {
@@ -5597,7 +5781,7 @@ function fleetPopup(segment) {
   const kind = { bus: "Bus", tram: "Tram", metro: "Metro", treni: "Treno" }[segment.kind] || "Mezzo";
   return '<div class="vehicle-pop"><strong>' + escapeHtml(kind + " " + fleetLine(segment)) + "</strong>" +
     "<span>Prossima fermata: " + escapeHtml(next) + ", alle " + escapeHtml(clockOf(segment.raw.arrival)) + "</span>" +
-    "<span>" + (segment.realTime ? "Tempo reale, " + late : "Secondo l’orario, senza tempo reale") + " · posizione stimata</span></div>";
+    (segment.realTime ? '<span class="is-live">' + late + "</span>" : "") + "</div>";
 }
 
 function updateFleetNote() {
@@ -5606,7 +5790,7 @@ function updateFleetNote() {
   if (map.getZoom() < FLEET_MIN_ZOOM) note.textContent = "Avvicina la mappa per vedere i mezzi.";
   else if (fleet.loading && !fleet.segments.length) note.textContent = "Cerco i mezzi in zona…";
   else if (fleet.error && !fleet.segments.length) note.textContent = "I mezzi non arrivano adesso. Riprova fra poco.";
-  else note.textContent = "Etichetta piena: tempo reale. Chiara: secondo l’orario. COTRAL dal GPS.";
+  else note.textContent = "";
 }
 
 function startFleet() {
@@ -6805,7 +6989,7 @@ async function renderCrowdBox(row, token) {
         if (!response.ok) throw new Error("Worker " + response.status);
         row.occ = { level: Number(button.dataset.crowd), source: "users", n: 1 };
         box.innerHTML = '<p class="crowd-title">Grazie!</p><p class="crowd-note">Segnalazione anonima inviata.</p>';
-        toast("Grazie: la tua segnalazione aiuta gli altri.");
+        toast("Grazie!");
       } catch (error) {
         box.querySelectorAll("button").forEach((item) => (item.disabled = false));
         toast("Non riesco a inviare la segnalazione adesso. Riprova fra poco.");

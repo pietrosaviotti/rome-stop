@@ -69,7 +69,7 @@ ok((await call("POST", "/schedule", { token: "inventato_inventato_inv", items: [
 // Cron: parte quello gia' scaduto; quello "live" viene spostato di +4 minuti dal tempo reale.
 liveShift = 4 * 60000;
 await worker.scheduled({}, env, { waitUntil: (p) => p });
-await new Promise((r) => setTimeout(r, 50));
+await new Promise((r) => setTimeout(r, 1500));
 let queue = JSON.parse(store.get("queue"));
 ok(pushed.length === 1 && pushed[0].message.title === "Il bus 64 passa tra 3 minuti", "cron: inviato l'avviso scaduto, testo decifrato correttamente");
 ok(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]+$/.test(pushed[0].auth), "intestazione VAPID presente");
@@ -84,7 +84,7 @@ ok(del.data.removed === 2 && queue.length === 0, "DELETE /schedule/viaggio1-*: c
 await call("POST", "/schedule", { token, items: [{ id: "y", at: now, title: "Prova", body: "" }] });
 pushStatus = 410;
 await worker.scheduled({}, env, { waitUntil: (p) => p });
-await new Promise((r) => setTimeout(r, 50));
+await new Promise((r) => setTimeout(r, 1500));
 ok(!store.has("sub:" + token), "risposta 410: iscrizione rimossa");
 
 const sub2 = await call("POST", "/subscribe", { subscription });

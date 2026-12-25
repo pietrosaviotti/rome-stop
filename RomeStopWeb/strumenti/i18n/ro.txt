@@ -619,3 +619,12 @@
 618|În aplicația Android poți pune o stație într-un widget pe ecranul principal.
 619|Siglă nouă și hartă mai deschisă în modul întunecat.
 620|Adresă de e-mail de contact nouă.
+621|Pleacă în
+622|Pleacă acum
+623|Orar programat
+624|Atinge o linie ca să vezi traseul pe hartă, cu toate stațiile.
+625|Numărătoarea până la plecare este mai clară.
+626|Texte mai scurte: culoarea arată dacă ora este în timp real.
+627|Vibrație mai puternică.
+628|Notificări active.
+629|Test trimis.

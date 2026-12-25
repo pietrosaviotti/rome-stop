@@ -509,7 +509,6 @@
 508|{n} minutes
 509|{n} seconds
 510|and
-
 511|Language
 512|{n} stop
 513|{n} stops
@@ -620,3 +619,12 @@
 618|In the Android app you can put a stop in a home screen widget.
 619|New logo and a lighter map in dark mode.
 620|New contact email address.
+621|Leaves in
+622|Leaving now
+623|Scheduled time
+624|Tap a line to see the vehicle’s route on the map, with every stop.
+625|The departure countdown is clearer.
+626|Shorter texts: the colour tells you whether a time is live.
+627|Stronger vibration.
+628|Notifications on.
+629|Test sent.

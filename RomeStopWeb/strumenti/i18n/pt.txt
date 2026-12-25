@@ -619,3 +619,12 @@
 618|Na app Android pode colocar uma paragem num widget do ecrã principal.
 619|Novo logótipo e mapa mais claro no modo escuro.
 620|Novo endereço de e-mail de contacto.
+621|Parte em
+622|A partir
+623|Horário previsto
+624|Toque numa linha para ver o percurso no mapa, com todas as paragens.
+625|A contagem decrescente da partida está mais clara.
+626|Textos mais curtos: a cor indica se o horário é em tempo real.
+627|Vibração mais forte.
+628|Notificações ativas.
+629|Teste enviado.

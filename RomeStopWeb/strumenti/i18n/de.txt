@@ -619,3 +619,12 @@
 618|In der Android-App kannst du eine Haltestelle in ein Startbildschirm-Widget legen.
 619|Neues Logo und hellere Karte im dunklen Design.
 620|Neue Kontakt-E-Mail-Adresse.
+621|Abfahrt in
+622|Fährt ab
+623|Laut Fahrplan
+624|Tippe auf eine Linie, um den Fahrweg mit allen Haltestellen auf der Karte zu sehen.
+625|Der Countdown zur Abfahrt ist übersichtlicher.
+626|Kürzere Texte: Die Farbe zeigt, ob eine Zeit live ist.
+627|Stärkere Vibration.
+628|Mitteilungen an.
+629|Test gesendet.

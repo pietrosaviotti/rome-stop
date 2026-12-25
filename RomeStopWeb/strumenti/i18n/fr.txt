@@ -619,3 +619,12 @@
 618|Dans l’appli Android, vous pouvez placer un arrêt dans un widget d’écran d’accueil.
 619|Nouveau logo et carte plus claire en mode sombre.
 620|Nouvelle adresse e-mail de contact.
+621|Départ dans
+622|Départ imminent
+623|Horaire prévu
+624|Touchez une ligne pour voir son trajet sur la carte, avec tous les arrêts.
+625|Le compte à rebours du départ est plus lisible.
+626|Textes plus courts : la couleur indique si l’horaire est en temps réel.
+627|Vibration plus marquée.
+628|Notifications activées.
+629|Test envoyé.
