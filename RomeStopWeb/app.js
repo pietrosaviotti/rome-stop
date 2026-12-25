@@ -41,10 +41,14 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.25-1";
+const APP_VERSION = "2026.12.25-2";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.25-2",
+    items: ["Il microfono si ferma da solo, riparte sempre e vibra quando ti ascolta (su Android)."],
+  },
   {
     version: "2026.12.25-1",
     items: [
@@ -1564,7 +1568,7 @@ function toast(message) {
  * ------------------------------------------------------------------ */
 
 // Colpi sotto i 25-30 ms su molti telefoni economici non si sentono: il motorino non fa in tempo a partire.
-const HAPTIC = { tick: 30, tap: 40, toggle: 55, snap: 35, hold: 70, success: [45, 70, 70], error: [80, 70, 80] };
+const HAPTIC = { tick: 30, tap: 40, toggle: 55, snap: 35, hold: 70, listen: [40, 60, 40], success: [45, 70, 70], error: [80, 70, 80] };
 const HAPTIC_TARGETS = 'button, a[href], summary, label, input[type="checkbox"], [role="button"], [role="switch"], [role="tab"], [data-step], .wheel-item, .stop-pin';
 let lastHaptic = 0;
 
@@ -1572,7 +1576,7 @@ const canVibrate = () => typeof navigator.vibrate === "function";
 
 function haptic(kind) {
   if (state.settings.haptics === false || !canVibrate()) return;
-  const strong = kind === "success" || kind === "error";
+  const strong = kind === "success" || kind === "error" || kind === "listen";
   // Due colpi ravvicinati si sentono come un ronzio: vince il primo, salvo gli esiti.
   if (!strong && performance.now() - lastHaptic < 60) return;
   lastHaptic = performance.now();
@@ -4820,57 +4824,100 @@ function setTimeMode(mode) {
 
 // Il riconoscimento della voce e' quello del telefono o del browser (su Chrome lo fa Google, su iPhone Apple):
 // l'app riceve solo il testo. Dove non esiste, il microfono non compare.
+// Regola: il microfono si chiude sempre da solo (fine della frase, silenzio, Invio, tocco altrove) e la
+// schermata torna subito com'era, senza aspettare il telefono, che a volte non avvisa di aver finito.
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>';
-let listening = null;
+// Millisecondi: attesa del permesso e dell'avvio, silenzio iniziale, pausa dopo le parole, dopo la frase chiusa.
+const VOICE_WAIT = { start: 20000, silence: 8000, pause: 2000, final: 800 };
+let voice = null; // il dettato in corso: ce n'e' al massimo uno
 
 function stopListening() {
-  if (listening) listening.abort();
+  if (voice) voice.finish();
 }
 
 function startListening(input, button) {
-  const recognition = new Recognition();
+  const session = { button, input };
   const before = input.placeholder;
-  const spoken = () => {
-    button.classList.remove("is-listening");
+  let recognition = null;
+  let started = false;
+  let heard = false;
+  let timer = 0;
+  const wait = (ms, message) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => session.finish(message), ms);
+  };
+  // Chiude tutto una volta sola: prima lo schermo, poi il microfono.
+  session.finish = (message) => {
+    if (voice !== session) return;
+    voice = null;
+    clearTimeout(timer);
+    button.classList.remove("is-starting", "is-listening");
     button.setAttribute("aria-pressed", "false");
     button.setAttribute("aria-label", "Cerca con la voce");
     input.placeholder = before;
-    if (listening === recognition) listening = null;
-  };
-  recognition.lang = I18N.locale;
-  recognition.interimResults = true;
-  recognition.onresult = (event) => {
-    // Intanto la schermata e' stata chiusa: quello che si sente non interessa piu'.
-    if (!input.offsetParent) {
+    try {
       recognition.abort();
-      return;
+    } catch (error) {
+      // Gia' chiuso.
     }
-    // Chrome e Safari a volte chiudono la frase con un punto, che nella ricerca disturba.
-    input.value = Array.from(event.results).map((result) => result[0].transcript).join("").trim().replace(/[.。।]+$/, "");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (message) toast(message);
+    else if (heard) haptic("success");
   };
-  recognition.onerror = (event) => {
-    if (event.error === "aborted") return;
-    if (event.error === "not-allowed" || event.error === "service-not-allowed") toast("Non posso usare il microfono: consentilo nelle impostazioni del telefono.");
-    else if (event.error === "no-speech") toast("Non ho sentito niente. Riprova.");
-    else toast("Non riesco ad ascoltare adesso. Puoi scrivere.");
-  };
-  recognition.onend = spoken;
   try {
+    recognition = new Recognition();
+    recognition.lang = I18N.locale;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = () => {
+      if (voice !== session) return;
+      started = true;
+      button.classList.remove("is-starting");
+      button.classList.add("is-listening");
+      input.placeholder = "Ti ascolto…";
+      haptic("listen");
+      wait(VOICE_WAIT.silence, "Non ho sentito niente. Riprova.");
+    };
+    recognition.onresult = (event) => {
+      if (voice !== session) return;
+      // Intanto la schermata e' stata chiusa: quello che si sente non interessa piu'.
+      if (!input.offsetParent) return session.finish();
+      const results = Array.from(event.results);
+      const parts = results.map((result) => result[0].transcript.trim()).filter(Boolean);
+      if (!parts.length) return;
+      // Alcuni Android ripetono la frase intera in ogni pezzo ("cinema", "cinema Barberini"): vale l'ultimo.
+      const repeated = parts.length > 1 && parts[parts.length - 1].toLowerCase().startsWith(parts[0].toLowerCase());
+      // Chrome e Safari a volte chiudono la frase con un punto, che nella ricerca disturba.
+      input.value = (repeated ? parts[parts.length - 1] : parts.join(" ")).replace(/[.。।]+$/, "");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      heard = true;
+      wait(results[results.length - 1].isFinal ? VOICE_WAIT.final : VOICE_WAIT.pause);
+    };
+    recognition.onerror = (event) => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") session.finish("Non posso usare il microfono: consentilo nelle impostazioni del telefono.");
+      else if (event.error === "no-speech") session.finish("Non ho sentito niente. Riprova.");
+      else if (event.error !== "aborted") session.finish("Non riesco ad ascoltare adesso. Puoi scrivere.");
+    };
+    // Finito senza che lo chiedessimo noi: dopo il permesso, la prima volta, puo' chiudersi senza ascoltare.
+    recognition.onend = () => {
+      if (heard) session.finish();
+      else session.finish(started ? "Non ho sentito niente. Riprova." : "Tocca di nuovo il microfono per parlare.");
+    };
+    voice = session;
     recognition.start();
   } catch (error) {
-    toast("Non riesco ad ascoltare adesso. Puoi scrivere.");
+    voice = session;
+    session.finish("Non riesco ad ascoltare adesso. Puoi scrivere.");
     return;
   }
-  listening = recognition;
   input.blur();
   input.value = "";
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  input.placeholder = "Ti ascolto…";
-  button.classList.add("is-listening");
+  input.placeholder = "Un momento…";
+  button.classList.add("is-starting");
   button.setAttribute("aria-pressed", "true");
   button.setAttribute("aria-label", "Ferma il microfono");
+  wait(VOICE_WAIT.start, "Non riesco ad ascoltare adesso. Puoi scrivere.");
 }
 
 function wireVoiceSearch() {
@@ -4890,14 +4937,30 @@ function wireVoiceSearch() {
     field.replaceWith(wrap);
     wrap.append(field, button);
     button.addEventListener("click", () => {
-      const again = button.classList.contains("is-listening");
+      const again = voice?.button === button;
       stopListening();
       if (!again) startListening(input, button);
     });
+    // Chi tocca il campo vuole scrivere; Invio chiude dettato e tastiera.
+    input.addEventListener("focus", stopListening);
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      stopListening();
+      input.blur();
+    });
   });
+  // Un tocco su qualsiasi altra cosa (un risultato, un'altra sezione) chiude il microfono.
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.(".mic")) stopListening();
+  }, true);
+  document.addEventListener("keydown", (event) => {
+    if ((event.key === "Enter" || event.key === "Escape") && !event.target.closest?.(".mic")) stopListening();
+  });
+  // La finestra del permesso puo' nascondere la pagina: in quel momento il dettato non va chiuso.
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopListening();
+    if (document.hidden && voice?.button.classList.contains("is-listening")) stopListening();
   });
+  window.addEventListener("pagehide", stopListening);
 }
 
 function wireNavigation() {

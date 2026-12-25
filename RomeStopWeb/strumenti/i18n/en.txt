@@ -636,3 +636,6 @@
 635|I can’t listen right now. You can type.
 636|Speak instead of typing: tap the microphone in the search bars.
 637|Many more places, shops and venues in search.
+638|The microphone stops by itself, restarts every time and vibrates when it is listening (on Android).
+639|Tap the microphone again to speak.
+640|One moment…

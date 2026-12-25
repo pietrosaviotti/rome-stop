@@ -636,3 +636,6 @@
 635|Je ne peux pas écouter pour le moment. Vous pouvez écrire.
 636|Parlez au lieu d’écrire : touchez le micro dans les barres de recherche.
 637|Beaucoup plus de lieux, de boutiques et d’établissements dans la recherche.
+638|Le micro s’arrête tout seul, redémarre à chaque fois et vibre quand il vous écoute (sur Android).
+639|Touchez de nouveau le micro pour parler.
+640|Un instant…

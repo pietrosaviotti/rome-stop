@@ -1980,6 +1980,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .mic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .mic:active { transform: translateY(-50%) scale(0.94); }
 .mic:focus-visible { outline: 2px solid var(--live); }
+.mic.is-starting { opacity: 0.55; }
 .mic.is-listening { background: var(--live); color: var(--surface); }
 
 .chip {

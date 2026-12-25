@@ -636,3 +636,6 @@
 635|Nu pot asculta acum. Poți scrie.
 636|Vorbește în loc să scrii: atinge microfonul din barele de căutare.
 637|Mult mai multe locuri, magazine și localuri în căutare.
+638|Microfonul se oprește singur, repornește de fiecare dată și vibrează când te ascultă (pe Android).
+639|Atinge din nou microfonul ca să vorbești.
+640|Un moment…

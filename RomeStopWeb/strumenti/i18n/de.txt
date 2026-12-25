@@ -636,3 +636,6 @@
 635|Ich kann gerade nicht zuhören. Du kannst tippen.
 636|Sprechen statt tippen: tippe auf das Mikrofon in den Suchleisten.
 637|Viel mehr Orte, Geschäfte und Lokale in der Suche.
+638|Das Mikrofon stoppt von selbst, startet jedes Mal wieder und vibriert, wenn es zuhört (auf Android).
+639|Tippe noch einmal auf das Mikrofon, um zu sprechen.
+640|Einen Moment…

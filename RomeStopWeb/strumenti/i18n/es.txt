@@ -636,3 +636,6 @@
 635|Ahora no puedo escuchar. Puedes escribir.
 636|Habla en vez de escribir: toca el micrófono en las barras de búsqueda.
 637|Muchos más lugares, tiendas y locales en la búsqueda.
+638|El micrófono se detiene solo, vuelve a funcionar siempre y vibra cuando te escucha (en Android).
+639|Toca otra vez el micrófono para hablar.
+640|Un momento…
