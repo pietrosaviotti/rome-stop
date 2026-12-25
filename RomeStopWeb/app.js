@@ -41,10 +41,14 @@ const STORAGE = {
 };
 
 // Cambia a ogni pubblicazione: chi apre l'app dopo un aggiornamento vede cosa c'e' di nuovo.
-const APP_VERSION = "2026.12.25-2";
+const APP_VERSION = "2026.12.25-3";
 // Novita' di ogni versione, la piu' recente in cima. Dopo un aggiornamento si apre una scheda con quelle
 // delle versioni nuove rispetto all'ultima vista. A ogni pubblicazione: nuova voce in cima + APP_VERSION.
 const APP_CHANGES = [
+  {
+    version: "2026.12.25-3",
+    items: ["Nuova correzione per il microfono su iPhone."],
+  },
   {
     version: "2026.12.25-2",
     items: ["Il microfono si ferma da solo, riparte sempre e vibra quando ti ascolta (su Android)."],
@@ -4831,9 +4835,38 @@ const MIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" 
 // Millisecondi: attesa del permesso e dell'avvio, silenzio iniziale, pausa dopo le parole, dopo la frase chiusa.
 const VOICE_WAIT = { start: 20000, silence: 8000, pause: 2000, final: 800 };
 let voice = null; // il dettato in corso: ce n'e' al massimo uno
+let leftover = null; // su iPhone: un riconoscimento gia' tolto dallo schermo che sta ancora finendo da solo
 
+// iPhone e iPad: per un difetto di iOS (WebKit) dopo la prima dettatura il microfono resta muto finche' non
+// si chiude l'app. Aggiramento: un suono muto della sintesi vocale prima di ogni ascolto, e il riconoscimento
+// lasciato finire da solo invece di troncarlo.
+const isAppleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function primeAudio(then) {
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    then();
+  };
+  try {
+    speechSynthesis.cancel();
+    const sound = new SpeechSynthesisUtterance("a");
+    sound.volume = 0;
+    sound.rate = 2;
+    sound.lang = I18N.locale;
+    sound.onend = go;
+    sound.onerror = go;
+    speechSynthesis.speak(sound);
+    setTimeout(go, 1500); // se la sintesi vocale non risponde si parte lo stesso
+  } catch (error) {
+    go();
+  }
+}
+
+// byUser: l'ha chiesto chi usa l'app (Invio, tocco altrove), quindi il microfono va chiuso subito.
 function stopListening() {
-  if (voice) voice.finish();
+  if (voice) voice.finish("", true);
 }
 
 function startListening(input, button) {
@@ -4841,14 +4874,40 @@ function startListening(input, button) {
   const before = input.placeholder;
   let recognition = null;
   let started = false;
+  let ended = false;
   let heard = false;
+  const apple = isAppleTouch();
+  // Chiude il riconoscimento del telefono. Su iPhone non si tronca: finisce da solo, o dopo qualche secondo.
+  const release = (byUser) => {
+    const current = recognition;
+    const cut = () => {
+      try {
+        current.abort();
+      } catch (error) {
+        // Gia' chiuso.
+      }
+    };
+    if (!current || ended) return;
+    if (!apple) return cut();
+    leftover = current;
+    try {
+      if (byUser && started) current.stop();
+    } catch (error) {
+      cut();
+    }
+    setTimeout(() => {
+      if (leftover !== current) return;
+      leftover = null;
+      cut();
+    }, 4000);
+  };
   let timer = 0;
   const wait = (ms, message) => {
     clearTimeout(timer);
     timer = setTimeout(() => session.finish(message), ms);
   };
   // Chiude tutto una volta sola: prima lo schermo, poi il microfono.
-  session.finish = (message) => {
+  session.finish = (message, byUser) => {
     if (voice !== session) return;
     voice = null;
     clearTimeout(timer);
@@ -4856,11 +4915,7 @@ function startListening(input, button) {
     button.setAttribute("aria-pressed", "false");
     button.setAttribute("aria-label", "Cerca con la voce");
     input.placeholder = before;
-    try {
-      recognition.abort();
-    } catch (error) {
-      // Gia' chiuso.
-    }
+    release(byUser);
     if (message) toast(message);
     else if (heard) haptic("success");
   };
@@ -4876,7 +4931,7 @@ function startListening(input, button) {
       button.classList.add("is-listening");
       input.placeholder = "Ti ascolto…";
       haptic("listen");
-      wait(VOICE_WAIT.silence, "Non ho sentito niente. Riprova.");
+      wait(VOICE_WAIT.silence, apple ? "Non ho sentito niente. Se succede ancora, usa il microfono della tastiera." : "Non ho sentito niente. Riprova.");
     };
     recognition.onresult = (event) => {
       if (voice !== session) return;
@@ -4900,16 +4955,32 @@ function startListening(input, button) {
     };
     // Finito senza che lo chiedessimo noi: dopo il permesso, la prima volta, puo' chiudersi senza ascoltare.
     recognition.onend = () => {
+      ended = true;
+      if (leftover === recognition) leftover = null;
       if (heard) session.finish();
       else session.finish(started ? "Non ho sentito niente. Riprova." : "Tocca di nuovo il microfono per parlare.");
     };
-    voice = session;
-    recognition.start();
   } catch (error) {
-    voice = session;
-    session.finish("Non riesco ad ascoltare adesso. Puoi scrivere.");
+    toast("Non riesco ad ascoltare adesso. Puoi scrivere.");
     return;
   }
+  voice = session;
+  if (leftover) {
+    try {
+      leftover.abort();
+    } catch (error) {
+      // Gia' chiuso.
+    }
+    leftover = null;
+  }
+  const begin = () => {
+    if (voice !== session) return; // annullato nel frattempo
+    try {
+      recognition.start();
+    } catch (error) {
+      session.finish("Non riesco ad ascoltare adesso. Puoi scrivere.");
+    }
+  };
   input.blur();
   input.value = "";
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -4918,6 +4989,9 @@ function startListening(input, button) {
   button.setAttribute("aria-pressed", "true");
   button.setAttribute("aria-label", "Ferma il microfono");
   wait(VOICE_WAIT.start, "Non riesco ad ascoltare adesso. Puoi scrivere.");
+  // Per ultimo: su iPhone il suono muto va chiesto subito, dentro il tocco, e l'ascolto parte quando finisce.
+  if (apple && window.speechSynthesis) primeAudio(begin);
+  else begin();
 }
 
 function wireVoiceSearch() {

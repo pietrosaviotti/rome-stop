@@ -639,3 +639,5 @@
 638|Le micro s’arrête tout seul, redémarre à chaque fois et vibre quand il vous écoute (sur Android).
 639|Touchez de nouveau le micro pour parler.
 640|Un instant…
+641|Nouvelle correction pour le micro sur iPhone.
+642|Je n’ai rien entendu. Si cela se reproduit, utilisez le micro du clavier.
